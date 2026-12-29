@@ -393,18 +393,34 @@ func _bind_graphic_redline_to_gltf(
 				sm.shader = GraphicRedlineFighterShader
 				var col := std_mat.albedo_color if std_mat != null else Color(0.84, 0.85, 0.84, 1.0)
 				var has_albedo_tex := (std_mat != null and std_mat.albedo_texture != null)
+				var has_emission_tex := (std_mat != null and std_mat.emission_texture != null)
+				var mr_tex: Texture2D = null
+				if std_mat != null:
+					mr_tex = std_mat.roughness_texture if std_mat.roughness_texture != null else std_mat.metallic_texture
+				var has_mr_tex := (mr_tex != null)
 				# glTF sets scalar metallic=1.0 & roughness=1.0 as multipliers when packed textures are present;
 				# clamp textured L3 meshes to matte techwear/ceramic so baked obsidian & white plates never wash out.
-				var met := (0.12 if has_albedo_tex else (0.18 if (std_mat != null and std_mat.metallic_texture != null) else (std_mat.metallic if std_mat != null else 0.22)))
-				var rough := (0.56 if has_albedo_tex else (0.48 if (std_mat != null and std_mat.roughness_texture != null) else (std_mat.roughness if std_mat != null else 0.42)))
+				var met := (0.14 if has_albedo_tex else (0.18 if has_mr_tex else (std_mat.metallic if std_mat != null else 0.22)))
+				var rough := (0.58 if has_albedo_tex else (0.48 if has_mr_tex else (std_mat.roughness if std_mat != null else 0.42)))
 				sm.set_shader_parameter("albedo_color", col)
 				if has_albedo_tex:
 					sm.set_shader_parameter("albedo_texture", std_mat.albedo_texture)
 					sm.set_shader_parameter("use_albedo_texture", true)
 				else:
 					sm.set_shader_parameter("use_albedo_texture", false)
+				if has_emission_tex:
+					sm.set_shader_parameter("emission_texture", std_mat.emission_texture)
+					sm.set_shader_parameter("use_emission_texture", true)
+					sm.set_shader_parameter("emission_texture_energy", maxf(std_mat.emission_energy_multiplier, 2.4))
+				else:
+					sm.set_shader_parameter("use_emission_texture", false)
+				if has_mr_tex:
+					sm.set_shader_parameter("metallic_roughness_texture", mr_tex)
+					sm.set_shader_parameter("use_metallic_roughness_texture", true)
+				else:
+					sm.set_shader_parameter("use_metallic_roughness_texture", false)
 				sm.set_shader_parameter("accent_color", accent_color)
-				if std_mat != null and std_mat.emission_enabled:
+				if std_mat != null and std_mat.emission_enabled and not has_emission_tex:
 					sm.set_shader_parameter("base_emission_color", std_mat.emission)
 					sm.set_shader_parameter("base_emission_energy", maxf(std_mat.emission_energy_multiplier, 1.8))
 				else:
@@ -415,24 +431,25 @@ func _bind_graphic_redline_to_gltf(
 				# Keep obsidian techwear deep & ceramic plates crisp (tight outer Fresnel rim instead of
 				# interior cyan washout) while guaranteeing >= 3.0:1 silhouette contrast + anime ink edges.
 				var luma := col.r * 0.2126 + col.g * 0.7152 + col.b * 0.0722
-				sm.set_shader_parameter("emissive_base_boost", 0.22 if has_albedo_tex else (0.22 if luma > 0.35 else 0.16))
+				sm.set_shader_parameter("emissive_base_boost", 0.26 if has_albedo_tex else (0.24 if luma > 0.35 else 0.18))
 				sm.set_shader_parameter("fresnel_rim_color", Vector3(rim_color.r, rim_color.g, rim_color.b))
-				sm.set_shader_parameter("fresnel_rim_power", 2.75 if has_albedo_tex else 2.15)
-				sm.set_shader_parameter("fresnel_rim_strength", 1.95 if has_albedo_tex else 1.95)
-				sm.set_shader_parameter("edge_ink_strength", 0.44)
+				sm.set_shader_parameter("fresnel_rim_power", 2.25 if has_albedo_tex else 2.15)
+				sm.set_shader_parameter("fresnel_rim_strength", 2.70 if has_albedo_tex else 2.15)
+				sm.set_shader_parameter("edge_ink_strength", 0.36 if has_albedo_tex else 0.42)
 				sm.set_shader_parameter("wetness", stage_surface_wetness * 0.45 if has_albedo_tex else stage_surface_wetness)
 				sm.set_shader_parameter("tell_overclock", 0.0)
 				sm.set_shader_parameter("tell_breach_arc", 0.0)
 				sm.set_shader_parameter("tell_meltdown", 0.0)
 				sm.set_shader_parameter("tell_unblockable", 0.0)
 
-				# Use inverted-hull outline on welded untextured blockout cages; on split-UV high-poly
-				# sculpted/AI L3 meshes, rely on the shader's Fresnel ink band so UV seams never crack.
+				# Inverted-hull Graphic Redline ink outline pass on socket-attached hard-surface hero geometry
+				# (welded decimated L3 meshes use the shader's interior ink_band + unobstructed Fresnel rim
+				# to avoid close-up crease artifacts and guarantee >= 3.0:1 silhouette separation).
 				if not has_albedo_tex:
 					var outline_mat := ShaderMaterial.new()
 					outline_mat.shader = GraphicRedlineOutlineShader
 					outline_mat.set_shader_parameter("outline_color", Color(0.022, 0.028, 0.040, 1.0))
-					outline_mat.set_shader_parameter("outline_width", 0.0065)
+					outline_mat.set_shader_parameter("outline_width", 0.0045)
 					sm.next_pass = outline_mat
 
 				mi.set_surface_override_material(surf_idx, sm)

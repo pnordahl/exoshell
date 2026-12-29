@@ -18,6 +18,11 @@ group_uniforms BaseMaterial;
 uniform vec4 albedo_color : source_color = vec4(0.86, 0.87, 0.86, 1.0);
 uniform sampler2D albedo_texture : source_color, hint_default_white;
 uniform bool use_albedo_texture = false;
+uniform sampler2D emission_texture : source_color, hint_default_black;
+uniform bool use_emission_texture = false;
+uniform float emission_texture_energy : hint_range(0.0, 8.0) = 2.6;
+uniform sampler2D metallic_roughness_texture : hint_default_white;
+uniform bool use_metallic_roughness_texture = false;
 uniform vec4 accent_color : source_color = vec4(1.0, 0.23, 0.04, 1.0);
 uniform vec4 base_emission_color : source_color = vec4(0.0, 0.0, 0.0, 1.0);
 uniform float base_emission_energy : hint_range(0.0, 8.0) = 0.0;
@@ -57,7 +62,10 @@ void vertex() {
 
 void fragment() {
 	vec3 sampled_col = use_albedo_texture ? texture(albedo_texture, UV).rgb : albedo_color.rgb;
-	float eff_rough = mix(roughness_value, wet_roughness, wetness);
+	vec3 mr_sample = use_metallic_roughness_texture ? texture(metallic_roughness_texture, UV).rgb : vec3(1.0, 1.0, 0.0);
+	float mat_rough = use_metallic_roughness_texture ? clamp(mr_sample.g * roughness_value, 0.10, 0.92) : roughness_value;
+	float mat_metal = use_metallic_roughness_texture ? clamp(mr_sample.b * 0.55, metallic_value, 0.62) : metallic_value;
+	float eff_rough = mix(mat_rough, wet_roughness, wetness);
 	float ndv = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
 	float fresnel = pow(1.0 - ndv, fresnel_rim_power);
 
@@ -66,15 +74,16 @@ void fragment() {
 	vec3 base_albedo = sampled_col * (1.0 - ink_band * edge_ink_strength);
 
 	ALBEDO = base_albedo;
-	METALLIC = metallic_value;
+	METALLIC = mat_metal;
 	ROUGHNESS = eff_rough;
 	SPECULAR = clamp(0.5 + wetness * wet_specular_boost * 0.45, 0.0, 1.0);
 
-	// Base silhouette separation rim + intrinsic part emissives (e.g. #FF3B00 thermal coils, #D4FF00 blades).
+	// Base silhouette separation rim + auto-extracted HDR emissive mask (or chroma fallback) + part emissives.
 	vec3 rim_glow = fresnel_rim_color * fresnel * fresnel_rim_strength;
+	vec3 mask_glow = use_emission_texture ? texture(emission_texture, UV).rgb * emission_texture_energy : vec3(0.0);
 	float chroma = max(sampled_col.r, max(sampled_col.g, sampled_col.b)) - min(sampled_col.r, min(sampled_col.g, sampled_col.b));
-	vec3 baked_neon = use_albedo_texture ? sampled_col * smoothstep(0.18, 0.45, chroma) * 1.45 : vec3(0.0);
-	vec3 emission_accum = base_albedo * emissive_base_boost + baked_neon + rim_glow + base_emission_color.rgb * base_emission_energy;
+	vec3 baked_neon = (use_albedo_texture && !use_emission_texture) ? sampled_col * smoothstep(0.18, 0.45, chroma) * 1.45 : vec3(0.0);
+	vec3 emission_accum = base_albedo * emissive_base_boost + mask_glow + baked_neon + rim_glow + base_emission_color.rgb * base_emission_energy;
 
 	// Tell 1: Overclock / EX / L3 Flatline — Focused Molten Sodium-Amber rim & coil pulse
 	// (avoids washing out obsidian techwear & bone-white ceramic plates into overexposed white).

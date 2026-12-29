@@ -1,90 +1,258 @@
-[gd_scene load_steps=26 format=3]
+[gd_scene load_steps=46 format=3]
 
 [ext_resource type="Script" path="res://rendering/scripts/stage_maglev_00.gd" id="1_stage"]
 [ext_resource type="Script" path="res://rendering/scripts/combat_camera.gd" id="2_camera"]
 [ext_resource type="Script" path="res://rendering/scripts/debug_box_overlay.gd" id="3_overlay"]
+[ext_resource type="Shader" path="res://rendering/shaders/wet_steel_grate.gdshader" id="4_grate_shader"]
+[ext_resource type="Shader" path="res://rendering/shaders/swiss_monolith_holo.gdshader" id="5_holo_shader"]
+[ext_resource type="Shader" path="res://rendering/shaders/brutalist_megastructure.gdshader" id="6_mega_shader"]
 
 [sub_resource type="Environment" id="Env_maglev00"]
 background_mode = 1
-background_color = Color(0.02, 0.024, 0.032, 1)
+background_color = Color(0.018, 0.022, 0.030, 1)
 ambient_light_source = 2
-ambient_light_color = Color(0.09, 0.11, 0.15, 1)
-ambient_light_energy = 0.34
+ambient_light_color = Color(0.075, 0.088, 0.115, 1)
+ambient_light_energy = 0.28
 tonemap_mode = 3
+tonemap_exposure = 1.02
+ssr_enabled = true
+ssr_max_steps = 48
+ssr_fade_in = 0.15
+ssr_fade_out = 2.0
+ssr_depth_tolerance = 0.2
+glow_enabled = true
+glow_intensity = 0.28
+glow_strength = 0.72
+glow_bloom = 0.08
+glow_hdr_threshold = 1.35
 fog_enabled = true
-fog_light_color = Color(0.035, 0.042, 0.055, 1)
-fog_density = 0.020
+fog_light_color = Color(0.040, 0.046, 0.058, 1)
+fog_light_energy = 0.65
+fog_density = 0.026
 
-[sub_resource type="StandardMaterial3D" id="Mat_freight_roof"]
-albedo_color = Color(0.06, 0.068, 0.08, 1)
-metallic = 0.42
-roughness = 0.56
+[sub_resource type="ShaderMaterial" id="Mat_freight_grate"]
+shader = ExtResource("4_grate_shader")
+shader_parameter/base_steel_color = Color(0.058, 0.064, 0.076, 1)
+shader_parameter/grate_void_color = Color(0.016, 0.020, 0.028, 1)
+shader_parameter/subdeck_glow_color = Color(1.0, 0.34, 0.04, 1)
+shader_parameter/subdeck_glow_strength = 0.24
+shader_parameter/metallic_value = 0.78
+shader_parameter/puddle_roughness_min = 0.15
+shader_parameter/puddle_roughness_max = 0.28
+shader_parameter/grate_scale = 14.0
+shader_parameter/ripple_strength = 0.18
+shader_parameter/ripple_speed = 1.4
+
+[sub_resource type="ShaderMaterial" id="Mat_tunnel_megastructure"]
+shader = ExtResource("6_mega_shader")
+shader_parameter/concrete_base_color = Color(0.044, 0.050, 0.062, 1)
+shader_parameter/concrete_seam_color = Color(0.018, 0.022, 0.028, 1)
+shader_parameter/window_cool_color = Color(0.24, 0.68, 0.84, 1)
+shader_parameter/window_warm_color = Color(1.0, 0.38, 0.08, 1)
+shader_parameter/fog_tint_color = Color(0.036, 0.042, 0.056, 1)
+shader_parameter/window_emission_strength = 0.40
+shader_parameter/window_density = 0.22
+shader_parameter/rain_streak_strength = 0.22
+shader_parameter/panel_scale = 0.62
+shader_parameter/tower_seed = 7.3
+
+[sub_resource type="ShaderMaterial" id="Mat_tunnel_pylon"]
+shader = ExtResource("6_mega_shader")
+shader_parameter/concrete_base_color = Color(0.056, 0.062, 0.074, 1)
+shader_parameter/concrete_seam_color = Color(0.022, 0.026, 0.034, 1)
+shader_parameter/window_cool_color = Color(0.22, 0.64, 0.80, 1)
+shader_parameter/window_warm_color = Color(0.95, 0.36, 0.08, 1)
+shader_parameter/fog_tint_color = Color(0.038, 0.044, 0.058, 1)
+shader_parameter/window_emission_strength = 0.28
+shader_parameter/window_density = 0.14
+shader_parameter/rain_streak_strength = 0.18
+shader_parameter/panel_scale = 0.80
+shader_parameter/tower_seed = 19.4
+
+[sub_resource type="ShaderMaterial" id="Mat_transit_holo_1"]
+shader = ExtResource("5_holo_shader")
+shader_parameter/primary_color = Color(0.0, 0.78, 0.90, 1)
+shader_parameter/secondary_color = Color(1.0, 0.32, 0.04, 1)
+shader_parameter/alert_color = Color(1.0, 0.16, 0.04, 1)
+shader_parameter/base_alpha = 0.18
+shader_parameter/waveform_speed = 1.1
+shader_parameter/alert_mode = 0.0
+shader_parameter/panel_seed = 2.1
+
+[sub_resource type="ShaderMaterial" id="Mat_transit_holo_2"]
+shader = ExtResource("5_holo_shader")
+shader_parameter/primary_color = Color(1.0, 0.36, 0.06, 1)
+shader_parameter/secondary_color = Color(0.0, 0.84, 0.96, 1)
+shader_parameter/alert_color = Color(1.0, 0.14, 0.06, 1)
+shader_parameter/base_alpha = 0.18
+shader_parameter/waveform_speed = 1.25
+shader_parameter/alert_mode = 0.0
+shader_parameter/panel_seed = 5.8
+
+[sub_resource type="ShaderMaterial" id="Mat_transit_holo_3"]
+shader = ExtResource("5_holo_shader")
+shader_parameter/primary_color = Color(0.0, 0.76, 0.88, 1)
+shader_parameter/secondary_color = Color(0.76, 0.94, 0.08, 1)
+shader_parameter/alert_color = Color(1.0, 0.16, 0.04, 1)
+shader_parameter/base_alpha = 0.16
+shader_parameter/waveform_speed = 1.15
+shader_parameter/alert_mode = 0.0
+shader_parameter/panel_seed = 8.4
+
+[sub_resource type="StandardMaterial3D" id="Mat_obsidian_steel"]
+albedo_color = Color(0.048, 0.056, 0.070, 1)
+metallic = 0.56
+roughness = 0.42
 
 [sub_resource type="StandardMaterial3D" id="Mat_tunnel_concrete"]
-albedo_color = Color(0.035, 0.04, 0.048, 1)
-metallic = 0.12
-roughness = 0.88
+albedo_color = Color(0.036, 0.042, 0.052, 1)
+metallic = 0.18
+roughness = 0.82
 
 [sub_resource type="StandardMaterial3D" id="Mat_signal_orange"]
 albedo_color = Color(1.0, 0.23, 0.04, 1)
 emission_enabled = true
 emission = Color(1.0, 0.23, 0.04, 1)
-emission_energy_multiplier = 1.6
+emission_energy_multiplier = 1.75
 
 [sub_resource type="StandardMaterial3D" id="Mat_acid_volt"]
 albedo_color = Color(0.83, 1.0, 0.0, 1)
 emission_enabled = true
 emission = Color(0.83, 1.0, 0.0, 1)
-emission_energy_multiplier = 1.35
+emission_energy_multiplier = 1.25
 
 [sub_resource type="StandardMaterial3D" id="Mat_hyper_cyan"]
 albedo_color = Color(0.0, 0.94, 1.0, 1)
 emission_enabled = true
 emission = Color(0.0, 0.94, 1.0, 1)
-emission_energy_multiplier = 1.4
+emission_energy_multiplier = 1.55
 
 [sub_resource type="StandardMaterial3D" id="Mat_crimson_redline"]
-albedo_color = Color(1.0, 0.12, 0.10, 1)
+albedo_color = Color(1.0, 0.12, 0.08, 1)
 emission_enabled = true
-emission = Color(1.0, 0.10, 0.08, 1)
-emission_energy_multiplier = 3.2
+emission = Color(1.0, 0.12, 0.06, 1)
+emission_energy_multiplier = 3.4
+
+[sub_resource type="StandardMaterial3D" id="Mat_gantry_beam_cone"]
+transparency = 1
+blend_mode = 1
+depth_draw_mode = 2
+cull_mode = 2
+shading_mode = 0
+albedo_color = Color(1.0, 0.42, 0.14, 0.065)
+
+[sub_resource type="StandardMaterial3D" id="Mat_speed_streak"]
+transparency = 1
+blend_mode = 1
+depth_draw_mode = 2
+shading_mode = 0
+albedo_color = Color(0.68, 0.86, 0.98, 0.22)
+
+[sub_resource type="StandardMaterial3D" id="Mat_rail_spark"]
+transparency = 1
+blend_mode = 1
+depth_draw_mode = 2
+shading_mode = 0
+albedo_color = Color(1.0, 0.52, 0.12, 0.72)
+
+[sub_resource type="StandardMaterial3D" id="Mat_coupler_spark"]
+transparency = 1
+blend_mode = 1
+depth_draw_mode = 2
+shading_mode = 0
+albedo_color = Color(0.20, 0.94, 1.0, 0.85)
+
+[sub_resource type="ParticleProcessMaterial" id="Proc_speed_streaks"]
+emission_shape = 3
+emission_box_extents = Vector3(1.5, 4.2, 2.2)
+direction = Vector3(-1.0, 0.0, 0.0)
+spread = 1.5
+initial_velocity_min = 24.0
+initial_velocity_max = 36.0
+gravity = Vector3(0.0, 0.0, 0.0)
+
+[sub_resource type="BoxMesh" id="Mesh_speed_streak"]
+size = Vector3(2.4, 0.018, 0.018)
+material = SubResource("Mat_speed_streak")
+
+[sub_resource type="ParticleProcessMaterial" id="Proc_rail_sparks"]
+emission_shape = 3
+emission_box_extents = Vector3(7.5, 0.08, 0.25)
+direction = Vector3(-1.0, 0.35, 0.0)
+spread = 16.0
+initial_velocity_min = 12.0
+initial_velocity_max = 20.0
+gravity = Vector3(0.0, -4.5, 0.0)
+
+[sub_resource type="BoxMesh" id="Mesh_rail_spark"]
+size = Vector3(0.55, 0.032, 0.032)
+material = SubResource("Mat_rail_spark")
+
+[sub_resource type="ParticleProcessMaterial" id="Proc_coupler_sparks"]
+emission_shape = 3
+emission_box_extents = Vector3(0.25, 0.65, 0.35)
+direction = Vector3(0.0, 0.6, 0.2)
+spread = 48.0
+initial_velocity_min = 3.2
+initial_velocity_max = 7.4
+gravity = Vector3(0.0, -8.5, 0.0)
+
+[sub_resource type="BoxMesh" id="Mesh_coupler_spark"]
+size = Vector3(0.07, 0.22, 0.07)
+material = SubResource("Mat_coupler_spark")
 
 [sub_resource type="BoxMesh" id="Mesh_car_roof"]
-size = Vector3(19.4, 0.52, 4.8)
+size = Vector3(19.6, 0.52, 5.2)
 
 [sub_resource type="BoxMesh" id="Mesh_roof_rib"]
-size = Vector3(0.35, 0.06, 4.6)
+size = Vector3(0.28, 0.05, 5.0)
+
+[sub_resource type="BoxMesh" id="Mesh_center_rail"]
+size = Vector3(0.07, 0.03, 4.8)
 
 [sub_resource type="BoxMesh" id="Mesh_edge_stripe"]
-size = Vector3(18.6, 0.04, 0.18)
+size = Vector3(18.8, 0.035, 0.16)
 
 [sub_resource type="BoxMesh" id="Mesh_coupler_bumper"]
-size = Vector3(0.85, 1.45, 3.8)
+size = Vector3(0.92, 1.85, 3.9)
+
+[sub_resource type="BoxMesh" id="Mesh_coupler_housing"]
+size = Vector3(0.55, 2.8, 1.4)
 
 [sub_resource type="BoxMesh" id="Mesh_tunnel_wall"]
-size = Vector3(44.0, 13.0, 0.8)
+size = Vector3(54.0, 15.0, 0.9)
+
+[sub_resource type="BoxMesh" id="Mesh_tunnel_pylon"]
+size = Vector3(2.2, 14.0, 2.6)
 
 [sub_resource type="BoxMesh" id="Mesh_gantry_leg"]
-size = Vector3(0.65, 8.2, 0.65)
+size = Vector3(0.68, 8.6, 0.68)
 
 [sub_resource type="BoxMesh" id="Mesh_gantry_beam"]
-size = Vector3(0.8, 0.55, 12.0)
+size = Vector3(0.84, 0.58, 12.2)
 
 [sub_resource type="BoxMesh" id="Mesh_gantry_strip"]
-size = Vector3(0.18, 0.16, 11.4)
+size = Vector3(0.20, 0.14, 11.4)
 
-[sub_resource type="BoxMesh" id="Mesh_telemetry_sign"]
-size = Vector3(4.2, 0.95, 0.18)
+[sub_resource type="CylinderMesh" id="Mesh_gantry_cone"]
+top_radius = 0.22
+bottom_radius = 1.95
+height = 5.6
+radial_segments = 20
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="QuadMesh" id="Mesh_telemetry_holo"]
+size = Vector2(5.2, 2.6)
 
 [sub_resource type="BoxMesh" id="Mesh_tunnel_hazard"]
-size = Vector3(36.0, 0.16, 0.12)
+size = Vector3(44.0, 0.14, 0.12)
 
-[sub_resource type="SphereMesh" id="Mesh_strobe_orb"]
-radius = 0.22
-height = 0.44
+[sub_resource type="BoxMesh" id="Mesh_strobe_bulb"]
+size = Vector3(0.62, 0.14, 0.18)
 
 [sub_resource type="BoxMesh" id="Mesh_coupler_arc"]
-size = Vector3(0.22, 1.6, 0.22)
+size = Vector3(0.20, 2.1, 0.20)
 
 [node name="StageMaglev00" type="Node3D"]
 script = ExtResource("1_stage")
@@ -102,191 +270,337 @@ fov = 38.0
 script = ExtResource("2_camera")
 
 [node name="KeyLight" type="DirectionalLight3D" parent="."]
-transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 6.8, 4.6)
-light_color = Color(1.0, 0.86, 0.72, 1)
-light_energy = 1.65
+transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 7.0, 4.6)
+light_color = Color(1.0, 0.89, 0.78, 1)
+light_energy = 1.75
 shadow_enabled = true
 
 [node name="CyanRimLight" type="DirectionalLight3D" parent="."]
-transform = Transform3D(-0.866025, 0.25, -0.433013, 0, 0.866025, 0.5, 0.5, 0.433013, -0.75, 0, 4.4, -5.2)
-light_color = Color(0.0, 0.90, 1.0, 1)
-light_energy = 1.3
+transform = Transform3D(-0.866025, 0.25, -0.433013, 0, 0.866025, 0.5, 0.5, 0.433013, -0.75, 0, 4.5, -5.4)
+light_color = Color(0.0, 0.92, 1.0, 1)
+light_energy = 1.45
 
 [node name="FighterSilhouetteLight" type="OmniLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 2.25)
-light_color = Color(0.98, 0.94, 0.88, 1)
-light_energy = 3.6
-omni_range = 5.6
-omni_attenuation = 1.55
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 2.30)
+light_color = Color(0.98, 0.95, 0.90, 1)
+light_energy = 3.2
+omni_range = 6.2
+omni_attenuation = 1.5
 
 [node name="StageGeometry" type="Node3D" parent="."]
 
 [node name="FreightCarRoof" type="MeshInstance3D" parent="StageGeometry"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.26, 0)
 mesh = SubResource("Mesh_car_roof")
-surface_material_override/0 = SubResource("Mat_freight_roof")
+surface_material_override/0 = SubResource("Mat_freight_grate")
+
+[node name="RoofRibL3" type="MeshInstance3D" parent="StageGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 0.014, 0)
+mesh = SubResource("Mesh_roof_rib")
+surface_material_override/0 = SubResource("Mat_obsidian_steel")
 
 [node name="RoofRibL2" type="MeshInstance3D" parent="StageGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 0.02, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.0, 0.014, 0)
 mesh = SubResource("Mesh_roof_rib")
-surface_material_override/0 = SubResource("Mat_tunnel_concrete")
+surface_material_override/0 = SubResource("Mat_obsidian_steel")
 
 [node name="RoofRibC" type="MeshInstance3D" parent="StageGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.02, 0)
-mesh = SubResource("Mesh_roof_rib")
-surface_material_override/0 = SubResource("Mat_tunnel_concrete")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0, 0.016, 0)
+mesh = SubResource("Mesh_center_rail")
+surface_material_override/0 = SubResource("Mat_hyper_cyan")
 
 [node name="RoofRibR2" type="MeshInstance3D" parent="StageGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.2, 0.02, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.0, 0.014, 0)
 mesh = SubResource("Mesh_roof_rib")
-surface_material_override/0 = SubResource("Mat_tunnel_concrete")
+surface_material_override/0 = SubResource("Mat_obsidian_steel")
+
+[node name="RoofRibR3" type="MeshInstance3D" parent="StageGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 0.014, 0)
+mesh = SubResource("Mesh_roof_rib")
+surface_material_override/0 = SubResource("Mat_obsidian_steel")
 
 [node name="FrontSafetyStripe" type="MeshInstance3D" parent="StageGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 2.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.018, 2.38)
 mesh = SubResource("Mesh_edge_stripe")
 surface_material_override/0 = SubResource("Mat_signal_orange")
 
 [node name="BackSafetyStripe" type="MeshInstance3D" parent="StageGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, -2.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.018, -2.38)
 mesh = SubResource("Mesh_edge_stripe")
 surface_material_override/0 = SubResource("Mat_acid_volt")
 
 [node name="LeftCouplerBumper" type="MeshInstance3D" parent="StageGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.8, 0.72, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.9, 0.92, 0)
 mesh = SubResource("Mesh_coupler_bumper")
+surface_material_override/0 = SubResource("Mat_obsidian_steel")
+
+[node name="LeftCouplerHousing" type="MeshInstance3D" parent="StageGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.2, 2.1, -0.4)
+mesh = SubResource("Mesh_coupler_housing")
 surface_material_override/0 = SubResource("Mat_tunnel_concrete")
 
 [node name="RightCouplerBumper" type="MeshInstance3D" parent="StageGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.8, 0.72, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.9, 0.92, 0)
 mesh = SubResource("Mesh_coupler_bumper")
+surface_material_override/0 = SubResource("Mat_obsidian_steel")
+
+[node name="RightCouplerHousing" type="MeshInstance3D" parent="StageGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 2.1, -0.4)
+mesh = SubResource("Mesh_coupler_housing")
 surface_material_override/0 = SubResource("Mat_tunnel_concrete")
 
 [node name="TunnelBackWall" type="MeshInstance3D" parent="StageGeometry"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.8, -11.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.4, -14.2)
 mesh = SubResource("Mesh_tunnel_wall")
-surface_material_override/0 = SubResource("Mat_tunnel_concrete")
+surface_material_override/0 = SubResource("Mat_tunnel_megastructure")
+
+[node name="DeepTunnelPylons" type="Node3D" parent="StageGeometry"]
+
+[node name="Pylon1" type="MeshInstance3D" parent="StageGeometry/DeepTunnelPylons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -18.0, 5.2, -11.4)
+mesh = SubResource("Mesh_tunnel_pylon")
+surface_material_override/0 = SubResource("Mat_tunnel_pylon")
+
+[node name="Pylon2" type="MeshInstance3D" parent="StageGeometry/DeepTunnelPylons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.0, 5.2, -11.4)
+mesh = SubResource("Mesh_tunnel_pylon")
+surface_material_override/0 = SubResource("Mat_tunnel_pylon")
+
+[node name="Pylon3" type="MeshInstance3D" parent="StageGeometry/DeepTunnelPylons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.0, 5.2, -11.4)
+mesh = SubResource("Mesh_tunnel_pylon")
+surface_material_override/0 = SubResource("Mat_tunnel_pylon")
+
+[node name="Pylon4" type="MeshInstance3D" parent="StageGeometry/DeepTunnelPylons"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 18.0, 5.2, -11.4)
+mesh = SubResource("Mesh_tunnel_pylon")
+surface_material_override/0 = SubResource("Mat_tunnel_pylon")
 
 [node name="PassingGantries" type="Node3D" parent="StageGeometry"]
 
 [node name="Gantry1" type="Node3D" parent="StageGeometry/PassingGantries"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -14.0, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.0, 0, 0)
 
 [node name="BackLeg" type="MeshInstance3D" parent="StageGeometry/PassingGantries/Gantry1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.0, -5.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, -5.8)
 mesh = SubResource("Mesh_gantry_leg")
-surface_material_override/0 = SubResource("Mat_tunnel_concrete")
+surface_material_override/0 = SubResource("Mat_obsidian_steel")
 
 [node name="OverheadBeam" type="MeshInstance3D" parent="StageGeometry/PassingGantries/Gantry1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.6, -1.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.8, -1.0)
 mesh = SubResource("Mesh_gantry_beam")
-surface_material_override/0 = SubResource("Mat_tunnel_concrete")
+surface_material_override/0 = SubResource("Mat_obsidian_steel")
 
 [node name="OrangeStrip" type="MeshInstance3D" parent="StageGeometry/PassingGantries/Gantry1"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 7.4, -1.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 7.55, -1.0)
 mesh = SubResource("Mesh_gantry_strip")
 surface_material_override/0 = SubResource("Mat_signal_orange")
+
+[node name="GantryLightCone" type="MeshInstance3D" parent="StageGeometry/PassingGantries/Gantry1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 4.7, -4.4)
+mesh = SubResource("Mesh_gantry_cone")
+surface_material_override/0 = SubResource("Mat_gantry_beam_cone")
 
 [node name="Gantry2" type="Node3D" parent="StageGeometry/PassingGantries"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.0, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.0, 0, 0)
 
 [node name="BackLeg" type="MeshInstance3D" parent="StageGeometry/PassingGantries/Gantry2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.0, -5.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, -5.8)
 mesh = SubResource("Mesh_gantry_leg")
-surface_material_override/0 = SubResource("Mat_tunnel_concrete")
+surface_material_override/0 = SubResource("Mat_obsidian_steel")
 
 [node name="OverheadBeam" type="MeshInstance3D" parent="StageGeometry/PassingGantries/Gantry2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.6, -1.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.8, -1.0)
 mesh = SubResource("Mesh_gantry_beam")
-surface_material_override/0 = SubResource("Mat_tunnel_concrete")
+surface_material_override/0 = SubResource("Mat_obsidian_steel")
 
 [node name="OrangeStrip" type="MeshInstance3D" parent="StageGeometry/PassingGantries/Gantry2"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 7.4, -1.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 7.55, -1.0)
 mesh = SubResource("Mesh_gantry_strip")
 surface_material_override/0 = SubResource("Mat_signal_orange")
+
+[node name="GantryLightCone" type="MeshInstance3D" parent="StageGeometry/PassingGantries/Gantry2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 4.7, -4.4)
+mesh = SubResource("Mesh_gantry_cone")
+surface_material_override/0 = SubResource("Mat_gantry_beam_cone")
 
 [node name="Gantry3" type="Node3D" parent="StageGeometry/PassingGantries"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.0, 0, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.0, 0, 0)
 
 [node name="BackLeg" type="MeshInstance3D" parent="StageGeometry/PassingGantries/Gantry3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.0, -5.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, -5.8)
 mesh = SubResource("Mesh_gantry_leg")
-surface_material_override/0 = SubResource("Mat_tunnel_concrete")
+surface_material_override/0 = SubResource("Mat_obsidian_steel")
 
 [node name="OverheadBeam" type="MeshInstance3D" parent="StageGeometry/PassingGantries/Gantry3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.6, -1.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.8, -1.0)
 mesh = SubResource("Mesh_gantry_beam")
-surface_material_override/0 = SubResource("Mat_tunnel_concrete")
+surface_material_override/0 = SubResource("Mat_obsidian_steel")
 
 [node name="OrangeStrip" type="MeshInstance3D" parent="StageGeometry/PassingGantries/Gantry3"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 7.4, -1.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 7.55, -1.0)
 mesh = SubResource("Mesh_gantry_strip")
 surface_material_override/0 = SubResource("Mat_signal_orange")
+
+[node name="GantryLightCone" type="MeshInstance3D" parent="StageGeometry/PassingGantries/Gantry3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 4.7, -4.4)
+mesh = SubResource("Mesh_gantry_cone")
+surface_material_override/0 = SubResource("Mat_gantry_beam_cone")
+
+[node name="Gantry4" type="Node3D" parent="StageGeometry/PassingGantries"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.0, 0, 0)
+
+[node name="BackLeg" type="MeshInstance3D" parent="StageGeometry/PassingGantries/Gantry4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.2, -5.8)
+mesh = SubResource("Mesh_gantry_leg")
+surface_material_override/0 = SubResource("Mat_obsidian_steel")
+
+[node name="OverheadBeam" type="MeshInstance3D" parent="StageGeometry/PassingGantries/Gantry4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.8, -1.0)
+mesh = SubResource("Mesh_gantry_beam")
+surface_material_override/0 = SubResource("Mat_obsidian_steel")
+
+[node name="OrangeStrip" type="MeshInstance3D" parent="StageGeometry/PassingGantries/Gantry4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 7.55, -1.0)
+mesh = SubResource("Mesh_gantry_strip")
+surface_material_override/0 = SubResource("Mat_signal_orange")
+
+[node name="GantryLightCone" type="MeshInstance3D" parent="StageGeometry/PassingGantries/Gantry4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.25, 4.7, -4.4)
+mesh = SubResource("Mesh_gantry_cone")
+surface_material_override/0 = SubResource("Mat_gantry_beam_cone")
 
 [node name="PassingTelemetrySigns" type="Node3D" parent="StageGeometry"]
 
 [node name="SectorSign1" type="MeshInstance3D" parent="StageGeometry/PassingTelemetrySigns"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -12.0, 4.2, -9.8)
-mesh = SubResource("Mesh_telemetry_sign")
-surface_material_override/0 = SubResource("Mat_hyper_cyan")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -15.0, 4.8, -9.6)
+mesh = SubResource("Mesh_telemetry_holo")
+surface_material_override/0 = SubResource("Mat_transit_holo_1")
 
 [node name="SectorSign2" type="MeshInstance3D" parent="StageGeometry/PassingTelemetrySigns"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.0, 5.2, -9.8)
-mesh = SubResource("Mesh_telemetry_sign")
-surface_material_override/0 = SubResource("Mat_signal_orange")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.0, 5.3, -9.6)
+mesh = SubResource("Mesh_telemetry_holo")
+surface_material_override/0 = SubResource("Mat_transit_holo_2")
+
+[node name="SectorSign3" type="MeshInstance3D" parent="StageGeometry/PassingTelemetrySigns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 17.0, 4.7, -9.6)
+mesh = SubResource("Mesh_telemetry_holo")
+surface_material_override/0 = SubResource("Mat_transit_holo_3")
+
+[node name="TransitSpeedStreaks" type="GPUParticles3D" parent="StageGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.0, 4.2, -6.2)
+amount = 96
+lifetime = 1.15
+preprocess = 1.0
+visibility_aabb = AABB(-34, -6, -6, 40, 12, 12)
+process_material = SubResource("Proc_speed_streaks")
+draw_pass_1 = SubResource("Mesh_speed_streak")
+
+[node name="MaglevTractionLight" type="OmniLight3D" parent="StageGeometry"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.5, -1.6)
+light_color = Color(1.0, 0.36, 0.06, 1)
+light_energy = 1.5
+omni_range = 12.0
 
 [node name="TunnelHazardStrips" type="Node3D" parent="StageGeometry"]
 visible = false
 
 [node name="UpperHazardStrip" type="MeshInstance3D" parent="StageGeometry/TunnelHazardStrips"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.0, -10.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.6, -10.0)
 mesh = SubResource("Mesh_tunnel_hazard")
 surface_material_override/0 = SubResource("Mat_signal_orange")
 
 [node name="LowerHazardStrip" type="MeshInstance3D" parent="StageGeometry/TunnelHazardStrips"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.4, -10.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.8, -10.0)
 mesh = SubResource("Mesh_tunnel_hazard")
 surface_material_override/0 = SubResource("Mat_acid_volt")
+
+[node name="Round2BrakeSparks" type="GPUParticles3D" parent="StageGeometry/TunnelHazardStrips"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.0, 0.15, -2.85)
+emitting = false
+amount = 56
+lifetime = 0.65
+preprocess = 0.5
+visibility_aabb = AABB(-14, -2, -3, 28, 6, 6)
+process_material = SubResource("Proc_rail_sparks")
+draw_pass_1 = SubResource("Mesh_rail_spark")
 
 [node name="RedlineStrobes" type="Node3D" parent="StageGeometry"]
 visible = false
 
 [node name="StrobeLeft" type="MeshInstance3D" parent="StageGeometry/RedlineStrobes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.4, 2.2, -1.8)
-mesh = SubResource("Mesh_strobe_orb")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.8, 3.65, -0.4)
+mesh = SubResource("Mesh_strobe_bulb")
 surface_material_override/0 = SubResource("Mat_crimson_redline")
 
+[node name="StrobeMidLeft" type="MeshInstance3D" parent="StageGeometry/RedlineStrobes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.6, 0.08, -2.42)
+mesh = SubResource("Mesh_strobe_bulb")
+surface_material_override/0 = SubResource("Mat_signal_orange")
+
+[node name="StrobeMidRight" type="MeshInstance3D" parent="StageGeometry/RedlineStrobes"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0.08, -2.42)
+mesh = SubResource("Mesh_strobe_bulb")
+surface_material_override/0 = SubResource("Mat_signal_orange")
+
 [node name="StrobeRight" type="MeshInstance3D" parent="StageGeometry/RedlineStrobes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.4, 2.2, -1.8)
-mesh = SubResource("Mesh_strobe_orb")
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.8, 3.65, -0.4)
+mesh = SubResource("Mesh_strobe_bulb")
 surface_material_override/0 = SubResource("Mat_crimson_redline")
 
 [node name="RedlineLightLeft" type="OmniLight3D" parent="StageGeometry/RedlineStrobes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.2, 2.2, 0.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.2, 3.1, 0.2)
 light_color = Color(1.0, 0.14, 0.08, 1)
 light_energy = 0.0
-omni_range = 8.5
+omni_range = 10.0
 
 [node name="RedlineLightRight" type="OmniLight3D" parent="StageGeometry/RedlineStrobes"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 2.2, 0.2)
-light_color = Color(1.0, 0.14, 0.08, 1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 3.1, 0.2)
+light_color = Color(1.0, 0.22, 0.04, 1)
 light_energy = 0.0
-omni_range = 8.5
+omni_range = 10.0
 
 [node name="LeftCouplerArc" type="Node3D" parent="StageGeometry"]
 visible = false
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.2, 1.1, 0.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.3, 1.35, 0.0)
 
 [node name="ArcBeam" type="MeshInstance3D" parent="StageGeometry/LeftCouplerArc"]
 mesh = SubResource("Mesh_coupler_arc")
 surface_material_override/0 = SubResource("Mat_hyper_cyan")
 
+[node name="CouplerSparkParticles" type="GPUParticles3D" parent="StageGeometry/LeftCouplerArc"]
+emitting = false
+amount = 36
+lifetime = 0.55
+visibility_aabb = AABB(-3, -2, -3, 6, 5, 6)
+process_material = SubResource("Proc_coupler_sparks")
+draw_pass_1 = SubResource("Mesh_coupler_spark")
+
+[node name="ArcLight" type="OmniLight3D" parent="StageGeometry/LeftCouplerArc"]
+light_color = Color(0.10, 0.92, 1.0, 1)
+light_energy = 2.4
+omni_range = 4.8
+
 [node name="RightCouplerArc" type="Node3D" parent="StageGeometry"]
 visible = false
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.2, 1.1, 0.0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.3, 1.35, 0.0)
 
 [node name="ArcBeam" type="MeshInstance3D" parent="StageGeometry/RightCouplerArc"]
 mesh = SubResource("Mesh_coupler_arc")
 surface_material_override/0 = SubResource("Mat_hyper_cyan")
+
+[node name="CouplerSparkParticles" type="GPUParticles3D" parent="StageGeometry/RightCouplerArc"]
+emitting = false
+amount = 36
+lifetime = 0.55
+visibility_aabb = AABB(-3, -2, -3, 6, 5, 6)
+process_material = SubResource("Proc_coupler_sparks")
+draw_pass_1 = SubResource("Mesh_coupler_spark")
+
+[node name="ArcLight" type="OmniLight3D" parent="StageGeometry/RightCouplerArc"]
+light_color = Color(0.10, 0.92, 1.0, 1)
+light_energy = 2.4
+omni_range = 4.8
 
 [node name="FighterP1_L0" type="Node3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 0)

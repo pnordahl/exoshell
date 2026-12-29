@@ -807,9 +807,80 @@ def set_action_stepped_constant(action: bpy.types.Action) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Canonical Combat Poses (degrees in bone local XYZ; +X forward, +Z up, -Y right)
+# Archetype-Specific Canonical Combat Pose Libraries (L3.5 -> L4)
+# Degrees in bone local XYZ; +X forward, +Z up, -Y right (camera side).
+# Profiles:
+#   - shoto    (VEX-09):     Balanced athletic guard + oversized right siege arm
+#   - rushdown (NULL-0):     Low crouching predator blade stance (keyframe silhouette)
+#   - grappler (KILN-4):     Heavy hunched wide-base hydraulic brawler stance
+#   - zoner    (OPTIC KANE): Upright clinical trench stance directing survey drones
 # ---------------------------------------------------------------------------
-def pose_neutral_guard(bob: float = 0.0, breath: float = 0.0) -> dict:
+FIGHTER_ARCHETYPES: dict[str, str] = {
+    "vex-09": "shoto",
+    "null-0": "rushdown",
+    "kiln-4": "grappler",
+    "optic-kane": "zoner",
+}
+
+
+def pose_neutral_guard(bob: float = 0.0, breath: float = 0.0, archetype: str = "shoto") -> dict:
+    if archetype == "rushdown":
+        # NULL-0: Low crouching agile blade stance matching keyframe-deck09-rainfall-v1.jpg
+        return {
+            "pelvis": {"loc": (0.04, 0.0, -0.22 + bob * 1.1), "rot": (0.0, 18.0, -18.0)},
+            "spine_01": {"rot": (0.0, 14.0 + breath * 2.5, 10.0)},
+            "chest": {"rot": (0.0, 10.0 + breath * 2.0, 14.0)},
+            "head": {"rot": (0.0, -24.0, -6.0)},
+            "upper_arm_l": {"rot": (24.0, -48.0, 34.0)},
+            "forearm_l": {"rot": (0.0, -32.0, -18.0)},
+            "upper_arm_r": {"rot": (-26.0, 28.0 - breath * 4.0, -36.0)},
+            "forearm_r": {"rot": (0.0, -44.0 + breath * 3.0, 16.0)},
+            "thigh_l": {"rot": (0.0, -52.0, 0.0)},
+            "shin_l": {"rot": (0.0, 68.0, 0.0)},
+            "foot_l": {"rot": (0.0, -16.0, 0.0)},
+            "thigh_r": {"rot": (0.0, 24.0, 0.0)},
+            "shin_r": {"rot": (0.0, 36.0, 0.0)},
+            "foot_r": {"rot": (0.0, -42.0, 0.0)},
+        }
+    if archetype == "grappler":
+        # KILN-4: Heavy hunched wide-base stance with broad grappling forearms
+        return {
+            "pelvis": {"loc": (0.0, 0.0, -0.14 + bob * 0.75), "rot": (0.0, 12.0, -10.0)},
+            "spine_01": {"rot": (0.0, 12.0 + breath * 1.5, 4.0)},
+            "chest": {"rot": (0.0, 10.0 + breath * 1.8, 8.0)},
+            "head": {"rot": (0.0, -18.0, -4.0)},
+            "clavicle_l": {"rot": (0.0, 6.0, 10.0)},
+            "clavicle_r": {"rot": (0.0, 6.0, -10.0)},
+            "upper_arm_l": {"rot": (32.0, -42.0, 36.0)},
+            "forearm_l": {"rot": (0.0, -74.0, -24.0)},
+            "upper_arm_r": {"rot": (-32.0, -34.0 - breath * 3.0, -34.0)},
+            "forearm_r": {"rot": (0.0, -78.0 + breath * 2.5, 24.0)},
+            "thigh_l": {"rot": (-12.0, -34.0, 0.0)},
+            "shin_l": {"rot": (0.0, 44.0, 0.0)},
+            "foot_l": {"rot": (0.0, -10.0, 0.0)},
+            "thigh_r": {"rot": (12.0, 22.0, 0.0)},
+            "shin_r": {"rot": (0.0, 26.0, 0.0)},
+            "foot_r": {"rot": (0.0, -34.0, 0.0)},
+        }
+    if archetype == "zoner":
+        # OPTIC KANE: Upright clinical trench stance (tall composed silhouette, tactical lead hand)
+        return {
+            "pelvis": {"loc": (0.0, 0.0, -0.02 + bob * 0.5), "rot": (0.0, 2.0, -20.0)},
+            "spine_01": {"rot": (0.0, 2.0 + breath * 1.0, 10.0)},
+            "chest": {"rot": (0.0, 1.0 + breath * 1.0, 12.0)},
+            "head": {"rot": (0.0, -2.0, -4.0)},
+            "upper_arm_l": {"rot": (10.0, -48.0, 14.0)},
+            "forearm_l": {"rot": (0.0, -46.0, -8.0)},
+            "upper_arm_r": {"rot": (-8.0, 14.0 - breath * 1.5, -14.0)},
+            "forearm_r": {"rot": (0.0, -64.0 + breath * 1.5, 18.0)},
+            "thigh_l": {"rot": (0.0, -12.0, 0.0)},
+            "shin_l": {"rot": (0.0, 14.0, 0.0)},
+            "foot_l": {"rot": (0.0, -2.0, 0.0)},
+            "thigh_r": {"rot": (0.0, 10.0, 0.0)},
+            "shin_r": {"rot": (0.0, 10.0, 0.0)},
+            "foot_r": {"rot": (0.0, -18.0, 0.0)},
+        }
+    # Default: shoto (VEX-09)
     return {
         "pelvis": {"loc": (0.0, 0.0, -0.05 + bob), "rot": (0.0, 6.0, -14.0)},
         "spine_01": {"rot": (0.0, 6.0 + breath * 2.0, 8.0)},
@@ -828,7 +899,58 @@ def pose_neutral_guard(bob: float = 0.0, breath: float = 0.0) -> dict:
     }
 
 
-def pose_crouch(bob: float = 0.0) -> dict:
+def pose_crouch(bob: float = 0.0, archetype: str = "shoto") -> dict:
+    if archetype == "rushdown":
+        return {
+            "pelvis": {"loc": (0.06, 0.0, -0.50 + bob), "rot": (0.0, 22.0, -14.0)},
+            "spine_01": {"rot": (0.0, 16.0, 8.0)},
+            "chest": {"rot": (0.0, 12.0, 10.0)},
+            "head": {"rot": (0.0, -34.0, -6.0)},
+            "upper_arm_l": {"rot": (24.0, -54.0, 28.0)},
+            "forearm_l": {"rot": (0.0, -38.0, -16.0)},
+            "upper_arm_r": {"rot": (-24.0, 26.0, -28.0)},
+            "forearm_r": {"rot": (0.0, -48.0, 14.0)},
+            "thigh_l": {"rot": (0.0, -82.0, 0.0)},
+            "shin_l": {"rot": (0.0, 108.0, 0.0)},
+            "foot_l": {"rot": (0.0, -26.0, 0.0)},
+            "thigh_r": {"rot": (0.0, -62.0, 0.0)},
+            "shin_r": {"rot": (0.0, 98.0, 0.0)},
+            "foot_r": {"rot": (0.0, -34.0, 0.0)},
+        }
+    if archetype == "grappler":
+        return {
+            "pelvis": {"loc": (0.0, 0.0, -0.38 + bob), "rot": (0.0, 18.0, -8.0)},
+            "spine_01": {"rot": (0.0, 14.0, 4.0)},
+            "chest": {"rot": (0.0, 12.0, 6.0)},
+            "head": {"rot": (0.0, -28.0, -4.0)},
+            "upper_arm_l": {"rot": (30.0, -46.0, 32.0)},
+            "forearm_l": {"rot": (0.0, -80.0, -22.0)},
+            "upper_arm_r": {"rot": (-30.0, -38.0, -30.0)},
+            "forearm_r": {"rot": (0.0, -84.0, 22.0)},
+            "thigh_l": {"rot": (-14.0, -68.0, 0.0)},
+            "shin_l": {"rot": (0.0, 90.0, 0.0)},
+            "foot_l": {"rot": (0.0, -22.0, 0.0)},
+            "thigh_r": {"rot": (14.0, -52.0, 0.0)},
+            "shin_r": {"rot": (0.0, 84.0, 0.0)},
+            "foot_r": {"rot": (0.0, -30.0, 0.0)},
+        }
+    if archetype == "zoner":
+        return {
+            "pelvis": {"loc": (0.0, 0.0, -0.36 + bob), "rot": (0.0, 10.0, -16.0)},
+            "spine_01": {"rot": (0.0, 8.0, 8.0)},
+            "chest": {"rot": (0.0, 6.0, 10.0)},
+            "head": {"rot": (0.0, -16.0, -4.0)},
+            "upper_arm_l": {"rot": (14.0, -52.0, 16.0)},
+            "forearm_l": {"rot": (0.0, -50.0, -8.0)},
+            "upper_arm_r": {"rot": (-10.0, 10.0, -16.0)},
+            "forearm_r": {"rot": (0.0, -68.0, 16.0)},
+            "thigh_l": {"rot": (0.0, -66.0, 0.0)},
+            "shin_l": {"rot": (0.0, 88.0, 0.0)},
+            "foot_l": {"rot": (0.0, -22.0, 0.0)},
+            "thigh_r": {"rot": (0.0, -48.0, 0.0)},
+            "shin_r": {"rot": (0.0, 80.0, 0.0)},
+            "foot_r": {"rot": (0.0, -28.0, 0.0)},
+        }
     return {
         "pelvis": {"loc": (0.0, 0.0, -0.42 + bob), "rot": (0.0, 14.0, -10.0)},
         "spine_01": {"rot": (0.0, 12.0, 6.0)},
@@ -847,7 +969,55 @@ def pose_crouch(bob: float = 0.0) -> dict:
     }
 
 
-def pose_5hp_windup() -> dict:
+def pose_5hp_windup(archetype: str = "shoto") -> dict:
+    if archetype == "rushdown":
+        # Low twin-blade X-coil before leaping cross-slash
+        return {
+            "pelvis": {"loc": (-0.06, 0.0, -0.28), "rot": (0.0, 20.0, -28.0)},
+            "spine_01": {"rot": (0.0, 14.0, -12.0)},
+            "chest": {"rot": (0.0, 12.0, -20.0)},
+            "head": {"rot": (0.0, -26.0, 36.0)},
+            "upper_arm_l": {"rot": (30.0, -38.0, 42.0)},
+            "forearm_l": {"rot": (0.0, -64.0, -24.0)},
+            "upper_arm_r": {"rot": (-30.0, 38.0, -42.0)},
+            "forearm_r": {"rot": (0.0, -64.0, 24.0)},
+            "thigh_l": {"rot": (0.0, -56.0, 0.0)},
+            "shin_l": {"rot": (0.0, 74.0, 0.0)},
+            "thigh_r": {"rot": (0.0, 26.0, 0.0)},
+            "shin_r": {"rot": (0.0, 38.0, 0.0)},
+        }
+    if archetype == "grappler":
+        # Wide dual-arm hydraulic heave windup
+        return {
+            "pelvis": {"loc": (-0.10, 0.0, -0.20), "rot": (0.0, 14.0, -26.0)},
+            "spine_01": {"rot": (0.0, 12.0, -14.0)},
+            "chest": {"rot": (0.0, 10.0, -22.0)},
+            "head": {"rot": (0.0, -18.0, 32.0)},
+            "upper_arm_l": {"rot": (42.0, 18.0, 44.0)},
+            "forearm_l": {"rot": (0.0, -64.0, -20.0)},
+            "upper_arm_r": {"rot": (-42.0, 38.0, -44.0)},
+            "forearm_r": {"rot": (0.0, -76.0, 22.0)},
+            "thigh_l": {"rot": (-14.0, -38.0, 0.0)},
+            "shin_l": {"rot": (0.0, 48.0, 0.0)},
+            "thigh_r": {"rot": (14.0, 26.0, 0.0)},
+            "shin_r": {"rot": (0.0, 28.0, 0.0)},
+        }
+    if archetype == "zoner":
+        # Upright clinical calibration draw-back
+        return {
+            "pelvis": {"loc": (-0.06, 0.0, -0.04), "rot": (0.0, 4.0, -28.0)},
+            "spine_01": {"rot": (0.0, 4.0, -10.0)},
+            "chest": {"rot": (0.0, 2.0, -18.0)},
+            "head": {"rot": (0.0, -4.0, 28.0)},
+            "upper_arm_l": {"rot": (14.0, -56.0, 18.0)},
+            "forearm_l": {"rot": (0.0, -52.0, -10.0)},
+            "upper_arm_r": {"rot": (-12.0, 26.0, -20.0)},
+            "forearm_r": {"rot": (0.0, -78.0, 14.0)},
+            "thigh_l": {"rot": (0.0, -16.0, 0.0)},
+            "shin_l": {"rot": (0.0, 20.0, 0.0)},
+            "thigh_r": {"rot": (0.0, 14.0, 0.0)},
+            "shin_r": {"rot": (0.0, 16.0, 0.0)},
+        }
     return {
         "pelvis": {"loc": (-0.08, 0.0, -0.10), "rot": (0.0, 10.0, -32.0)},
         "spine_01": {"rot": (0.0, 8.0, -16.0)},
@@ -864,7 +1034,64 @@ def pose_5hp_windup() -> dict:
     }
 
 
-def pose_5hp_impact(smear_on: bool = True) -> dict:
+def pose_5hp_impact(smear_on: bool = True, archetype: str = "shoto") -> dict:
+    if archetype == "rushdown":
+        # Scissor twin-blade forward lunge
+        p = {
+            "pelvis": {"loc": (0.28, 0.0, -0.22), "rot": (0.0, 22.0, 24.0)},
+            "spine_01": {"rot": (0.0, 14.0, 14.0)},
+            "chest": {"rot": (0.0, 16.0, 22.0)},
+            "head": {"rot": (0.0, -24.0, -34.0)},
+            "upper_arm_l": {"rot": (16.0, -88.0, -18.0)},
+            "forearm_l": {"rot": (0.0, -8.0, 0.0)},
+            "upper_arm_r": {"rot": (-14.0, -92.0, 18.0)},
+            "forearm_r": {"rot": (0.0, -8.0, 0.0)},
+            "thigh_l": {"rot": (0.0, -62.0, 0.0)},
+            "shin_l": {"rot": (0.0, 68.0, 0.0)},
+            "thigh_r": {"rot": (0.0, 42.0, 0.0)},
+            "shin_r": {"rot": (0.0, 22.0, 0.0)},
+        }
+        if smear_on:
+            p["smear_5hp_bone"] = {"scale": (1.0, 1.0, 1.0)}
+        return p
+    if archetype == "grappler":
+        # Crushing two-handed double-lariat / anvil slam
+        p = {
+            "pelvis": {"loc": (0.20, 0.0, -0.16), "rot": (0.0, 18.0, 22.0)},
+            "spine_01": {"rot": (0.0, 14.0, 14.0)},
+            "chest": {"rot": (0.0, 16.0, 20.0)},
+            "head": {"rot": (0.0, -22.0, -28.0)},
+            "upper_arm_l": {"rot": (24.0, -84.0, -12.0)},
+            "forearm_l": {"rot": (0.0, -24.0, -10.0)},
+            "upper_arm_r": {"rot": (-24.0, -88.0, 12.0)},
+            "forearm_r": {"rot": (0.0, -24.0, 10.0)},
+            "thigh_l": {"rot": (-12.0, -48.0, 0.0)},
+            "shin_l": {"rot": (0.0, 54.0, 0.0)},
+            "thigh_r": {"rot": (12.0, 32.0, 0.0)},
+            "shin_r": {"rot": (0.0, 18.0, 0.0)},
+        }
+        if smear_on:
+            p["smear_5hp_bone"] = {"scale": (1.0, 1.0, 1.0)}
+        return p
+    if archetype == "zoner":
+        # Crisp upright surgical vector-thrust palm/emitter command
+        p = {
+            "pelvis": {"loc": (0.12, 0.0, -0.03), "rot": (0.0, 6.0, 18.0)},
+            "spine_01": {"rot": (0.0, 4.0, 12.0)},
+            "chest": {"rot": (0.0, 4.0, 16.0)},
+            "head": {"rot": (0.0, -6.0, -24.0)},
+            "upper_arm_l": {"rot": (12.0, 16.0, 14.0)},
+            "forearm_l": {"rot": (0.0, -68.0, 0.0)},
+            "upper_arm_r": {"rot": (-6.0, -90.0, 6.0)},
+            "forearm_r": {"rot": (0.0, -4.0, 0.0)},
+            "thigh_l": {"rot": (0.0, -22.0, 0.0)},
+            "shin_l": {"rot": (0.0, 24.0, 0.0)},
+            "thigh_r": {"rot": (0.0, 18.0, 0.0)},
+            "shin_r": {"rot": (0.0, 12.0, 0.0)},
+        }
+        if smear_on:
+            p["smear_5hp_bone"] = {"scale": (1.0, 1.0, 1.0)}
+        return p
     p = {
         "pelvis": {"loc": (0.22, 0.0, -0.09), "rot": (0.0, 16.0, 28.0)},
         "spine_01": {"rot": (0.0, 10.0, 18.0)},
@@ -934,27 +1161,30 @@ def build_clip_keyframes(
     active: int,
     category: str,
     hit_height: str,
+    archetype: str = "shoto",
 ) -> list[tuple[int, dict]]:
-    """Build stepped 60 FPS keyframe list on 2s/3s with exact total_frames span (0..total_frames)."""
+    """Build archetype-specific stepped 60 FPS keyframe list with exact total_frames span (0..total_frames)."""
     if action_name == "idle":
         return [
-            (0, pose_neutral_guard(0.0, 0.0)),
-            (6, pose_neutral_guard(-0.015, 0.4)),
-            (12, pose_neutral_guard(-0.025, 1.0)),
-            (18, pose_neutral_guard(-0.015, 0.6)),
-            (24, pose_neutral_guard(0.005, 0.1)),
-            (30, pose_neutral_guard(0.012, -0.3)),
-            (total_frames, pose_neutral_guard(0.0, 0.0)),
+            (0, pose_neutral_guard(0.0, 0.0, archetype)),
+            (6, pose_neutral_guard(-0.015, 0.4, archetype)),
+            (12, pose_neutral_guard(-0.025, 1.0, archetype)),
+            (18, pose_neutral_guard(-0.015, 0.6, archetype)),
+            (24, pose_neutral_guard(0.005, 0.1, archetype)),
+            (30, pose_neutral_guard(0.012, -0.3, archetype)),
+            (total_frames, pose_neutral_guard(0.0, 0.0, archetype)),
         ]
 
     if action_name in ("walk_forward", "walk_back"):
         s = 1.0 if action_name == "walk_forward" else -1.0
+        stride_amp = {"shoto": 28.0, "rushdown": 36.0, "grappler": 22.0, "zoner": 18.0}.get(archetype, 28.0)
+        bob_amp = {"shoto": -0.05, "rushdown": -0.07, "grappler": -0.06, "zoner": -0.02}.get(archetype, -0.05)
         kfs = []
         for f, ph in ((0, 0.0), (4, 1.0), (8, 2.0), (12, 3.0), (16, 4.0), (20, 5.0), (total_frames, 0.0)):
             ang = ph * (math.pi / 3.0)
-            stride = math.sin(ang) * 28.0 * s
-            bob = abs(math.cos(ang)) * -0.05
-            p = pose_neutral_guard(bob, 0.0)
+            stride = math.sin(ang) * stride_amp * s
+            bob = abs(math.cos(ang)) * bob_amp
+            p = pose_neutral_guard(bob, 0.0, archetype)
             p["thigh_l"] = {"rot": (0.0, -12.0 + stride, 0.0)}
             p["shin_l"] = {"rot": (0.0, 24.0 + max(0.0, -stride), 0.0)}
             p["thigh_r"] = {"rot": (0.0, -12.0 - stride, 0.0)}
@@ -964,69 +1194,70 @@ def build_clip_keyframes(
 
     if action_name == "crouch":
         return [
-            (0, pose_crouch(0.0)),
-            (6, pose_crouch(-0.015)),
-            (12, pose_crouch(0.01)),
-            (total_frames, pose_crouch(0.0)),
+            (0, pose_crouch(0.0, archetype)),
+            (6, pose_crouch(-0.015, archetype)),
+            (12, pose_crouch(0.01, archetype)),
+            (total_frames, pose_crouch(0.0, archetype)),
         ]
 
     if action_name == "5_lp":
-        jab_antic = pose_neutral_guard(-0.02, 0.0)
+        jab_antic = pose_neutral_guard(-0.02, 0.0, archetype)
         jab_antic["chest"] = {"rot": (0.0, 6.0, 22.0)}
-        jab_hit = pose_neutral_guard(-0.03, 0.0)
+        jab_hit = pose_neutral_guard(-0.03, 0.0, archetype)
         jab_hit["chest"] = {"rot": (0.0, 10.0, -18.0)}
         jab_hit["upper_arm_l"] = {"rot": (8.0, -86.0, -8.0)}
         jab_hit["forearm_l"] = {"rot": (0.0, -6.0, 0.0)}
         return [
-            (0, pose_neutral_guard()),
+            (0, pose_neutral_guard(0.0, 0.0, archetype)),
             (max(1, startup - 2), jab_antic),
             (startup, jab_hit),
             (startup + active, jab_antic),
-            (total_frames, pose_neutral_guard()),
+            (total_frames, pose_neutral_guard(0.0, 0.0, archetype)),
         ]
 
     if action_name == "2_mk":
-        poke = pose_crouch(-0.04)
+        poke = pose_crouch(-0.04, archetype)
         poke["pelvis"] = {"loc": (0.14, 0.0, -0.48), "rot": (0.0, -12.0, 22.0)}
         poke["thigh_l"] = {"rot": (0.0, -84.0, 0.0)}
         poke["shin_l"] = {"rot": (0.0, 12.0, 0.0)}
         poke["foot_l"] = {"rot": (0.0, 24.0, 0.0)}
         poke["upper_arm_r"] = {"rot": (-18.0, 22.0, -24.0)}
         return [
-            (0, pose_crouch()),
-            (max(2, startup // 2), pose_crouch(-0.06)),
+            (0, pose_crouch(0.0, archetype)),
+            (max(2, startup // 2), pose_crouch(-0.06, archetype)),
             (startup, poke),
-            (startup + active, pose_crouch(-0.04)),
-            (min(total_frames - 2, startup + active + 8), pose_crouch(-0.02)),
-            (total_frames, pose_crouch()),
+            (startup + active, pose_crouch(-0.04, archetype)),
+            (min(total_frames - 2, startup + active + 8), pose_crouch(-0.02, archetype)),
+            (total_frames, pose_crouch(0.0, archetype)),
         ]
 
     if action_name == "5_hp":
-        wind = pose_5hp_windup()
-        hit_smear = pose_5hp_impact(smear_on=True)
-        hit_hold = pose_5hp_impact(smear_on=False)
-        rec = pose_neutral_guard(-0.04, 0.0)
+        wind = pose_5hp_windup(archetype)
+        hit_smear = pose_5hp_impact(smear_on=True, archetype=archetype)
+        hit_hold = pose_5hp_impact(smear_on=False, archetype=archetype)
+        rec = pose_neutral_guard(-0.04, 0.0, archetype)
         rec["chest"] = {"rot": (0.0, 8.0, 18.0)}
         rec["upper_arm_r"] = {"rot": (-10.0, -48.0, 4.0)}
         return [
-            (0, pose_neutral_guard()),
+            (0, pose_neutral_guard(0.0, 0.0, archetype)),
             (3, wind),
-            (startup - 2, wind),
+            (max(1, startup - 2), wind),
             (startup, hit_smear),
             (startup + max(1, active - 1), hit_hold),
             (startup + active + 4, rec),
-            (total_frames, pose_neutral_guard()),
+            (total_frames, pose_neutral_guard(0.0, 0.0, archetype)),
         ]
 
-    if action_name == "arc_bolt":
-        charge = pose_neutral_guard(-0.10, 0.0)
+    # --- SHOTO (VEX-09) signature specials ---
+    if action_name in ("arc_bolt", "arc_bolt_ex"):
+        charge = pose_neutral_guard(-0.10, 0.0, archetype)
         charge["chest"] = {"rot": (0.0, 14.0, -26.0)}
         charge["upper_arm_r"] = {"rot": (-12.0, 24.0, -18.0)}
         charge["forearm_r"] = {"rot": (0.0, -96.0, 14.0)}
         charge["upper_arm_l"] = {"rot": (16.0, -14.0, 18.0)}
         charge["forearm_l"] = {"rot": (0.0, -90.0, -10.0)}
 
-        fire = pose_neutral_guard(-0.08, 0.0)
+        fire = pose_neutral_guard(-0.08, 0.0, archetype)
         fire["pelvis"] = {"loc": (0.14, 0.0, -0.10), "rot": (0.0, 12.0, 16.0)}
         fire["chest"] = {"rot": (0.0, 14.0, 18.0)}
         fire["upper_arm_r"] = {"rot": (-6.0, -88.0, 8.0)}
@@ -1035,13 +1266,13 @@ def build_clip_keyframes(
         fire["forearm_l"] = {"rot": (0.0, -10.0, 0.0)}
         fire["siege_piston_r"] = {"loc": (0.09, 0.0, 0.0)}
         return [
-            (0, pose_neutral_guard()),
+            (0, pose_neutral_guard(0.0, 0.0, archetype)),
             (4, charge),
-            (startup - 2, charge),
+            (max(1, startup - 2), charge),
             (startup, fire),
             (startup + active + 6, fire),
-            (startup + active + 16, pose_neutral_guard(-0.04, 0.0)),
-            (total_frames, pose_neutral_guard()),
+            (startup + active + 16, pose_neutral_guard(-0.04, 0.0, archetype)),
+            (total_frames, pose_neutral_guard(0.0, 0.0, archetype)),
         ]
 
     if action_name in ("piston_upper", "piston_upper_ex"):
@@ -1049,7 +1280,7 @@ def build_clip_keyframes(
         rise_smear = pose_piston_upper_apex(0.55, smear_on=True)
         apex_hold = pose_piston_upper_apex(0.88, smear_on=False)
         fall = pose_piston_upper_apex(0.32, smear_on=False)
-        land = pose_crouch(-0.06)
+        land = pose_crouch(-0.06, archetype)
         return [
             (0, crouch_pre),
             (max(1, startup - 2), crouch_pre),
@@ -1058,11 +1289,11 @@ def build_clip_keyframes(
             (startup + active, apex_hold),
             (startup + active + 10, fall),
             (min(total_frames - 4, startup + active + 20), land),
-            (total_frames, pose_neutral_guard()),
+            (total_frames, pose_neutral_guard(0.0, 0.0, archetype)),
         ]
 
     if action_name in ("rail_slide", "rail_slide_ex"):
-        coil = pose_crouch(-0.08)
+        coil = pose_crouch(-0.08, archetype)
         slide = {
             "root_motion": {"loc": (0.55, 0.0, 0.0)},
             "pelvis": {"loc": (0.0, 0.0, -0.58), "rot": (0.0, -38.0, 14.0)},
@@ -1079,36 +1310,83 @@ def build_clip_keyframes(
             "upper_arm_l": {"rot": (24.0, -56.0, 18.0)},
         }
         return [
-            (0, pose_neutral_guard()),
+            (0, pose_neutral_guard(0.0, 0.0, archetype)),
             (4, coil),
             (startup, slide),
             (startup + active, slide),
-            (min(total_frames - 4, startup + active + 10), pose_crouch(-0.04)),
-            (total_frames, pose_neutral_guard()),
+            (min(total_frames - 4, startup + active + 10), pose_crouch(-0.04, archetype)),
+            (total_frames, pose_neutral_guard(0.0, 0.0, archetype)),
+        ]
+
+    # --- RUSHDOWN (NULL-0) signature specials ---
+    if action_name.startswith(("vector_rekka", "phase_drift", "synapse_shredder")):
+        coil = pose_5hp_windup("rushdown")
+        if action_name.startswith("synapse_shredder"):
+            slash = pose_piston_upper_apex(0.52, smear_on=True)
+            slash["upper_arm_l"] = {"rot": (16.0, -138.0, -14.0)}
+            slash["forearm_l"] = {"rot": (0.0, -12.0, 0.0)}
+        elif action_name.startswith("phase_drift"):
+            slash = pose_neutral_guard(-0.12, 0.0, "rushdown")
+            slash["root_motion"] = {"loc": (0.62, 0.0, 0.04)}
+            slash["chest"] = {"rot": (0.0, 26.0, 16.0)}
+        else:
+            slash = pose_5hp_impact(smear_on=True, archetype="rushdown")
+            slash["root_motion"] = {"loc": (0.36, 0.0, 0.0)}
+        return [
+            (0, pose_neutral_guard(0.0, 0.0, archetype)),
+            (max(1, startup - 2), coil),
+            (startup, slash),
+            (min(total_frames, startup + active), slash),
+            (total_frames, pose_neutral_guard(0.0, 0.0, archetype)),
+        ]
+
+    # --- GRAPPLER (KILN-4) signature specials ---
+    if action_name.startswith(("smelter_press", "vapor_lariat", "thermal_vent")):
+        heave = pose_5hp_windup("grappler")
+        if action_name.startswith("thermal_vent"):
+            burst = pose_neutral_guard(-0.18, 0.0, "grappler")
+            burst["chest"] = {"rot": (0.0, -14.0, 0.0)}
+            burst["upper_arm_l"] = {"rot": (52.0, -16.0, 48.0)}
+            burst["upper_arm_r"] = {"rot": (-52.0, -16.0, -48.0)}
+        else:
+            burst = pose_5hp_impact(smear_on=True, archetype="grappler")
+            burst["root_motion"] = {"loc": (0.26, 0.0, 0.0)}
+        return [
+            (0, pose_neutral_guard(0.0, 0.0, archetype)),
+            (max(1, startup - 2), heave),
+            (startup, burst),
+            (min(total_frames, startup + active), burst),
+            (total_frames, pose_neutral_guard(0.0, 0.0, archetype)),
+        ]
+
+    # --- ZONER (OPTIC KANE) signature specials ---
+    if action_name.startswith(("scanline_beam", "survey_trap", "vector_drop")):
+        aim = pose_5hp_windup("zoner")
+        fire = pose_5hp_impact(smear_on=False, archetype="zoner")
+        if action_name.startswith("vector_drop"):
+            fire["upper_arm_r"] = {"rot": (-10.0, -135.0, 8.0)}
+            fire["upper_arm_l"] = {"rot": (12.0, -64.0, 12.0)}
+        elif action_name.startswith("scanline_beam"):
+            fire["upper_arm_l"] = {"rot": (8.0, -88.0, -6.0)}
+            fire["forearm_l"] = {"rot": (0.0, -6.0, 0.0)}
+        return [
+            (0, pose_neutral_guard(0.0, 0.0, archetype)),
+            (max(1, startup - 2), aim),
+            (startup, fire),
+            (min(total_frames, startup + active + 4), fire),
+            (total_frames, pose_neutral_guard(0.0, 0.0, archetype)),
         ]
 
     if action_name == "override_l3_flatline":
-        # Super freeze coil -> dramatic siege-arm charge -> full-body explosive drive -> hold -> recovery
-        freeze_charge = {
-            "pelvis": {"loc": (-0.12, 0.0, -0.22), "rot": (0.0, 18.0, -38.0)},
-            "spine_01": {"rot": (0.0, 12.0, -18.0)},
-            "chest": {"rot": (0.0, 10.0, -24.0)},
-            "head": {"rot": (0.0, -16.0, 52.0)},
-            "upper_arm_r": {"rot": (-28.0, 52.0, -38.0)},
-            "forearm_r": {"rot": (0.0, -96.0, 18.0)},
-            "siege_piston_r": {"loc": (0.12, 0.0, 0.0)},
-            "upper_arm_l": {"rot": (22.0, -78.0, 24.0)},
-            "forearm_l": {"rot": (0.0, -28.0, -8.0)},
-            "thigh_l": {"rot": (0.0, -48.0, 0.0)},
-            "shin_l": {"rot": (0.0, 62.0, 0.0)},
-            "thigh_r": {"rot": (0.0, 28.0, 0.0)},
-            "shin_r": {"rot": (0.0, 26.0, 0.0)},
-        }
-        flatline_strike = pose_5hp_impact(smear_on=True)
-        flatline_strike["root_motion"] = {"loc": (0.72, 0.0, 0.04)}
+        # Super freeze coil -> dramatic archetype signature charge -> explosive drive -> hold -> recovery
+        freeze_charge = pose_5hp_windup(archetype)
+        freeze_charge["pelvis"] = {"loc": (-0.12, 0.0, -0.22 if archetype != "zoner" else -0.06), "rot": (0.0, 18.0, -38.0)}
+        freeze_charge["siege_piston_r"] = {"loc": (0.12, 0.0, 0.0)}
+        flatline_strike = pose_5hp_impact(smear_on=True, archetype=archetype)
+        flatline_strike["root_motion"] = {"loc": (0.72 if archetype != "zoner" else 0.25, 0.0, 0.04)}
         flatline_strike["siege_piston_r"] = {"loc": (0.14, 0.0, 0.0)}
-        flatline_follow = pose_5hp_impact(smear_on=False)
-        flatline_follow["root_motion"] = {"loc": (0.84, 0.0, 0.0)}
+        flatline_follow = pose_5hp_impact(smear_on=False, archetype=archetype)
+        flatline_follow["root_motion"] = {"loc": (0.84 if archetype != "zoner" else 0.30, 0.0, 0.0)}
         flatline_follow["chest"] = {"rot": (0.0, 16.0, 36.0)}
         return [
             (0, freeze_charge),
@@ -1117,25 +1395,25 @@ def build_clip_keyframes(
             (startup + active // 2, flatline_strike),
             (startup + active, flatline_follow),
             (startup + active + 16, flatline_follow),
-            (total_frames - 8, pose_neutral_guard(-0.06, 0.0)),
-            (total_frames, pose_neutral_guard()),
+            (total_frames - 8, pose_neutral_guard(-0.06, 0.0, archetype)),
+            (total_frames, pose_neutral_guard(0.0, 0.0, archetype)),
         ]
 
-    # Generic stepped 60 FPS combat choreographies for all remaining VEX-09 actions
+    # Generic stepped 60 FPS combat choreographies for all remaining fighter actions
     # so every declared action in asset_manifest.json ships with exact 0-frame drift.
     if action_name.startswith("2_") or hit_height == "LOW":
-        hit = pose_crouch(-0.06)
+        hit = pose_crouch(-0.06, archetype)
         hit["chest"] = {"rot": (0.0, 14.0, 18.0)}
         hit["upper_arm_r"] = {"rot": (-10.0, -82.0, 10.0)}
         hit["forearm_r"] = {"rot": (0.0, -14.0, 0.0)}
         return [
-            (0, pose_crouch()),
+            (0, pose_crouch(0.0, archetype)),
             (startup, hit),
-            (min(total_frames, startup + active), pose_crouch(-0.03)),
-            (total_frames, pose_crouch()),
+            (min(total_frames, startup + active), pose_crouch(-0.03, archetype)),
+            (total_frames, pose_crouch(0.0, archetype)),
         ]
     if action_name.startswith("j_") or action_name.startswith("jump_"):
-        air = pose_neutral_guard(0.0, 0.0)
+        air = pose_neutral_guard(0.0, 0.0, archetype)
         air["root_motion"] = {"loc": (0.0, 0.0, 0.65)}
         air["thigh_l"] = {"rot": (0.0, -56.0, 0.0)}
         air["shin_l"] = {"rot": (0.0, 74.0, 0.0)}
@@ -1143,23 +1421,23 @@ def build_clip_keyframes(
         air["shin_r"] = {"rot": (0.0, 56.0, 0.0)}
         air["upper_arm_r"] = {"rot": (-16.0, -64.0, 12.0)}
         return [
-            (0, pose_crouch(-0.04)),
+            (0, pose_crouch(-0.04, archetype)),
             (max(2, total_frames // 4), air),
             (max(4, total_frames // 2), air),
-            (total_frames, pose_neutral_guard()),
+            (total_frames, pose_neutral_guard(0.0, 0.0, archetype)),
         ]
     if action_name in ("hitstun", "knockdown", "system_lockout"):
-        recoil = pose_neutral_guard(-0.14, 0.0)
+        recoil = pose_neutral_guard(-0.14, 0.0, archetype)
         recoil["pelvis"] = {"loc": (-0.16, 0.0, -0.18 if action_name == "hitstun" else -0.54), "rot": (0.0, -28.0, 0.0)}
         recoil["chest"] = {"rot": (0.0, -24.0, 0.0)}
         recoil["head"] = {"rot": (0.0, -22.0, 0.0)}
         return [
             (0, recoil),
             (max(2, total_frames // 2), recoil),
-            (total_frames, pose_neutral_guard()),
+            (total_frames, pose_neutral_guard(0.0, 0.0, archetype)),
         ]
     if action_name in ("block_high", "block_low", "kinetic_guard", "perfect_deflect"):
-        grd = pose_crouch() if action_name == "block_low" else pose_neutral_guard(-0.06, 0.0)
+        grd = pose_crouch(0.0, archetype) if action_name == "block_low" else pose_neutral_guard(-0.06, 0.0, archetype)
         grd["upper_arm_r"] = {"rot": (-22.0, -72.0, 26.0)}
         grd["forearm_r"] = {"rot": (0.0, -82.0, 24.0)}
         grd["upper_arm_l"] = {"rot": (22.0, -70.0, -22.0)}
@@ -1171,16 +1449,16 @@ def build_clip_keyframes(
         ]
 
     # Default standing strike / special / super
-    antic = pose_5hp_windup()
-    strike = pose_5hp_impact(smear_on=False)
+    antic = pose_5hp_windup(archetype)
+    strike = pose_5hp_impact(smear_on=False, archetype=archetype)
     if category in ("SUPER_L1", "SUPER_L2", "SUPER_L3", "OVERCLOCK_SPECIAL"):
         strike["siege_piston_r"] = {"loc": (0.11, 0.0, 0.0)}
     return [
-        (0, pose_neutral_guard()),
+        (0, pose_neutral_guard(0.0, 0.0, archetype)),
         (max(1, startup - 2), antic),
         (startup, strike),
         (min(total_frames, startup + active), strike),
-        (total_frames, pose_neutral_guard()),
+        (total_frames, pose_neutral_guard(0.0, 0.0, archetype)),
     ]
 
 

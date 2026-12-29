@@ -242,6 +242,13 @@ def inspect_glb_contract(glb_path: Path) -> dict[str, Any]:
     skins = doc.get("skins", [])
     joint_count = max((len(s.get("joints", [])) for s in skins), default=0)
     anim_names = [str(a.get("name", "")) for a in doc.get("animations", [])]
+    materials = doc.get("materials", [])
+    has_mr_tex = any(
+        isinstance(m.get("pbrMetallicRoughness"), dict)
+        and "metallicRoughnessTexture" in m["pbrMetallicRoughness"]
+        for m in materials
+    )
+    has_em_tex = any("emissiveTexture" in m for m in materials)
 
     return {
         "path": str(glb_path),
@@ -252,6 +259,8 @@ def inspect_glb_contract(glb_path: Path) -> dict[str, Any]:
         "missing_sockets": [s for s in REQUIRED_SOCKETS if s not in node_names],
         "has_smear_5hp": any("smearmesh_5hp" in n.lower() for n in node_names),
         "has_smear_piston_upper": any("smearmesh_pistonupper" in n.lower() for n in node_names),
+        "has_metallic_roughness_tex": has_mr_tex,
+        "has_emissive_tex": has_em_tex,
         "animations": anim_names,
     }
 
@@ -462,10 +471,12 @@ def run_in_blender(args: argparse.Namespace) -> int:
 
 
 
-    # 3b. Sanitize imported external materials so the true Base Color texture is cleanly
-    # wired to Principled BSDF Base Color (eliminating duplicate TEX_IMAGE / ORM export warnings).
+    # 3b. Sanitize imported external materials: preserve Base Color + Metallic/Roughness texture
+    # (0 Blender glTF export warnings) and auto-extract a clean packed HDR emissive mask per fighter.
     if not is_exoshell_rig:
-        def _trace_base_color_image(sock: Any, depth: int = 0) -> Any:
+        import numpy as np  # type: ignore
+
+        def _trace_socket_image(sock: Any, depth: int = 0) -> Any:
             if depth > 6 or not sock.is_linked:
                 return None
             src_node = sock.links[0].from_node
@@ -473,10 +484,69 @@ def run_in_blender(args: argparse.Namespace) -> int:
                 return src_node.image
             for inp in src_node.inputs:
                 if inp.is_linked:
-                    found = _trace_base_color_image(inp, depth + 1)
+                    found = _trace_socket_image(inp, depth + 1)
                     if found is not None:
                         return found
             return None
+
+        def _build_auto_emissive_mask(base_img: Any, fighter_slug: str) -> tuple[Any, float]:
+            """Extract crisp HDR emissive mask from high-saturation Graphic Redline accent pixels."""
+            w, h = int(base_img.size[0]), int(base_img.size[1])
+            buf = np.empty(w * h * 4, dtype=np.float32)
+            base_img.pixels.foreach_get(buf)
+            rgba = buf.reshape((h, w, 4))
+            r = rgba[:, :, 0]
+            g = rgba[:, :, 1]
+            b = rgba[:, :, 2]
+
+            cmax = np.maximum(np.maximum(r, g), b)
+            cmin = np.minimum(np.minimum(r, g), b)
+            delta = cmax - cmin
+            sat = np.where(cmax > 1e-4, delta / np.maximum(cmax, 1e-4), 0.0)
+
+            hue = np.zeros_like(cmax)
+            m_r = (delta > 1e-4) & (cmax == r)
+            m_g = (delta > 1e-4) & (cmax == g) & (~m_r)
+            m_b = (delta > 1e-4) & (~m_r) & (~m_g)
+            hue[m_r] = 60.0 * (((g[m_r] - b[m_r]) / delta[m_r]) % 6.0)
+            hue[m_g] = 60.0 * (((b[m_g] - r[m_g]) / delta[m_g]) + 2.0)
+            hue[m_b] = 60.0 * (((r[m_b] - g[m_b]) / delta[m_b]) + 4.0)
+
+            out = np.zeros((h, w, 4), dtype=np.float32)
+            out[:, :, 3] = 1.0
+
+            if fighter_slug == "null-0":
+                # Acid volt (#D4FF00) + hyper-cyan (#00F0FF) accents
+                volt_w = np.clip((sat - 0.40) / 0.25, 0.0, 1.0) * np.clip((cmax - 0.38) / 0.25, 0.0, 1.0)
+                volt_mask = (hue >= 52.0) & (hue <= 118.0) & (volt_w > 0.0)
+                cyan_w = np.clip((sat - 0.40) / 0.25, 0.0, 1.0) * np.clip((cmax - 0.38) / 0.25, 0.0, 1.0)
+                cyan_mask = (hue >= 165.0) & (hue <= 218.0) & (cyan_w > 0.0)
+                out[volt_mask, 0] = 0.831 * volt_w[volt_mask]
+                out[volt_mask, 1] = 1.000 * volt_w[volt_mask]
+                out[volt_mask, 2] = 0.000
+                out[cyan_mask, 0] = 0.000
+                out[cyan_mask, 1] = 0.941 * cyan_w[cyan_mask]
+                out[cyan_mask, 2] = 1.000 * cyan_w[cyan_mask]
+                active_pct = 100.0 * float(np.count_nonzero(volt_mask | cyan_mask)) / float(max(w * h, 1))
+            else:
+                # Signal orange (#FF3B00) accents (excluding warm desaturated skin tones)
+                org_w = np.clip((sat - 0.48) / 0.24, 0.0, 1.0) * np.clip((cmax - 0.42) / 0.24, 0.0, 1.0)
+                org_mask = (
+                    ((hue <= 38.0) | (hue >= 348.0))
+                    & (r > g * 1.24)
+                    & (r > b * 1.70)
+                    & (org_w > 0.0)
+                )
+                out[org_mask, 0] = 1.000 * org_w[org_mask]
+                out[org_mask, 1] = 0.231 * org_w[org_mask]
+                out[org_mask, 2] = 0.000
+                active_pct = 100.0 * float(np.count_nonzero(org_mask)) / float(max(w * h, 1))
+
+            em_img = bpy.data.images.new(f"{slug_us.upper()}_EmissiveMask", width=w, height=h, alpha=False)
+            em_img.colorspace_settings.name = "sRGB"
+            em_img.pixels.foreach_set(out.ravel())
+            em_img.pack()
+            return em_img, active_pct
 
         sanitized_mats: set[str] = set()
         for mo in imported_meshes:
@@ -490,29 +560,66 @@ def run_in_blender(args: argparse.Namespace) -> int:
                 bsdf = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
                 if bsdf is None:
                     continue
-                base_img = _trace_base_color_image(bsdf.inputs["Base Color"])
+                base_img = _trace_socket_image(bsdf.inputs["Base Color"])
                 if base_img is None:
                     continue
+                mr_img = _trace_socket_image(bsdf.inputs["Roughness"]) or _trace_socket_image(bsdf.inputs["Metallic"])
+                if mr_img is base_img:
+                    mr_img = None
+
                 base_img.colorspace_settings.name = "sRGB"
                 if not base_img.packed_file:
                     try:
                         base_img.pack()
                     except RuntimeError:
                         pass
-                # Rebuild minimal single-texture Principled BSDF graph (zero duplicate TEX_IMAGE nodes)
+                if mr_img is not None:
+                    mr_img.colorspace_settings.name = "Non-Color"
+                    if not mr_img.packed_file:
+                        try:
+                            mr_img.pack()
+                        except RuntimeError:
+                            pass
+
+                em_img, em_pct = _build_auto_emissive_mask(base_img, slug)
+
+                # Rebuild clean Principled BSDF graph (1 Base Color + 1 optional ORM + 1 Emissive; 0 glTF warnings)
                 nt.nodes.clear()
                 out_node = nt.nodes.new("ShaderNodeOutputMaterial")
-                out_node.location = (300, 0)
+                out_node.location = (360, 0)
                 new_bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
                 new_bsdf.location = (0, 0)
                 new_bsdf.inputs["Metallic"].default_value = 0.12
                 new_bsdf.inputs["Roughness"].default_value = 0.56
+
                 tex_node = nt.nodes.new("ShaderNodeTexImage")
-                tex_node.location = (-320, 0)
+                tex_node.location = (-380, 220)
                 tex_node.image = base_img
                 nt.links.new(tex_node.outputs["Color"], new_bsdf.inputs["Base Color"])
+
+                if mr_img is not None:
+                    mr_node = nt.nodes.new("ShaderNodeTexImage")
+                    mr_node.location = (-560, -40)
+                    mr_node.image = mr_img
+                    sep_node = nt.nodes.new("ShaderNodeSeparateColor")
+                    sep_node.mode = "RGB"
+                    sep_node.location = (-260, -40)
+                    nt.links.new(mr_node.outputs["Color"], sep_node.inputs["Color"])
+                    nt.links.new(sep_node.outputs["Green"], new_bsdf.inputs["Roughness"])
+                    nt.links.new(sep_node.outputs["Blue"], new_bsdf.inputs["Metallic"])
+
+                em_node = nt.nodes.new("ShaderNodeTexImage")
+                em_node.location = (-380, -320)
+                em_node.image = em_img
+                nt.links.new(em_node.outputs["Color"], new_bsdf.inputs["Emission"])
+                new_bsdf.inputs["Emission Strength"].default_value = 2.5
+
                 nt.links.new(new_bsdf.outputs["BSDF"], out_node.inputs["Surface"])
-                print(f"[ingest_l3] Sanitized material '{mat.name}' -> clean Base Color '{base_img.name}' (sRGB)")
+                print(
+                    f"[ingest_l3] Sanitized material '{mat.name}' -> Base Color '{base_img.name}' (sRGB), "
+                    f"MR={'preserved:' + mr_img.name if mr_img else 'scalar'}, "
+                    f"AutoEmissive='{em_img.name}' ({em_pct:.2f}% accent pixels)"
+                )
 
         for img in list(bpy.data.images):
             if img.users == 0:
@@ -816,6 +923,216 @@ def run_in_blender(args: argparse.Namespace) -> int:
                         vg.name = renamed_map[vg.name]
         ensure_required_bones_and_sockets(arm_obj)
 
+    # 5b. Attach socket-parented hard-surface hero geometry (L3.5 -> L4 silhouette upgrade)
+    def attach_fighter_hero_geometry() -> list[Any]:
+        added: list[Any] = []
+        bones = arm_obj.data.bones
+        s = height_scale
+
+        def _bone_dir_euler_deg(v_dir: Vector) -> tuple[float, float, float]:
+            d = v_dir.normalized() if v_dir.length > 1e-5 else Vector((1.0, 0.0, 0.0))
+            q = Vector((1.0, 0.0, 0.0)).rotation_difference(d)
+            e = q.to_euler("XYZ")
+            return (math.degrees(e.x), math.degrees(e.y), math.degrees(e.z))
+
+        if slug == "vex-09" and "siege_piston_r" in bones:
+            fa = bones.get("forearm_r")
+            if fa is not None:
+                p0, p1 = fa.head_local.copy(), fa.tail_local.copy()
+                mid = 0.5 * (p0 + p1)
+                axis = (p1 - p0)
+                fa_len = max(axis.length, 0.22 * s)
+            else:
+                sp = bones["siege_piston_r"]
+                mid = sp.head_local.copy()
+                axis = Vector((0.20 * s, 0.0, -0.24 * s))
+                fa_len = axis.length
+            axis_n = axis.normalized()
+            rot_deg = _bone_dir_euler_deg(axis_n)
+
+            mat_coil = l25.make_pbr_material(
+                "Mat_VEX09_HeroThermalCoil", "#FF3B00", metallic=0.22, roughness=0.20,
+                emission_hex="#FF3B00", emission_strength=4.2,
+            )
+            mat_shroud = l25.make_pbr_material(
+                "Mat_VEX09_HeroSmokedPolymer", "#161C24", metallic=0.10, roughness=0.14, alpha=0.42,
+            )
+            bm_coils = bmesh.new()
+            for i in range(4):
+                off = (i - 1.5) * (fa_len * 0.20)
+                c = mid + axis_n * off
+                l25.add_beveled_box(
+                    bm_coils, (c.x, c.y, c.z), (0.026 * s, 0.135 * s, 0.135 * s),
+                    rot_deg=rot_deg, bevel_width=0.005 * s, bevel_segments=1,
+                )
+            added.append(l25.build_part_object("VEX09_Hero_ThermalCoils", bm_coils, mat_coil, arm_obj, "siege_piston_r", col))
+
+            bm_shroud = bmesh.new()
+            l25.add_beveled_box(
+                bm_shroud, (mid.x, mid.y, mid.z), (fa_len * 0.88, 0.185 * s, 0.185 * s),
+                rot_deg=rot_deg, bevel_width=0.020 * s, bevel_segments=2,
+            )
+            added.append(l25.build_part_object("VEX09_Hero_SiegePolymerShroud", bm_shroud, mat_shroud, arm_obj, "siege_piston_r", col))
+
+        elif slug == "null-0":
+            mat_hilt = l25.make_pbr_material("Mat_NULL0_BladeHilt", "#141820", metallic=0.72, roughness=0.30)
+            blade_specs = (
+                ("L", "l_hand_socket", "forearm_l", "hand_l", "#00F0FF"),
+                ("R", "r_hand_socket", "forearm_r", "hand_r", "#D4FF00"),
+            )
+            for side, sock_name, fa_name, hd_name, accent_hex in blade_specs:
+                if sock_name not in bones:
+                    continue
+                sock = bones[sock_name]
+                fa = bones.get(fa_name)
+                hd = bones.get(hd_name)
+                origin = sock.head_local.copy()
+                if fa is not None and hd is not None:
+                    bdir = (hd.tail_local - fa.head_local).normalized()
+                else:
+                    bdir = (sock.tail_local - sock.head_local).normalized()
+                rot_deg = _bone_dir_euler_deg(bdir)
+
+                mat_core = l25.make_pbr_material(
+                    f"Mat_NULL0_BladeCore_{side}", accent_hex, metallic=0.15, roughness=0.18,
+                    emission_hex=accent_hex, emission_strength=4.4,
+                )
+                mat_poly = l25.make_pbr_material(
+                    f"Mat_NULL0_BladePolymer_{side}", accent_hex, metallic=0.08, roughness=0.12,
+                    emission_hex=accent_hex, emission_strength=1.25, alpha=0.46,
+                )
+
+                bm_hilt = bmesh.new()
+                hc = origin - bdir * (0.04 * s)
+                l25.add_beveled_box(
+                    bm_hilt, (hc.x, hc.y, hc.z), (0.11 * s, 0.068 * s, 0.052 * s),
+                    rot_deg=rot_deg, bevel_width=0.008 * s, bevel_segments=1,
+                )
+                added.append(l25.build_part_object(f"NULL0_Hero_BladeHilt_{side}", bm_hilt, mat_hilt, arm_obj, sock_name, col))
+
+                bm_core = bmesh.new()
+                cc = origin + bdir * (0.20 * s)
+                l25.add_beveled_box(
+                    bm_core, (cc.x, cc.y, cc.z), (0.40 * s, 0.016 * s, 0.036 * s),
+                    rot_deg=rot_deg, bevel_width=0.003 * s, bevel_segments=1, taper_top=(0.82, 0.65),
+                )
+                added.append(l25.build_part_object(f"NULL0_Hero_BladeCore_{side}", bm_core, mat_core, arm_obj, sock_name, col))
+
+                bm_poly = bmesh.new()
+                pc = origin + bdir * (0.24 * s)
+                l25.add_beveled_box(
+                    bm_poly, (pc.x, pc.y, pc.z), (0.48 * s, 0.022 * s, 0.082 * s),
+                    rot_deg=rot_deg, bevel_width=0.005 * s, bevel_segments=1, taper_top=(0.76, 0.45),
+                )
+                added.append(l25.build_part_object(f"NULL0_Hero_BladePolymer_{side}", bm_poly, mat_poly, arm_obj, sock_name, col))
+
+        elif slug == "kiln-4" and "chest" in bones:
+            ch = bones["chest"]
+            anchor = 0.5 * (ch.head_local + ch.tail_local)
+            mat_stack = l25.make_pbr_material("Mat_KILN4_VentStack", "#1B2028", metallic=0.76, roughness=0.32)
+            mat_slit = l25.make_pbr_material(
+                "Mat_KILN4_VentSlit", "#FF3B00", metallic=0.18, roughness=0.20,
+                emission_hex="#FF3B00", emission_strength=4.5,
+            )
+            bm_stacks = bmesh.new()
+            bm_slits = bmesh.new()
+            # Cross-manifold bridge + twin angular dorsal hydraulic vent stacks
+            l25.add_beveled_box(
+                bm_stacks, (anchor.x - 0.16 * s, anchor.y, anchor.z + 0.02 * s),
+                (0.11 * s, 0.30 * s, 0.16 * s), rot_deg=(0.0, -14.0, 0.0),
+                bevel_width=0.014 * s, bevel_segments=1,
+            )
+            for side_sign in (1.0, -1.0):
+                sx = anchor.x - 0.21 * s
+                sy = anchor.y + side_sign * 0.145 * s
+                sz = anchor.z + 0.17 * s
+                l25.add_beveled_box(
+                    bm_stacks, (sx, sy, sz), (0.12 * s, 0.11 * s, 0.34 * s),
+                    rot_deg=(side_sign * 10.0, -18.0, 0.0), bevel_width=0.012 * s, bevel_segments=1,
+                    taper_top=(0.82, 0.85),
+                )
+                # Top exhaust louver cap
+                l25.add_beveled_box(
+                    bm_stacks, (sx - 0.04 * s, sy + side_sign * 0.02 * s, sz + 0.17 * s),
+                    (0.14 * s, 0.12 * s, 0.045 * s), rot_deg=(side_sign * 10.0, -18.0, 0.0),
+                    bevel_width=0.008 * s, bevel_segments=1,
+                )
+                # Glowing #FF3B00 thermal core slits along rear/side faces
+                for k in range(3):
+                    kz = sz - 0.06 * s + k * 0.075 * s
+                    l25.add_beveled_box(
+                        bm_slits, (sx - 0.052 * s, sy + side_sign * 0.018 * s, kz),
+                        (0.032 * s, 0.088 * s, 0.026 * s), rot_deg=(side_sign * 10.0, -18.0, 0.0),
+                        bevel_width=0.004 * s, bevel_segments=1,
+                    )
+            added.append(l25.build_part_object("KILN4_Hero_DorsalVentStacks", bm_stacks, mat_stack, arm_obj, "chest", col))
+            added.append(l25.build_part_object("KILN4_Hero_ThermalCoreSlits", bm_slits, mat_slit, arm_obj, "chest", col))
+
+        elif slug == "optic-kane":
+            mat_ceramic = l25.make_pbr_material("Mat_OPTICKANE_DroneCeramic", "#F2F2F0", metallic=0.14, roughness=0.34)
+            mat_obsidian = l25.make_pbr_material("Mat_OPTICKANE_VisorHousing", "#101318", metallic=0.55, roughness=0.28)
+            mat_sensor = l25.make_pbr_material(
+                "Mat_OPTICKANE_SensorOrange", "#FF3B00", metallic=0.15, roughness=0.18,
+                emission_hex="#FF3B00", emission_strength=4.6,
+            )
+            if "head_socket" in bones:
+                hs = bones["head_socket"].head_local.copy()
+                bm_vf = bmesh.new()
+                l25.add_beveled_box(
+                    bm_vf, (hs.x - 0.02 * s, hs.y, hs.z + 0.015 * s),
+                    (0.075 * s, 0.175 * s, 0.058 * s), bevel_width=0.008 * s, bevel_segments=1,
+                )
+                added.append(l25.build_part_object("OPTICKANE_Hero_VisorFrame", bm_vf, mat_obsidian, arm_obj, "head_socket", col))
+
+                bm_sb = bmesh.new()
+                l25.add_beveled_box(
+                    bm_sb, (hs.x + 0.012 * s, hs.y, hs.z + 0.015 * s),
+                    (0.028 * s, 0.155 * s, 0.024 * s), bevel_width=0.004 * s, bevel_segments=1,
+                )
+                added.append(l25.build_part_object("OPTICKANE_Hero_OpticalSensorBar", bm_sb, mat_sensor, arm_obj, "head_socket", col))
+
+            # Twin hovering matte-white/orange geometric survey drone pods (chest + root_motion)
+            drone_specs = (
+                ("L", "chest", (bones["chest"].tail_local + Vector((-0.20 * s, 0.34 * s, 0.24 * s))) if "chest" in bones else Vector((-0.16 * s, 0.34 * s, 1.78 * s))),
+                ("R", "root_motion", Vector((-0.34 * s, -0.36 * s, 1.56 * s))),
+            )
+            for side, parent_bone, pos in drone_specs:
+                if parent_bone not in bones:
+                    continue
+                bm_body = bmesh.new()
+                l25.add_beveled_box(
+                    bm_body, (pos.x, pos.y, pos.z), (0.17 * s, 0.13 * s, 0.11 * s),
+                    rot_deg=(0.0, 10.0, -12.0 if side == "L" else 12.0),
+                    bevel_width=0.014 * s, bevel_segments=1, taper_top=(0.82, 0.82),
+                )
+                # Stabilizer winglets
+                for wy in (-0.085 * s, 0.085 * s):
+                    l25.add_beveled_box(
+                        bm_body, (pos.x - 0.03 * s, pos.y + wy, pos.z + 0.01 * s),
+                        (0.10 * s, 0.022 * s, 0.065 * s), bevel_width=0.004 * s, bevel_segments=1,
+                    )
+                added.append(l25.build_part_object(f"OPTICKANE_Hero_SurveyDroneBody_{side}", bm_body, mat_ceramic, arm_obj, parent_bone, col))
+
+                bm_eye = bmesh.new()
+                l25.add_beveled_box(
+                    bm_eye, (pos.x + 0.082 * s, pos.y, pos.z), (0.026 * s, 0.072 * s, 0.036 * s),
+                    bevel_width=0.005 * s, bevel_segments=1,
+                )
+                # Top orange beacon strip
+                l25.add_beveled_box(
+                    bm_eye, (pos.x, pos.y, pos.z + 0.058 * s), (0.095 * s, 0.026 * s, 0.018 * s),
+                    bevel_width=0.003 * s, bevel_segments=1,
+                )
+                added.append(l25.build_part_object(f"OPTICKANE_Hero_SurveyDroneCore_{side}", bm_eye, mat_sensor, arm_obj, parent_bone, col))
+
+        return added
+
+    if not is_exoshell_rig:
+        hero_parts = attach_fighter_hero_geometry()
+        if hero_parts:
+            imported_meshes.extend(hero_parts)
+            print(f"[ingest_l3] Attached {len(hero_parts)} socket hero geometry parts for '{slug}' ({count_tris(hero_parts)} tris)")
+
     # 6. Ensure velocity smear meshes (`SmearMesh_5HP`, `SmearMesh_PistonUpper`) exist
     existing_names_lower = {o.name.lower() for o in bpy.context.scene.objects if o.type == "MESH"}
     if "smearmesh_5hp" not in existing_names_lower:
@@ -869,9 +1186,15 @@ def run_in_blender(args: argparse.Namespace) -> int:
         return 1
 
     # 7. Bake all stepped (CONSTANT interpolation) 60 FPS clips synced 1:1 to fighter.yaml
+    archetype = l25.FIGHTER_ARCHETYPES.get(slug, "shoto")
+    print(f"[ingest_l3] Baking {len(all_actions)} stepped 60 FPS clips using archetype='{archetype}'")
     anims_dir.mkdir(parents=True, exist_ok=True)
     showcase_baked: dict[str, tuple[Any, int]] = {}
-    showcase_set = set(l25.SHOWCASE_CLIPS)
+    showcase_set = set(l25.SHOWCASE_CLIPS) | {
+        "vector_rekka_1", "phase_drift", "synapse_shredder",
+        "smelter_press", "vapor_lariat", "thermal_vent",
+        "scanline_beam", "survey_trap", "vector_drop",
+    }
 
     for act_name in all_actions:
         if act_name in moves:
@@ -887,7 +1210,7 @@ def run_in_blender(args: argparse.Namespace) -> int:
             startup, active, recovery = 0, total_f, 0
             cat, hh = "UNIVERSAL", "NONE"
 
-        kfs = l25.build_clip_keyframes(act_name, total_f, startup, active, cat, hh)
+        kfs = l25.build_clip_keyframes(act_name, total_f, startup, active, cat, hh, archetype=archetype)
         act = l25.bake_action(arm_obj, act_name, total_f, kfs)
 
         l25.clear_nla_tracks(arm_obj)
@@ -923,7 +1246,7 @@ def run_in_blender(args: argparse.Namespace) -> int:
         strip.name = clip_name
         max_showcase_f = max(max_showcase_f, total_f)
 
-    l25.apply_pose_dict(arm_obj, l25.pose_neutral_guard())
+    l25.apply_pose_dict(arm_obj, l25.pose_neutral_guard(archetype=archetype))
     scene.frame_start = 0
     scene.frame_end = max(1, max_showcase_f)
 
@@ -1104,7 +1427,8 @@ def main() -> int:
     audit = inspect_glb_contract(out_rig)
     print(
         f"[ingest_l3] AUDIT: tris={audit['triangles']}/{MAX_TRIS_HARD}, "
-        f"bones={audit['bones']}/{MAX_BONES_HARD}, missing_sockets={audit['missing_sockets']}"
+        f"bones={audit['bones']}/{MAX_BONES_HARD}, missing_sockets={audit['missing_sockets']}, "
+        f"mr_tex={audit['has_metallic_roughness_tex']}, emissive_tex={audit['has_emissive_tex']}"
     )
     if audit["triangles"] > MAX_TRIS_HARD or audit["bones"] > MAX_BONES_HARD or audit["missing_sockets"]:
         return 1
