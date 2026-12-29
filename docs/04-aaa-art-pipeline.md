@@ -10,9 +10,9 @@ The architecture establishes an immutable `AssetManifest` quality ladder powered
 
 ## **Why 2.5D Hybrid Beats Pure Hand-Drawn 2D for AAA Scalability**
 
-* **Dynamic Lighting & Grimdark Materiality:** Real-time multi-pass shaders execute per-pixel surface reactions: wet, rain-slicked industrial steel, subsurface scattering on scarred flesh, emissive cybernetic heat vents, and directional rim lights tuned to combat stages.  
-* **Stepped Keyframe Animation (ArcSys / Spider-Verse Technique):** 3D rigs are keyframed on stepped curves without mechanical linear interpolation. By animating on 2s and 3s with deliberate holds on anticipation and impact, models preserve the snappy silhouette expression of traditional 2D cell animation while leveraging modern 3D lighting, camera continuity, and dynamic cloth physics.  
-* **Cinematic Supers, Dynamic Cameras & Battle Damage:** Level 3 Execution Rites transition seamlessly from a 2.5D side plane to full cinematic perspective sweeps. Persistent round damage (hydraulic fluid splatters, micro-sparks, torn habits) operates via decoupled overlay masks without redrawing hundreds of individual 2D frames per costume variant.
+* **Anime-Cinematic Lighting & Grimdark Materiality ("Edgerunners Meets Blade Runner"):** Real-time multi-pass shaders combine Studio Trigger-inspired hand-drawn edge linework and high-contrast cel shadow ramps with *Blade Runner* neo-noir surface reactions: wet asphalt and rain-slicked steel mesh grates, carbon fiber weave, matte composite alloys, brushed titanium, synthetic chrome, glowing subdermal neural circuits, high-pressure white nitrogen/freon coolant vents, volumetric searchlights, and anamorphic lens flares.  
+* **Stepped Keyframe Animation & Kinetic Trails (ArcSys / Trigger Technique):** 3D rigs are keyframed on stepped curves without mechanical linear interpolation. Animating on 2s and 3s with deliberate holds on anticipation and impact preserves snappy 2D cel silhouette expression while pairing cleanly with stepped Overclock afterimages, glowing neon motion smears, chromatic aberration, and dynamic tech-fabric physics.  
+* **Cinematic Supers, Dynamic Cameras & Battle Damage:** Level 3 Execution Rites transition seamlessly from the locked orthographic 2.5D combat plane to full cinematic perspective sweeps. Persistent round damage (scratched carbon fiber, micro-sparks, torn tech-fabrics, coolant leaks) operates via decoupled overlay masks without redrawing hundreds of individual 2D frames per costume variant.
 
 # **2\. The 5-Stage AAA Quality Ladder (`AssetManifest` Tiers)**
 
@@ -21,54 +21,62 @@ The production pipeline guarantees that combat designers never wait for final ar
 | Tier | Designation | Production Window | Core Deliverables & Pipeline Functions | Asset Gate Criteria |
 | :---- | :---- | :---- | :---- | :---- |
 | **L0** | Functional Greybox | Week 1–2 | Parametric capsule rigs, color-coded bounding volumes (Green: Hurtbox, Red: Hitbox, Yellow: Proximity, Blue: Throw). Real-time on-screen telemetry. | Neutral spacing, jump curves, walk speeds, and active frame windows locked in engine. |
-| **L1** | Concept & Proxy Art | Week 2–4 | Rapid concept ideation via Antigravity Nano Banana integration. High-resolution orthographic mood boards, UI HUD mockups, diegetic color scripts, and 2D billboard proxy portraits. | Playtesters experience industrial grimdark tone; silhouette readability approved by Art Director. |
+| **L1** | Concept & Proxy Art | Week 2–4 | Rapid concept ideation via Antigravity Nano Banana integration. Approved flagship 2.5D gameplay keyframe (`docs/art/keyframe-tithe-foundry-v1.jpg`), orthographic character sheets, diegetic holographic HUD mockups, and neon neo-noir color scripts. | Playtesters experience "Edgerunners Meets Blade Runner" tone with strict no-steampunk compliance; silhouette readability approved by Art Director. |
 | **L2** | 3D Blockout & Stepped Animatic Rig | Week 4–8 | Mid-poly base meshes rigged to standard combat skeletons in Blender. Principal combat animators lock Startup, Active, and Recovery key poses synced 1:1 to WS3 `MoveDef` tables. | 0-frame drift between 3D transforms and combat engine collision ticks; kinematic arcs approved. |
-| **L3** | AAA Look-Dev & Shaders | Month 3–5 | High-resolution ZBrush sculpt bakes, game-ready retopology, custom Godot Forward+ GLSL grimdark PBR/cel shadow-ramp shaders, `AreaLight3D` & SSR stage lighting, smear-mesh attachments, dynamic cable/cloth rigs. | Material parity with benchmark hero asset (Vex-09); PBR draw calls validated within rendering budget. |
-| **L4** | Polish, Micro-VFX & Optimization | Month 6–9 | Godot `GPUParticles3D` hit-sparks, native `Trail3D` strike ribbons, screen-space chromatic aberration on Perfect Deflects, decal splatters, frame-time optimization, and Godot Shader Baker PSO precompilation. | Sustained 60.0 FPS across target min-spec hardware; frame telemetry clean of hitches. |
+| **L3** | AAA Look-Dev & Shaders | Month 3–5 | High-resolution ZBrush sculpt bakes, game-ready retopology, custom Godot Forward+ GLSL anime-cinematic cel/PBR hybrid shaders with hand-drawn edge outlines, `AreaLight3D` & wet-surface SSR stage lighting, smear-mesh attachments, stepped afterimage ghosting, dynamic fiber-optic/tech-fabric rigs. | Material parity with benchmark hero asset (Vex-09) and `keyframe-tithe-foundry-v1.jpg`; PBR/cel draw calls validated within rendering budget. |
+| **L4** | Polish, Micro-VFX & Optimization | Month 6–9 | Godot `GPUParticles3D` hit-sparks & white nitrogen coolant bursts, native `Trail3D` neon strike ribbons, torrential vertical rain & puddle reflections, volumetric searchlights, anamorphic lens flares, screen-space chromatic aberration on Overclock/Perfect Deflects, and Godot Shader Baker PSO precompilation. | Sustained 60.0 FPS across target min-spec hardware; frame telemetry clean of hitches. |
 
-# **3\. Art Direction Bible: "Industrial Reliquary" Readability Rules**
+# **3\. Art Direction Bible: "Edgerunners Meets Blade Runner" Style & Readability Rules**
 
-The primary aesthetic failure mode in grimdark cyberpunk media is dark-on-dark visual congestion. High-speed fighting games demand instant spatial comprehension within 16.6 milliseconds. Five structural composition laws govern all visual output:
+Anchored by the locked flagship gameplay keyframe (`docs/art/keyframe-tithe-foundry-v1.jpg`), *Penance* fuses Studio Trigger's raw anime kineticism (*Cyberpunk: Edgerunners*) with *Blade Runner* (1982/2049)'s rain-drenched neon neo-noir atmosphere. Because high-speed fighting games demand instant spatial comprehension within 16.6 milliseconds, strict material discipline and composition laws govern all visual output:
+
+## **Rule 0: Strict No-Steampunk Ban & Approved Futuristic Palette**
+
+* **Banned Elements (Hard Reject in Art Review):** Zero brass, copper, clockwork, gears, boilers, Victorian rivets, steam vents, leather vests, or goggle-punk tropes.  
+* **Approved High-Tech Materials:** Carbon fiber weave, matte black composite alloys, brushed titanium, synthetic chrome, braided fiber-optic bundles, glowing subdermal neural circuits, exposed cyberware ports, LED status indicators, and cooling vents emitting white high-pressure nitrogen/freon vapor.  
+* **Canonical Color Palette:** Deep violet, bruised navy, and asphalt-black shadows (`#15171C` carbon matte, `#2D3139` techwear slate) paired with cyberware chrome (`#D0D5DD`) and slashed by saturated neon accents: electric cyan (`#00F0FF`), glowing magenta (`#FF00AA`), warning sodium-amber (`#FF9900`), and searing acid green (`#39FF14`).  
+* **Atmosphere & World Layering:** Torrential vertical rain reflecting across wet asphalt, steel mesh grates, and puddles; volumetric searchlights, anamorphic lens flares, rain mist haze, towering vertical megastructures, translucent holographic Synod "DEBT LEDGER" tickers, and glowing commercial/religious Kanji and gothic signage.
 
 ## **Rule 1: Strict Value Separation (The 30/60/10 Rule)**
 
-* **Background Environment (60%):** Value-compressed within a mid-dark range (15% to 45% luminance). Atmospheric fog, rain curtains, and volumetric industrial haze flatten background details behind the combat plane.  
-* **Fighters & Interacting Props (30%):** Tuned for extreme dynamic range (5% deep shadow accents to 95% metallic specular highlights). All character models employ a dedicated, camera-facing **Fresnel Rim Light** driven by the primary stage lighting vector, isolating silhouettes instantly.  
-* **Combat FX & Cyber-Tells (10%):** High-saturation, emissive values reserved strictly for actionable gameplay elements.
+* **Background Environment (60%):** Value-compressed within a mid-dark neo-noir range (15% to 45% luminance). Rain curtains, mist haze, and volumetric searchlight falloff flatten looming megastructures behind the combat plane.  
+* **Fighters & Interacting Props (30%):** Tuned for extreme dynamic range (5% deep shadow accents to 95% synthetic-chrome specular highlights), combining crisp hand-drawn edge linework, high-contrast cel shading, and a dedicated camera-facing **Fresnel Rim Light** driven by the primary stage lighting vector to isolate silhouettes instantly.  
+* **Combat FX & Cyber-Tells (10%):** High-saturation emissive neon values, stepped afterimages, chromatic aberration, and glowing speed-streak smears reserved strictly for actionable gameplay elements.
 
 ## **Rule 2: Emissive Cyber-Tells for Combat Readability**
 
 Universal fighting game states utilize standardized diegetic visual cues across every combatant:
 
-* **Overclock / EX Startup:** Superheated Molten Sodium-Amber flash coupled with pressurized mechanical steam release.  
-* **Breach Impact (Armored Heavy Attack):** Blinding White-Gold electrical arc lattice across the character's active striking zone.  
-* **Thermal Meltdown (Burnout State):** Flickering Crimson warning diodes, eye-visor power failure, and continuous exhaust venting.  
-* **Unblockable Attack / Command Grab:** Sharp Cyan neural-lock reticle expanding outward from the attacker's core.
+* **Overclock / EX Startup:** Superheated molten sodium-amber flash, stepped Edgerunners-style translucent afterimage trail, electric cyan arcing, and pressurized white nitrogen/freon coolant venting.  
+* **Rushdown / Blade & Kinetic Smears:** High-contrast electric magenta and neon cyan speed-streak motion smears with subtle chromatic aberration along active trajectories.  
+* **Breach Impact (Armored Heavy Attack):** Blinding white-gold electrical arc lattice across the character's active striking zone.  
+* **Thermal Meltdown (Burnout State):** Critical flashing red/magenta 6-cell **THERMAL CORE** HUD bar, flickering crimson warning diodes, visor power drop, and continuous white nitrogen coolant venting.  
+* **Unblockable Attack / Command Grab:** Sharp electric cyan neural-lock reticle expanding outward from the attacker's core.
 
 ## **Rule 3: Asymmetric Iconic Silhouettes**
 
 Every combatant must be completely identifiable purely by their silhouette within 100 milliseconds. Poses emphasize asymmetrical extremities:
 
-* *Vex-09:* Asymmetrical hydraulic piston arm with low-slung, industrial forward stance.  
-* *Sister Null:* Flowing clerical habit split dynamically to frame twin ritual electro-blades.  
-* *Kiln-4:* Hunchbacked, top-heavy silhouette dominated by active exhaust smokestacks.  
-* *Archivist Kane:* Upright monastic posture framed by three floating, asymmetric servo-skulls.
+* *Vex-09:* Rain-soaked tactical high-collar techwear jacket over scarred military cyberware, dominated by a massive overclocked carbon-fiber, matte-composite, and synthetic-chrome right piston arm glowing with molten sodium-amber circuits and nitrogen exhaust vents.  
+* *Sister Null:* Low-dashing excommunicated monastic assassin in tattered dark high-tech clerical tech-fabrics with sleek cybernetic leg augments glowing with running cyan circuitry and twin electric-magenta/cyan monofilament forearm blades.  
+* *Kiln-4:* Heavy, top-heavy brutalist matte-composite and brushed-titanium chassis crowned by dorsal thermal/nitrogen exhaust arrays.  
+* *Archivist Kane:* Upright monastic techwear posture framed by three floating, asymmetric surveillance/servo drones with glowing holographic optics.
 
-## **Rule 4: Forced Perspective & Combat Proportions**
+## **Rule 4: Forced Perspective, Combat Proportions & Diegetic 2.5D HUD**
 
-All 3D character rigs utilize intentional combat-scale exaggeration:
+All 3D character rigs utilize intentional combat-scale exaggeration locked to a strict side-on orthographic fighting game plane:
 
-* Hands, forearms, striking weapons, and boots are modeled at **1.15x to 1.25x anatomical proportion**.  
-* Poking normals, active hit limbs, and defensive blocks read clearly across both high-density 4K displays and compact 1080p competitive setups.
+* Hands, forearms, striking weapons, and boots are modeled at **1.15x to 1.25x anatomical proportion** so poking normals, active hit limbs, and defensive blocks read clearly across both 4K and compact 1080p competitive setups.  
+* **Diegetic Holographic HUD Spec (Locked to Keyframe):** Top-left and top-right glowing holographic health bars (`VEX-09` in neon cyan/amber, `SISTER NULL` in neon cyan/magenta) with segmented 6-cell **THERMAL CORE** sub-bars (flashing crimson/magenta during Thermal Meltdown); angled center-top digital timer (`ROUND 1` / `99`); bottom-corner glowing 3-stock **PENANCE** Super gauges with numeric stock counters; and a subtle real-time **TRAINING METER** frame/input strip anchored along the bottom edge.
 
 ## **Rule 5: Hit-Stop & Micro-Impact Choreography**
 
 Frame-freeze durations are strictly tier-ranked to provide tactile weight to attacks:
 
-* **Light Attacks:** 6–8 frames hit-stop. Minor spark micro-burst.  
-* **Medium Attacks:** 10–12 frames hit-stop. Directional hydraulic vapor ejection.  
-* **Heavy / Counter Attacks:** 14–18 frames hit-stop. Screen shake, high-contrast flash frame, deep directional smear.  
-* **Perfect Deflect / Breach Crumple:** 22 frames hit-stop. Full background desaturation, high-contrast radial speedlines, followed by physics-driven stagger recovery.
+* **Light Attacks:** 6–8 frames hit-stop. Minor spark micro-burst and crisp edge-line impact flash.  
+* **Medium Attacks:** 10–12 frames hit-stop. Directional white nitrogen coolant ejection and neon smear accent.  
+* **Heavy / Counter Attacks:** 14–18 frames hit-stop. Screen shake, high-contrast cel flash frame, stepped afterimage hold, subtle chromatic aberration pulse, and deep directional smear.  
+* **Perfect Deflect / Breach Crumple:** 22 frames hit-stop. Full background desaturation, high-contrast radial speedlines, chromatic split, followed by physics-driven stagger recovery.
 
 # **4\. Technical Art Budgets & Specifications**
 

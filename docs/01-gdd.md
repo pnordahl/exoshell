@@ -6,7 +6,7 @@ Master Design Specification & Competitive Combat Architecture
 
 * **Working Title:** Penance  
 * **Genre:** 2D / 2.5D Competitive Fighting Game (Street Fighter Footsies & Neutral Lineage)  
-* **Aesthetic:** Cyberpunk Grimdark ("Cathedral-Sprawl") — rusted chrome, rain-slicked brutalist megastructures, biopunk cybernetics, monastic-corporate theology, stark sodium-amber and bruised-cyan lighting.  
+* **Aesthetic:** "Edgerunners Meets Blade Runner" — a visceral anime-cinematic 2.5D hybrid fusing Studio Trigger's electric kinetic linework, high-contrast cel shading, stepped afterimages, and neon speed-smears with *Blade Runner* (1982/2049)'s torrential rain-drenched neo-noir atmosphere, brutalist Spire-Nine megastructures, high-tech grimdark cybernetics, and deep violet/bruised-navy/asphalt-black shadows slashed by electric cyan, glowing magenta, warning sodium-amber, and searing acid green. Strict no-steampunk ban.  
 * **Elevator Pitch:** Street Fighter's razor-sharp 6-button grounded footsies fused with the oppressive weight, visceral cyber-mutilation, and ritualistic brutality of a grimdark dystopia. Every match is a televised corporate-inquisition trial where debt-bound fighters push their illegally overclocked augs to the brink of catastrophic system failure.  
 * **Target Platforms & Performance Bar:** PC (Steam, Epic Games Store), PlayStation 5, Xbox Series X\|S. Deterministic 60.0 FPS gameplay simulation, custom asynchronous rollback netcode, seamless cross-play ecosystem.
 
@@ -22,7 +22,7 @@ Fighters begin every round with maximum resource availability via the 6-Cell The
 
 ## **Visceral Weight & Readability**
 
-Impacts deliver tactile satisfaction through deliberate hit-stop pauses, directional oil and hydraulic fluid venting, and heavy mechanical audio resonance. Highly visible neon-amber and electric-cyan cybernetic wind-up cues ensure strict visual clarity despite the low-key, decayed environmental art direction.
+Impacts deliver tactile satisfaction through deliberate hit-stop pauses, high-pressure white nitrogen/freon coolant venting, stepped Edgerunners-style Overclock afterimages, subtle chromatic aberration, and heavy cyber-mechanical audio resonance. Saturated neon-amber, electric-cyan, and magenta cybernetic wind-up cues and crisp hand-drawn edge lines ensure strict 16.6ms visual clarity against rain-drenched neo-noir backdrops.
 
 ## **Data-Driven Competitive Integrity**
 
@@ -34,13 +34,14 @@ Zero random number generation (RNG). Frame data is mathematically balanced acros
 
 Perpetual acid rain drenches the brutalist foundations of Spire-Nine, a vertical arcology managed by the algorithmic theocracy known as the Conglomerate Synod. Under Synod law, human flesh serves as collateral on high-interest neural-credit contracts. Defaults trigger immediate extraction or indefinite consignment to the Pit Broadcasts: state-monitored combat rituals where gladiators wager bodily integrity to erase digital tithes.
 
-## **Visual Identity: Industrial Reliquary**
+## **Visual Identity: "Edgerunners Meets Blade Runner" (High-Tech Grimdark Neo-Noir)**
 
-Departing from standard high-saturation neon tropes, the art direction emphasizes corrosive industrial decay:
+Anchored by the approved flagship gameplay keyframe (`docs/art/keyframe-tithe-foundry-v1.jpg`), *Penance* fuses Studio Trigger's raw kinetic anime velocity with *Blade Runner*'s atmospheric neon neo-noir grit:
 
-* **Materials:** Oil-stained reinforced concrete, weathered steel plates, tarnished ceremonial brass, and braided fiber-optic cabling exposed like raw muscle fiber.  
-* **Lighting:** High-contrast chiaroscuro combining low-pressure sodium street lamps, harsh halogen spotlights, and flickering volumetric holographic scripture.  
-* **Tone:** Physicality modeled after modern heavyweight competitive fighters, filtered through the body horror, mechanical despair, and monastic brutality of classic industrial cyberpunk.
+* **Strict No-Steampunk Ban:** Absolutely no brass, copper, clockwork, gears, boilers, Victorian rivets, steam vents, leather vests, or goggle-punk tropes anywhere in characters, stages, or props.  
+* **Materials:** Pure futuristic high-tech cybernetics and brutalist infrastructure — carbon fiber weave, matte black composite alloys, brushed titanium, synthetic chrome, braided fiber-optic bundles, exposed cyberware ports, glowing subdermal neural circuits, LED status indicators, and cooling vents emitting white high-pressure nitrogen/freon vapor.  
+* **Lighting & Atmosphere:** Dense, torrential vertical rain reflecting across wet asphalt, steel mesh grates, and puddles. Deep violet, bruised navy, and asphalt-black shadows are cut by intense, saturated neon: electric cyan (`#00F0FF`), glowing magenta (`#FF00AA`), warning sodium-amber (`#FF9900`), and searing acid green (`#39FF14`), grounded by cyberware chrome (`#D0D5DD`), carbon matte (`#15171C`), and techwear slate (`#2D3139`). Volumetric searchlights, anamorphic lens flares, rain mist haze, towering translucent holographic advertisements, Synod "DEBT LEDGER" numeric deficit tickers, and glowing commercial/religious Kanji and gothic script project into the downpour.  
+* **Kinetic Stylization:** Visceral anime-cinematic hybrid — electric hand-drawn edge linework, high-contrast cel shading, stepped Sandevistan/Overclock afterimages, chromatic aberration, and glowing speed-streak motion smears layered over cinematic 2.5D lighting.
 
 # **4\. Core Combat System**
 
@@ -75,7 +76,7 @@ The Overclock Core governs universal resource expenditure. Each player starts ev
 
 Depleting all 6 Thermal Cells triggers a mandatory 10-second Meltdown cycle:
 
-* Vents hiss white steam, and the HUD core display locks into flashing warning runes.  
+* Cyberware cooling vents hiss high-pressure white nitrogen/freon vapor, and the 6-cell holographic **THERMAL CORE** HUD bar locks into flashing critical crimson/magenta meltdown.  
 * Fighter incurs an additional \+4 frames of blockstun on all guarded strikes.  
 * Fighter takes chip damage from all incoming special attacks and supers.  
 * Overclock abilities (EX Specials, Surge Dash, Kinetic Guard, Breach Impact) are entirely locked out.  
@@ -104,17 +105,17 @@ A traditional 3-stock resource accumulated through landed strikes, absorbed hits
 
 ### **1\. VEX-09 "The Debtor" (Balanced Shoto)**
 
-A disgraced security operative outfitted with stripped-down military cybernetics, setting the frame benchmark for the game.
+A disgraced enforcer in a rain-soaked, tactical high-collar techwear jacket over scarred military cyberware, setting the frame and look-dev benchmark for the game. His massive right arm is an illegally overclocked carbon-fiber, matte-composite, and synthetic-chrome augment lined with superheated molten sodium-amber circuits and nitrogen exhaust vents running from his neural spine down his forearm.
 
-* **Arc Bolt (236P):** Fires a high-frequency plasma slug horizontally. EX version fires two consecutive piercing bolts.  
-* **Piston Upper (623P):** Invincible frame 1 anti-air hydraulic uppercut. Heavy version tracks jump trajectories; EX version provides complete invulnerability through active frames.  
+* **Arc Bolt (236P):** Fires a high-frequency cyan/amber plasma slug horizontally from his cybernetic palm. EX version fires two consecutive piercing bolts.  
+* **Piston Upper (623P):** Invincible frame 1 anti-air cybernetic uppercut leaving a stepped sodium-amber Overclock afterimage streak, cyan electrical arcing, sparks, and white nitrogen vapor. Heavy version tracks jump trajectories; EX version provides complete invulnerability through active frames.  
 * **Rail-Slide (214K):** Advancing low sweep kick that travels under high projectiles. Unsafe on block at point-blank; spaced tipper hits leave Vex neutral.
 
 ### **2\. Sister Null (Rushdown / Cyber-Assassin)**
 
-Excommunicated operative utilizing high-speed pneumatic leg augments and twin high-frequency monofilament forearm blades.
+Excommunicated monastic cyber-assassin in tattered dark high-tech clerical tech-fabrics with sleek cybernetic leg augments glowing with running neon cyan circuitry and twin monofilament forearm blades glowing searing electric-magenta and cyan.
 
-* **Apostasy Rekka (236P \-\> 236P \-\> 236P):** Three-stage slashing sequence. Branch 1 hits mid, Branch 2 can be input as an overhead chop (236K) or low slice (236P), Branch 3 triggers a knockdown retreat.  
+* **Apostasy Rekka (236P \-\> 236P \-\> 236P):** Three-stage slashing sequence trailing neon magenta/cyan motion smears and chromatic aberration. Branch 1 hits mid, Branch 2 can be input as an overhead chop (236K) or low slice (236P), Branch 3 triggers a knockdown retreat.  
 * **Phase Drift (214K):** Fast advancing feint dash that slips through opponent collision boxes. Does not hit; grants strike-throw mixups.  
 * **Synapse Shredder (Air 214P):** High-speed dive-cutter descending at a 45-degree angle.
 
@@ -149,11 +150,11 @@ An ocularly augmented interrogator relying on levitating servo-skulls to maintai
 
 ## **The Tithe Foundry (Flagship Stage)**
 
-A heavy industrial platform suspended above massive molten recycling vats, exposed to relentless acid rain.
+An illegal open-air sub-spire blood-circuit arena suspended high up Spire-Nine, built of rain-drenched steel mesh grating and dark wet asphalt reflecting vivid neon puddles under torrential vertical rain (reference: `docs/art/keyframe-tithe-foundry-v1.jpg`). Looming vertical brutalist megastructures vanish into dark rainclouds, crisscrossed by glowing neon corporate billboards, towering translucent holographic Synod "DEBT LEDGER" numeric deficit tickers, neon Kanji/gothic signage, passing spinner/drone headlights, and volumetric searchlights cutting through neon-lit mist.
 
-* **Round 1:** The background shows debtor cages being hoisted into slag crucibles under cold amber floodlights.  
-* **Round 2:** Foundry chutes open, dumping glowing orange runoff into lower drains; steam vents erupt around the perimeter.  
-* **Final Round:** Emergency sirens flash red; the massive overhead Debt Ledger hologram displays catastrophic default alerts.
+* **Round 1:** Torrential downpour across the suspended deck; surveillance drones sweep volumetric searchlights over the wet steel grating while the Synod Debt Ledger tallies live wagers.  
+* **Round 2:** Sub-deck coolant arrays purge high-pressure white nitrogen plumes along the hazard perimeter; holographic corporate liturgy intensifies across the megastructures.  
+* **Final Round:** Emergency perimeter strobes flash crimson/magenta; the towering Synod Debt Ledger hologram switches to catastrophic default alerts as drone searchlights lock onto the combat plane.
 
 ## **Transit Line Zero**
 
@@ -163,9 +164,9 @@ The open roof of a high-speed magnetic-levitation freight car racing through the
 
 ## **Cathedral of Cold Iron**
 
-An echoing corporate basilica constructed from dark fluted concrete and tarnished silver relief plates.
+An echoing corporate basilica constructed from dark fluted brutalist concrete, matte composite ribs, and brushed titanium relief plates lit by holographic gothic scripture.
 
-* **Round Mechanics:** Rows of cybernetically enslaved choir monks chant in the background; stray wall bounces splinter decorative marble columns, exposing bundle cables beneath the stonework.
+* **Round Mechanics:** Rows of cybernetically networked choir monks chant in the background; stray wall bounces fracture composite-clad columns, exposing glowing fiber-optic bundles beneath.
 
 # **7\. Competitive Modes & Feature Scope**
 

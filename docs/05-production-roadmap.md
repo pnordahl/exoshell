@@ -61,7 +61,7 @@ PENANCE circumvents sequential lockups by strictly isolating the zero-allocation
   * *WS3 (fighters):* Foundational movesets for Vex-09 (balanced Shoto archetype: fireball, anti-air uppercut, forward-advancing strike) and Kiln-4 (command Grappler archetype: armored advances, tick throws, command grabs).  
   * *WS4 & WS6 (rendering & UI):* High-readability 2.5D orthographic greybox viewer, tracking camera rig with dynamic zoom, health/resource bars, and a frame-by-frame Training Mode visual data bar.  
   * *WS5 (audio):* Dynamic procedural impact audio engine wired directly to hit-stop trigger contracts.  
-  * *WS8 (art-pipeline):* Nano Banana L1 visual generation pipeline producing aesthetic bibles, stage mood boards, and primary UI style frames.  
+  * *WS8 (art-pipeline):* Nano Banana L1 visual generation pipeline anchored by the approved flagship 2.5D keyframe (`docs/art/keyframe-tithe-foundry-v1.jpg`), enforcing the "Edgerunners Meets Blade Runner" aesthetic (strict no-steampunk ban), stage mood boards, and holographic HUD style frames.  
 * **Exit Gate (Milestone M1):** Two human operators complete remote peer-to-peer rollback matches (Vex-09 vs. Kiln-4) at locked 60 FPS over 10,000 frames with zero state desynchronizations and a validated training mode data display.
 
 ## **Phase 2: 4-Fighter Playable Vertical Slice (Weeks 3–6)**
@@ -80,7 +80,7 @@ PENANCE circumvents sequential lockups by strictly isolating the zero-allocation
 * **Core Deliverables:**  
   * *Flagship Character Execution:* Principal Character Artists, Combat Animators, VFX Artists, and Technical Sound Designers elevate Vex-09 from L2 blockout to L4 AAA fidelity.  
   * *Flagship Arena Execution:* Polish The Tithe Foundry to final release specifications with layered visual storytelling, dynamic background stage props, and reacting industrial hazards.  
-  * *Rendering Systems:* Standardize the proprietary grimdark PBR/cel-ramp hybrid shader, smear-frame skeletal deformers, micro-freeze hit-stop VFX, and dynamic FMOD/Wwise audio mix matrix.  
+  * *Rendering Systems:* Standardize the proprietary "Edgerunners Meets Blade Runner" anime-cinematic cel/PBR hybrid shader (hand-drawn edge outlines, stepped Overclock afterimages, neon speed-smear deformers, chromatic aberration, wet-surface SSR, white nitrogen coolant bursts, volumetric rain & searchlights), micro-freeze hit-stop VFX, and dynamic FMOD/Wwise audio mix matrix.  
   * *Pipeline Enforcement:* WS8 translates visual benchmarks into automated CI linters via Blender MCP integration, establishing rigid verification rules for silhouette contrast, bone limits, socket definitions, and strict 1:1 keyframe timing against the core simulation engine.  
 * **Exit Gate (Milestone M3 — AAA Visual Bar):** Side-by-side 4K 60 FPS captures of Vex-09 in The Tithe Foundry clear visual benchmarks for fighting-game spatial clarity, physical weight, and competitive read integrity.
 
