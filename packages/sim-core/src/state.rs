@@ -1,12 +1,14 @@
 //! Flat, stack-allocated POD `GameState` (`<= 64 KB`) for instant rollback snapshots.
 
 use crate::moves::{FighterMoveset, NO_MOVE_INDEX, default_moveset};
+use crate::projectile::{MAX_PROJECTILES, ProjectileEntity, ProjectileKind};
 use core::mem::size_of;
 use penance_contracts::{
-    BoxBounds, CONTRACT_VERSION, CameraImpulse, FacingDirection, FighterSnapshot, Fnv1a64,
-    FrameSnapshot, INPUT_BUFFER_FRAMES, InputPacket, MAX_ACTIVE_HITBOXES, MAX_ACTIVE_HURTBOXES,
-    MAX_CAMERA_IMPULSES, MAX_FIGHTERS, MAX_SFX_EVENTS, MAX_VFX_EVENTS, OVERCLOCK_MAX_MILLICELLS,
-    SfxEvent, TICK_RATE_HZ, Vec2Fixed, VfxEvent, universal_action,
+    BASIS_POINTS_ONE, BoxBounds, CONTRACT_VERSION, CameraImpulse, FacingDirection, FighterSnapshot,
+    Fnv1a64, FrameSnapshot, INPUT_BUFFER_FRAMES, InputPacket, MAX_ACTIVE_HITBOXES,
+    MAX_ACTIVE_HURTBOXES, MAX_CAMERA_IMPULSES, MAX_FIGHTERS, MAX_SFX_EVENTS, MAX_VFX_EVENTS,
+    OVERCLOCK_MAX_MILLICELLS, SfxCueId, SfxEvent, TICK_RATE_HZ, Vec2Fixed, VfxEffectId, VfxEvent,
+    universal_action,
 };
 
 /// Maximum permitted size of `GameState` in bytes (64 KiB budget for <15 us rollback copies).
@@ -56,6 +58,309 @@ pub const BACK_DASH_FRAMES: u8 = 20;
 
 /// Directional history depth in frames for motion input recognition.
 pub const DIR_HISTORY_LEN: usize = 24;
+
+/// Minimum airborne height in Q16.16 required to initiate an air special (`0.40` world units).
+pub const AIR_SPECIAL_MIN_HEIGHT_FIXED: i32 = 26_214;
+
+/// Landing recovery frames when landing out of a whiffed air special.
+pub const AIR_SPECIAL_LANDING_WHIFF_FRAMES: u8 = 10;
+
+/// Landing recovery frames when landing out of a connected (hit/blocked) air special.
+pub const AIR_SPECIAL_LANDING_CONNECT_FRAMES: u8 = 6;
+
+/// 45-degree dive-cutter speed per tick for standard air dive specials (Q16.16).
+pub const DIVE_SPEED_FIXED: i32 = 14_000;
+
+/// 45-degree dive-cutter speed per tick for EX air dive specials (Q16.16).
+pub const DIVE_EX_SPEED_FIXED: i32 = 17_000;
+
+/// Logical freeze duration for Level 1 Penance Super (`Redline Protocol`).
+pub const SUPER_FREEZE_L1_FRAMES: u16 = 16;
+
+/// Logical freeze duration for Level 2 Penance Super (`Augment Override`).
+pub const SUPER_FREEZE_L2_FRAMES: u16 = 20;
+
+/// Logical freeze duration for Level 3 Penance Super (`Execution Rite`).
+pub const SUPER_FREEZE_L3_FRAMES: u16 = 26;
+
+/// Logical freeze duration for Level 3 Critical Rite (`<25%` HP escalation).
+pub const SUPER_FREEZE_CRITICAL_RITE_FRAMES: u16 = 30;
+
+/// Deterministic `VfxEffectId::SuperFreezeFlare` severity for Level 1 Super.
+pub const SUPER_FREEZE_SEVERITY_L1: u16 = 6_000;
+
+/// Deterministic `VfxEffectId::SuperFreezeFlare` severity for Level 2 Super.
+pub const SUPER_FREEZE_SEVERITY_L2: u16 = 8_000;
+
+/// Deterministic `VfxEffectId::SuperFreezeFlare` severity for Level 3 Execution Rite.
+pub const SUPER_FREEZE_SEVERITY_L3: u16 = 9_500;
+
+/// Deterministic `VfxEffectId::SuperFreezeFlare` severity for Level 3 Critical Rite.
+pub const SUPER_FREEZE_SEVERITY_CRITICAL: u16 = 10_000;
+
+/// Deterministic L1–L3 Penance super-freeze camera tier.
+#[repr(u8)]
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
+pub enum SuperFreezeTier {
+    /// No super freeze active.
+    #[default]
+    None = 0,
+    /// Level 1: Redline Protocol (`16f` freeze).
+    Level1Redline = 1,
+    /// Level 2: Augment Override (`20f` freeze).
+    Level2Augment = 2,
+    /// Level 3: Execution Rite (`26f` freeze + cinematic camera sequence).
+    Level3ExecutionRite = 3,
+    /// Level 3 Critical Rite (`<25%` vitality, `30f` freeze + catastrophic hydraulic stage cues).
+    Level3CriticalRite = 4,
+}
+
+impl SuperFreezeTier {
+    /// Canonical super level (`0` = none, `1` = L1, `2` = L2, `3` = L3 / Critical Rite).
+    #[inline]
+    pub const fn super_level(self) -> u8 {
+        match self {
+            Self::None => 0,
+            Self::Level1Redline => 1,
+            Self::Level2Augment => 2,
+            Self::Level3ExecutionRite | Self::Level3CriticalRite => 3,
+        }
+    }
+
+    /// Canonical camera zoom multiplier in basis points (`10_000 == 1.0x`).
+    #[inline]
+    pub const fn zoom_bps(self) -> u16 {
+        match self {
+            Self::None => BASIS_POINTS_ONE,
+            Self::Level1Redline => 12_500,
+            Self::Level2Augment => 14_000,
+            Self::Level3ExecutionRite => 17_500,
+            Self::Level3CriticalRite => 19_000,
+        }
+    }
+
+    /// Canonical dramatic camera pitch/roll intensity in basis points (`0..=10_000`).
+    #[inline]
+    pub const fn dramatic_angle_bps(self) -> u16 {
+        match self {
+            Self::None => 0,
+            Self::Level1Redline => 3_500,
+            Self::Level2Augment => 5_500,
+            Self::Level3ExecutionRite => 8_500,
+            Self::Level3CriticalRite => 10_000,
+        }
+    }
+}
+
+/// Deterministic super-freeze & Execution Rite camera hook state stored flat in `GameState`.
+#[repr(C)]
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
+pub struct SuperFreezeCameraHook {
+    /// Active super freeze tier (`SuperFreezeTier`).
+    pub tier: SuperFreezeTier,
+    /// Player slot index (`0` = P1, `1` = P2) who triggered the super freeze.
+    pub caster_slot: u8,
+    /// Non-zero when the caster triggered Critical Rite (`hp * 4 <= max_hp`).
+    pub is_critical_rite: u8,
+    /// Non-zero only on the exact activation tick when cinematic camera sequences trigger.
+    pub just_triggered: u8,
+    /// Numeric fighter ID of the caster (`1..=4`).
+    pub caster_fighter_id: u32,
+    /// Numeric move/action ID of the activated super.
+    pub move_action_id: u32,
+    /// Total freeze duration in 60 FPS frames (`16`, `20`, `26`, or `30`).
+    pub total_freeze_frames: u16,
+    /// Remaining logical freeze frames (`0` when inactive).
+    pub remaining_freeze_frames: u16,
+    /// Target camera zoom multiplier in basis points (`10_000 == 1.0x`).
+    pub zoom_bps: u16,
+    /// Target dramatic camera angle intensity in basis points (`0..=10_000`).
+    pub dramatic_angle_bps: u16,
+    /// World-space Q16.16 focus anchor (caster chest/face focal point).
+    pub focus_point: Vec2Fixed,
+    /// Caster facing direction for camera side framing.
+    pub caster_facing: FacingDirection,
+    /// Explicit alignment padding (always `0`).
+    pub reserved: [u8; 3],
+}
+
+impl SuperFreezeCameraHook {
+    /// Inactive default camera hook.
+    pub const INACTIVE: Self = Self {
+        tier: SuperFreezeTier::None,
+        caster_slot: 0,
+        is_critical_rite: 0,
+        just_triggered: 0,
+        caster_fighter_id: 0,
+        move_action_id: 0,
+        total_freeze_frames: 0,
+        remaining_freeze_frames: 0,
+        zoom_bps: BASIS_POINTS_ONE,
+        dramatic_angle_bps: 0,
+        focus_point: Vec2Fixed::ZERO,
+        caster_facing: FacingDirection::FacingRight,
+        reserved: [0; 3],
+    };
+
+    /// Returns `true` while a super freeze camera hook is active.
+    #[inline]
+    pub const fn is_active(&self) -> bool {
+        !matches!(self.tier, SuperFreezeTier::None) && self.remaining_freeze_frames > 0
+    }
+
+    /// Deterministic integer progress through the freeze in basis points (`0..=10_000`).
+    #[inline]
+    pub const fn progress_bps(&self) -> u16 {
+        if self.total_freeze_frames == 0 || !self.is_active() {
+            return 0;
+        }
+        let elapsed = self
+            .total_freeze_frames
+            .saturating_sub(self.remaining_freeze_frames) as u32;
+        let total = self.total_freeze_frames as u32;
+        ((elapsed * BASIS_POINTS_ONE as u32) / total) as u16
+    }
+
+    /// Mix all deterministic super-freeze hook fields into a running FNV-1a checksum.
+    pub fn hash_into(&self, hasher: &mut Fnv1a64) {
+        hasher.write_u8(self.tier as u8);
+        hasher.write_u8(self.caster_slot);
+        hasher.write_u8(self.is_critical_rite);
+        hasher.write_u8(self.just_triggered);
+        hasher.write_u32(self.caster_fighter_id);
+        hasher.write_u32(self.move_action_id);
+        hasher.write_u16(self.total_freeze_frames);
+        hasher.write_u16(self.remaining_freeze_frames);
+        hasher.write_u16(self.zoom_bps);
+        hasher.write_u16(self.dramatic_angle_bps);
+        hasher.write_i32(self.focus_point.x);
+        hasher.write_i32(self.focus_point.y);
+        hasher.write_u8(self.caster_facing as u8);
+    }
+}
+
+/// Super-freeze camera cue decoded strictly from a frozen [`FrameSnapshot`].
+#[repr(C)]
+#[derive(Copy, Clone, Debug, PartialEq, Eq)]
+pub struct SuperFreezeSnapshotCue {
+    /// Decoded super freeze tier (`L1`, `L2`, `L3`, or `L3 Critical Rite`).
+    pub tier: SuperFreezeTier,
+    /// Caster player slot (`0` = P1, `1` = P2).
+    pub caster_slot: u8,
+    /// Non-zero when triggered as Critical Rite (`<25%` vitality).
+    pub is_critical_rite: u8,
+    /// Caster facing orientation.
+    pub caster_facing: FacingDirection,
+    /// Freeze duration in 60 FPS frames.
+    pub freeze_frames: u16,
+    /// Deterministic zoom target in basis points (`10_000 == 1.0x`).
+    pub zoom_bps: u16,
+    /// Deterministic dramatic angle intensity in basis points (`0..=10_000`).
+    pub dramatic_angle_bps: u16,
+    /// Explicit alignment padding.
+    pub reserved: u16,
+    /// World-space Q16.16 focus point.
+    pub focus_point: Vec2Fixed,
+}
+
+/// Decode an L1–L3 / Critical Rite super-freeze camera trigger purely from a frozen
+/// [`FrameSnapshot`] without requiring any changes to `/contracts/`.
+pub fn decode_super_freeze_from_snapshot(
+    snapshot: &FrameSnapshot,
+) -> Option<SuperFreezeSnapshotCue> {
+    let sfx_len = usize::from(snapshot.sfx_event_count).min(MAX_SFX_EVENTS);
+    let mut base_tier = SuperFreezeTier::None;
+    let mut sfx_loc = Vec2Fixed::ZERO;
+    for evt in &snapshot.sfx_events[..sfx_len] {
+        match SfxCueId::from_u16(evt.sound_cue_id) {
+            Some(SfxCueId::SuperActivateL1) => {
+                base_tier = SuperFreezeTier::Level1Redline;
+                sfx_loc = evt.location;
+                break;
+            }
+            Some(SfxCueId::SuperActivateL2) => {
+                base_tier = SuperFreezeTier::Level2Augment;
+                sfx_loc = evt.location;
+                break;
+            }
+            Some(SfxCueId::SuperActivateL3) => {
+                base_tier = SuperFreezeTier::Level3ExecutionRite;
+                sfx_loc = evt.location;
+                break;
+            }
+            _ => {}
+        }
+    }
+    if matches!(base_tier, SuperFreezeTier::None) {
+        return None;
+    }
+
+    let vfx_len = usize::from(snapshot.vfx_event_count).min(MAX_VFX_EVENTS);
+    let mut flare_severity: u16 = 0;
+    let mut focus_point = sfx_loc;
+    let mut flare_mirror: u8 = 0;
+    for evt in &snapshot.vfx_events[..vfx_len] {
+        if evt.effect_id == VfxEffectId::SuperFreezeFlare as u16 {
+            flare_severity = evt.severity;
+            focus_point = evt.location;
+            flare_mirror = evt.mirror;
+            break;
+        }
+    }
+
+    let tier = if matches!(base_tier, SuperFreezeTier::Level3ExecutionRite)
+        && flare_severity >= SUPER_FREEZE_SEVERITY_CRITICAL
+    {
+        SuperFreezeTier::Level3CriticalRite
+    } else {
+        base_tier
+    };
+
+    // Match caster slot by comparing active move frame 1 + super hitstop, breaking ties by X proximity.
+    let f0 = &snapshot.fighters[0];
+    let f1 = &snapshot.fighters[1];
+    let f0_cast = f0.action_frame == 1
+        && f0.action_id >= 1_000
+        && f0.hitstop_remaining >= SUPER_FREEZE_L1_FRAMES;
+    let f1_cast = f1.action_frame == 1
+        && f1.action_id >= 1_000
+        && f1.hitstop_remaining >= SUPER_FREEZE_L1_FRAMES;
+    let caster_slot: u8 = if f0_cast && !f1_cast {
+        0
+    } else if f1_cast && !f0_cast {
+        1
+    } else {
+        let d0 = (f0.position.x as i64 - focus_point.x as i64).abs();
+        let d1 = (f1.position.x as i64 - focus_point.x as i64).abs();
+        u8::from(d1 < d0)
+    };
+
+    let freeze_frames = match tier {
+        SuperFreezeTier::None => 0,
+        SuperFreezeTier::Level1Redline => SUPER_FREEZE_L1_FRAMES,
+        SuperFreezeTier::Level2Augment => SUPER_FREEZE_L2_FRAMES,
+        SuperFreezeTier::Level3ExecutionRite => SUPER_FREEZE_L3_FRAMES,
+        SuperFreezeTier::Level3CriticalRite => SUPER_FREEZE_CRITICAL_RITE_FRAMES,
+    };
+
+    let caster_facing = if flare_mirror != 0 {
+        FacingDirection::FacingLeft
+    } else {
+        snapshot.fighters[caster_slot as usize].facing
+    };
+
+    Some(SuperFreezeSnapshotCue {
+        tier,
+        caster_slot,
+        is_critical_rite: u8::from(matches!(tier, SuperFreezeTier::Level3CriticalRite)),
+        caster_facing,
+        freeze_frames,
+        zoom_bps: tier.zoom_bps(),
+        dramatic_angle_bps: tier.dramatic_angle_bps(),
+        reserved: 0,
+        focus_point,
+    })
+}
 
 /// Additional universal simulation action IDs (`17..=23`, strictly `< 1000` fighter move range).
 pub mod sim_action {
@@ -163,12 +468,14 @@ pub struct FighterState {
     pub frame_advantage: i16,
     /// Current offensive combo hit counter.
     pub combo_count: u16,
-    /// Explicit alignment padding (always `0`).
-    pub reserved0: u8,
+    /// Non-zero once this fighter has executed an air special during the current jump.
+    pub air_special_used: u8,
     /// Non-zero if the last hit landed was a counter-hit.
     pub last_hit_was_counter: u8,
+    /// Non-zero once the current move has spawned its projectile/hazard/trap entity.
+    pub move_spawned_projectile: u8,
     /// Explicit alignment padding (always `0`).
-    pub reserved1: u16,
+    pub reserved1: u8,
     /// Current health points.
     pub hp: i32,
     /// Maximum health points.
@@ -239,8 +546,9 @@ impl FighterState {
             dir_history: [5; DIR_HISTORY_LEN],
             frame_advantage: 0,
             combo_count: 0,
-            reserved0: 0,
+            air_special_used: 0,
             last_hit_was_counter: 0,
+            move_spawned_projectile: 0,
             reserved1: 0,
             hp: max_hp,
             max_hp,
@@ -453,7 +761,9 @@ impl FighterState {
         hasher.write_bytes(&self.dir_history);
         hasher.write_i16(self.frame_advantage);
         hasher.write_u16(self.combo_count);
+        hasher.write_u8(self.air_special_used);
         hasher.write_u8(self.last_hit_was_counter);
+        hasher.write_u8(self.move_spawned_projectile);
         hasher.write_i32(self.hp);
         hasher.write_i32(self.max_hp);
         hash_box(&self.pushbox, hasher);
@@ -484,6 +794,8 @@ pub struct GameState {
     pub checksum: u64,
     /// Remaining round clock in 60 FPS frames (`99 * 60 == 5940`).
     pub round_timer_frames: u32,
+    /// Monotonic deterministic ID counter for spawned projectiles & traps.
+    pub next_projectile_id: u32,
     /// Current round index (`1`-based).
     pub round_number: u8,
     /// Fixed input ring cursor (`0..INPUT_BUFFER_FRAMES`).
@@ -495,9 +807,13 @@ pub struct GameState {
     /// Count of camera impulses emitted on the latest tick.
     pub camera_impulse_count: u8,
     /// Explicit alignment padding.
-    pub reserved: [u8; 7],
+    pub reserved: [u8; 3],
+    /// Deterministic L1–L3 super-freeze & Execution Rite camera hook state.
+    pub super_freeze: SuperFreezeCameraHook,
     /// Two active combatant states `[P1, P2]`.
     pub fighters: [FighterState; MAX_FIGHTERS],
+    /// Fixed-capacity POD projectile, ground hazard, scanline, and trap entity slots.
+    pub projectiles: [ProjectileEntity; MAX_PROJECTILES],
     /// Fixed 4-frame input buffer ring per player.
     pub input_buffer: [[InputPacket; INPUT_BUFFER_FRAMES]; MAX_FIGHTERS],
     /// Fixed-capacity VFX event output buffer for the latest tick.
@@ -508,7 +824,7 @@ pub struct GameState {
     pub camera_impulses: [CameraImpulse; MAX_CAMERA_IMPULSES],
 }
 
-// Compile-time Phase 0/1 Exit Gate assertion: GameState MUST fit within 64 KiB.
+// Compile-time Phase 0/1/2 Exit Gate assertion: GameState MUST fit within 64 KiB.
 const _: () = assert!(size_of::<GameState>() <= MAX_GAME_STATE_BYTES);
 
 impl GameState {
@@ -541,13 +857,16 @@ impl GameState {
             frame_number: 0,
             checksum: 0,
             round_timer_frames: 99 * TICK_RATE_HZ,
+            next_projectile_id: 1,
             round_number: 1,
             input_cursor: 0,
             vfx_event_count: 0,
             sfx_event_count: 0,
             camera_impulse_count: 0,
-            reserved: [0; 7],
+            reserved: [0; 3],
+            super_freeze: SuperFreezeCameraHook::INACTIVE,
             fighters: [p1, p2],
+            projectiles: [ProjectileEntity::EMPTY; MAX_PROJECTILES],
             input_buffer: [[InputPacket::new(0, 0, 0); INPUT_BUFFER_FRAMES]; MAX_FIGHTERS],
             vfx_events: [VfxEvent::default(); MAX_VFX_EVENTS],
             sfx_events: [SfxEvent::default(); MAX_SFX_EVENTS],
@@ -578,6 +897,9 @@ impl GameState {
         p2.penance_millistocks = p2_penance;
 
         self.fighters = [p1, p2];
+        self.projectiles = [ProjectileEntity::EMPTY; MAX_PROJECTILES];
+        self.next_projectile_id = 1;
+        self.super_freeze = SuperFreezeCameraHook::INACTIVE;
         self.round_number = next_round;
         self.round_timer_frames = 99 * TICK_RATE_HZ;
         self.vfx_event_count = 0;
@@ -586,16 +908,67 @@ impl GameState {
         self.checksum = self.compute_checksum();
     }
 
+    /// Read-only view of the deterministic L1–L3 super-freeze camera hook state.
+    #[inline]
+    pub const fn super_freeze_hook(&self) -> &SuperFreezeCameraHook {
+        &self.super_freeze
+    }
+
+    /// Returns `true` while an L1–L3 super freeze is actively pausing simulation progression.
+    #[inline]
+    pub const fn is_super_freeze_active(&self) -> bool {
+        self.super_freeze.is_active()
+    }
+
+    /// Normalized deterministic progress through the active super freeze (`0..=10_000` bps).
+    #[inline]
+    pub const fn super_freeze_progress_bps(&self) -> u16 {
+        self.super_freeze.progress_bps()
+    }
+
+    /// Count currently live projectile/hazard/scanline/trap entities across all slots.
+    pub fn active_projectile_count(&self) -> usize {
+        let mut count = 0;
+        for p in &self.projectiles {
+            if p.is_active() {
+                count += 1;
+            }
+        }
+        count
+    }
+
+    /// Count live entities of a specific `ProjectileKind` belonging to `owner_slot`.
+    pub fn count_projectiles_by_kind(&self, owner_slot: u8, kind: ProjectileKind) -> usize {
+        let mut count = 0;
+        for p in &self.projectiles {
+            if p.is_active() && p.owner_slot == owner_slot && p.kind == kind {
+                count += 1;
+            }
+        }
+        count
+    }
+
+    /// Clear all active projectile/hazard/trap slots.
+    #[inline]
+    pub fn clear_projectiles(&mut self) {
+        self.projectiles = [ProjectileEntity::EMPTY; MAX_PROJECTILES];
+    }
+
     /// Compute deterministic rolling FNV-1a `u64` checksum across all gameplay fields.
     pub fn compute_checksum(&self) -> u64 {
         let mut h = Fnv1a64::new();
         h.write_u32(CONTRACT_VERSION);
         h.write_u64(self.frame_number);
         h.write_u32(self.round_timer_frames);
+        h.write_u32(self.next_projectile_id);
         h.write_u8(self.round_number);
         h.write_u8(self.input_cursor);
+        self.super_freeze.hash_into(&mut h);
         for fighter in &self.fighters {
             fighter.hash_into(&mut h);
+        }
+        for proj in &self.projectiles {
+            proj.hash_into(&mut h);
         }
         for slot in &self.input_buffer {
             for pkt in slot {
@@ -608,7 +981,28 @@ impl GameState {
     }
 
     /// Extract an immutable `FrameSnapshot` suitable for C-ABI / GDExtension presentation.
+    ///
+    /// Active damaging projectile, ground fire, scanline, and detonating trap bounds
+    /// are mirrored into their owner's `active_hitboxes` (up to `MAX_ACTIVE_HITBOXES`)
+    /// so presentation overlays and QA telemetry observe them via the frozen contract.
     pub fn to_snapshot(&self) -> FrameSnapshot {
+        let mut fighters = [
+            self.fighters[0].to_snapshot(),
+            self.fighters[1].to_snapshot(),
+        ];
+
+        for p in &self.projectiles {
+            if !p.is_damaging() {
+                continue;
+            }
+            let owner = (p.owner_slot as usize).min(MAX_FIGHTERS - 1);
+            let slot = fighters[owner].active_hitbox_count as usize;
+            if slot < MAX_ACTIVE_HITBOXES {
+                fighters[owner].active_hitboxes[slot] = p.bounds;
+                fighters[owner].active_hitbox_count = (slot + 1) as u8;
+            }
+        }
+
         FrameSnapshot {
             contract_version: CONTRACT_VERSION,
             vfx_event_count: self.vfx_event_count,
@@ -619,10 +1013,7 @@ impl GameState {
             checksum: self.checksum,
             round_timer_frames: self.round_timer_frames,
             reserved0: 0,
-            fighters: [
-                self.fighters[0].to_snapshot(),
-                self.fighters[1].to_snapshot(),
-            ],
+            fighters,
             vfx_events: self.vfx_events,
             sfx_events: self.sfx_events,
             camera_impulses: self.camera_impulses,

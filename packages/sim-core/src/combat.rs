@@ -81,13 +81,23 @@ pub fn populate_all_boxes(
 
 /// Separate overlapping fighter pushboxes cleanly along X (including corner wall clamping).
 pub fn resolve_pushboxes(state: &mut GameState, movesets: [&FighterMoveset; MAX_FIGHTERS]) {
-    // Skip pushbox separation while locked in an active throw hold/tech animation.
+    // Skip pushbox separation while locked in an active throw hold/tech animation,
+    // or while either fighter is phasing through collision boxes (e.g. Sister Null Phase Drift).
     if state.fighters[0].action_id == sim_action::THROW_HOLD
         || state.fighters[0].action_id == sim_action::THROWN
         || state.fighters[1].action_id == sim_action::THROW_HOLD
         || state.fighters[1].action_id == sim_action::THROWN
     {
         return;
+    }
+    for (i, ms) in movesets.iter().enumerate() {
+        let f = &state.fighters[i];
+        if let Some(mv) = ms.get_move(f.current_move_index)
+            && mv.phase_through_pushbox
+            && mv.is_active_frame(f.action_frame)
+        {
+            return;
+        }
     }
 
     // Refresh pushboxes at current positions before measuring overlap.
@@ -252,6 +262,10 @@ fn detect_hit(
         return None;
     }
     let mv = *movesets[atk_idx].get_move(atk.current_move_index)?;
+    // Pure projectile/scanline/trap moves resolve hits via `projectile::step_projectiles`.
+    if mv.is_projectile_only_attack() {
+        return None;
+    }
     let is_throw = mv.hit_height == HitHeight::Throw || mv.category == MoveCategory::Throw;
 
     // Check defender invulnerability windows.
@@ -720,6 +734,7 @@ fn apply_connection(
     state.fighters[def_idx].landing_frames = 0;
     state.fighters[def_idx].dash_timer = 0;
     state.fighters[def_idx].surge_dash_buff = 0;
+    state.fighters[def_idx].air_special_used = 0;
     state.fighters[def_idx].velocity = Vec2Fixed::ZERO;
     state.fighters[def_idx].action_frame = 1;
 
@@ -916,7 +931,7 @@ pub fn finalize_throw_connect(state: &mut GameState, atk_idx: usize, def_idx: us
 }
 
 #[inline]
-fn add_penance(f: &mut crate::state::FighterState, delta: u16) {
+pub(crate) fn add_penance(f: &mut crate::state::FighterState, delta: u16) {
     f.penance_millistocks = f
         .penance_millistocks
         .saturating_add(delta)
@@ -940,7 +955,7 @@ const fn base_pushback_for_move(mv: &MoveDef) -> i32 {
 }
 
 #[inline]
-const fn pushback_dir(attacker_facing: FacingDirection, magnitude: i32) -> i32 {
+pub(crate) const fn pushback_dir(attacker_facing: FacingDirection, magnitude: i32) -> i32 {
     match attacker_facing {
         FacingDirection::FacingRight => magnitude,
         FacingDirection::FacingLeft => -magnitude,
@@ -948,7 +963,7 @@ const fn pushback_dir(attacker_facing: FacingDirection, magnitude: i32) -> i32 {
 }
 
 #[inline]
-const fn box_overlap_center(a: &BoxBounds, b: &BoxBounds) -> Vec2Fixed {
+pub(crate) const fn box_overlap_center(a: &BoxBounds, b: &BoxBounds) -> Vec2Fixed {
     let left = if a.left > b.left { a.left } else { b.left };
     let right = if a.right < b.right { a.right } else { b.right };
     let bottom = if a.bottom > b.bottom {

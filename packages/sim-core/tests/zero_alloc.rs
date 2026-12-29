@@ -4,8 +4,11 @@
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
-use penance_contracts::{InputPacket, input_bits};
-use sim_core::{FighterMoveset, GameState, MAX_GAME_STATE_BYTES, step, step_with_movesets};
+use penance_contracts::{InputPacket, PENANCE_MAX_MILLISTOCKS, input_bits};
+use sim_core::{
+    FighterMoveset, GameState, MAX_GAME_STATE_BYTES, decode_super_freeze_from_snapshot, step,
+    step_with_movesets,
+};
 
 struct CountingAllocator;
 
@@ -45,13 +48,17 @@ fn zero_heap_allocations_across_10000_ticks_and_yaml_parse() {
 
     let vex_yaml = include_str!("../../../data/fighters/vex-09/fighter.yaml");
     let kiln_yaml = include_str!("../../../data/fighters/kiln-4/fighter.yaml");
+    let null_yaml = include_str!("../../../data/fighters/sister-null/fighter.yaml");
+    let kane_yaml = include_str!("../../../data/fighters/archivist-kane/fighter.yaml");
 
     ALLOC_COUNT.store(0, Ordering::SeqCst);
     TRACKING.store(true, Ordering::SeqCst);
 
-    // 1. Parse both YAML movesets with zero heap allocations.
+    // 1. Parse all four YAML movesets with zero heap allocations.
     let vex = FighterMoveset::parse_yaml(vex_yaml).expect("vex-09 YAML parses");
     let kiln = FighterMoveset::parse_yaml(kiln_yaml).expect("kiln-4 YAML parses");
+    let null = FighterMoveset::parse_yaml(null_yaml).expect("sister-null YAML parses");
+    let kane = FighterMoveset::parse_yaml(kane_yaml).expect("archivist-kane YAML parses");
 
     // 2. Run 5,000 ticks with default `step(...)` + 5,000 ticks with `step_with_movesets(...)`.
     let mut gs = GameState::new_match(1, 3);
@@ -112,6 +119,46 @@ fn zero_heap_allocations_across_10000_ticks_and_yaml_parse() {
             [&vex, &kiln],
         );
         core::hint::black_box(snap.checksum);
+    }
+
+    // 3. Phase 2 zero-alloc proof: Archivist Kane vs Sister Null exercising Servo Trap,
+    //    Tithe Laser detonation, Air Condemnation, Air Synapse Shredder, and L3 Super Freeze.
+    let mut gs_p2 = GameState::new_match_with_movesets(&kane, &null);
+    gs_p2.fighters[0].penance_millistocks = PENANCE_MAX_MILLISTOCKS;
+    for frame in 1..=2_000u64 {
+        let p1 = match frame % 45 {
+            1 => input_bits::DOWN,
+            2 => input_bits::DOWN | input_bits::LEFT,
+            3 => input_bits::LEFT | input_bits::LP,
+            20 => input_bits::DOWN,
+            21 => input_bits::DOWN | input_bits::RIGHT,
+            22 => input_bits::RIGHT | input_bits::LP,
+            30 => input_bits::UP,
+            36 => input_bits::DOWN,
+            37 => input_bits::DOWN | input_bits::RIGHT,
+            38 => input_bits::RIGHT | input_bits::LK,
+            _ => 0,
+        };
+        let p2 = match frame % 36 {
+            1 => input_bits::UP,
+            10 => input_bits::DOWN,
+            11 => input_bits::DOWN | input_bits::RIGHT,
+            12 => input_bits::RIGHT | input_bits::LP,
+            20 => input_bits::DOWN,
+            21 => input_bits::DOWN | input_bits::LEFT,
+            22 => input_bits::LEFT | input_bits::LP,
+            _ => 0,
+        };
+        let snap = step_with_movesets(
+            &mut gs_p2,
+            [
+                InputPacket::new(frame, 0, p1),
+                InputPacket::new(frame, 1, p2),
+            ],
+            [&kane, &null],
+        );
+        let cue = decode_super_freeze_from_snapshot(&snap);
+        core::hint::black_box((snap.checksum, cue, gs_p2.super_freeze_progress_bps()));
     }
 
     TRACKING.store(false, Ordering::SeqCst);

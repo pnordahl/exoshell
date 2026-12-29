@@ -1,6 +1,8 @@
 //! Deterministic input decoding, directional history, 4-frame input buffer, and motion parser.
 
-use crate::moves::{FighterMoveset, InputMotion, MoveCategory};
+use crate::moves::{
+    FighterMoveset, InputMotion, MAX_CANCEL_TARGETS, MAX_CANCEL_WINDOWS, MoveCategory, MoveDef,
+};
 use crate::state::DIR_HISTORY_LEN;
 use penance_contracts::{FacingDirection, INPUT_BUFFER_FRAMES, InputPacket, input_bits};
 
@@ -261,6 +263,33 @@ pub fn resolve_requested_move(
     in_meltdown: bool,
     penance_millistocks: u16,
 ) -> Option<u8> {
+    resolve_requested_move_with_air_gate(
+        moveset,
+        history,
+        cursor,
+        held_buttons,
+        fresh_buttons,
+        grounded,
+        in_meltdown,
+        penance_millistocks,
+        true,
+    )
+}
+
+/// Select the highest-priority move index matching current inputs with an explicit
+/// `can_air_special` gate (prevents repeated air specials or ground-height air specials).
+#[allow(clippy::too_many_arguments)]
+pub fn resolve_requested_move_with_air_gate(
+    moveset: &FighterMoveset,
+    history: &[u8; DIR_HISTORY_LEN],
+    cursor: u8,
+    held_buttons: u16,
+    fresh_buttons: u16,
+    grounded: bool,
+    in_meltdown: bool,
+    penance_millistocks: u16,
+    can_air_special: bool,
+) -> Option<u8> {
     if (fresh_buttons & (ATTACK_BUTTONS_MASK | input_bits::MACRO_THROW | input_bits::MACRO_BREACH))
         == 0
     {
@@ -436,20 +465,22 @@ pub fn resolve_requested_move(
         }
     } else {
         // Airborne specials & air normals
-        if has_qcb(history, cursor) {
-            if ex_p && let Some(idx) = moveset.find_by_motion(InputMotion::AirQcb2P) {
-                return Some(idx);
+        if can_air_special {
+            if has_qcb(history, cursor) {
+                if ex_p && let Some(idx) = moveset.find_by_motion(InputMotion::AirQcb2P) {
+                    return Some(idx);
+                }
+                if p_pressed && let Some(idx) = moveset.find_by_motion(InputMotion::AirQcbP) {
+                    return Some(idx);
+                }
             }
-            if p_pressed && let Some(idx) = moveset.find_by_motion(InputMotion::AirQcbP) {
-                return Some(idx);
-            }
-        }
-        if has_qcf(history, cursor) {
-            if ex_k && let Some(idx) = moveset.find_by_motion(InputMotion::AirQcf2K) {
-                return Some(idx);
-            }
-            if k_pressed && let Some(idx) = moveset.find_by_motion(InputMotion::AirQcfK) {
-                return Some(idx);
+            if has_qcf(history, cursor) {
+                if ex_k && let Some(idx) = moveset.find_by_motion(InputMotion::AirQcf2K) {
+                    return Some(idx);
+                }
+                if k_pressed && let Some(idx) = moveset.find_by_motion(InputMotion::AirQcfK) {
+                    return Some(idx);
+                }
             }
         }
 
@@ -475,6 +506,161 @@ pub fn resolve_requested_move(
     }
 
     None
+}
+
+/// Check if the player's current motion/button input matches a specific `InputMotion`.
+#[allow(clippy::too_many_arguments)]
+fn motion_matches_input(
+    motion: InputMotion,
+    history: &[u8; DIR_HISTORY_LEN],
+    cursor: u8,
+    held_buttons: u16,
+    fresh_buttons: u16,
+    grounded: bool,
+    in_meltdown: bool,
+    can_air_special: bool,
+) -> bool {
+    let p_pressed = (fresh_buttons & PUNCH_MASK) != 0;
+    let k_pressed = (fresh_buttons & KICK_MASK) != 0;
+    let ex_p = p_pressed && punch_count(held_buttons | fresh_buttons) >= 2 && !in_meltdown;
+    let ex_k = k_pressed && kick_count(held_buttons | fresh_buttons) >= 2 && !in_meltdown;
+    let crouching = (held_buttons & input_bits::DOWN) != 0;
+
+    if grounded {
+        match motion {
+            InputMotion::DoubleQcbK => k_pressed && has_double_qcb(history, cursor),
+            InputMotion::DoubleQcbP => p_pressed && has_double_qcb(history, cursor),
+            InputMotion::DoubleQcfP => p_pressed && has_double_qcf(history, cursor),
+            InputMotion::DoubleQcfK => k_pressed && has_double_qcf(history, cursor),
+            InputMotion::Spd2P => ex_p && has_360(history, cursor),
+            InputMotion::SpdP => p_pressed && has_360(history, cursor),
+            InputMotion::Dp2P => ex_p && has_dp(history, cursor),
+            InputMotion::DpP => p_pressed && has_dp(history, cursor),
+            InputMotion::Dp2K => ex_k && has_dp(history, cursor),
+            InputMotion::DpK => k_pressed && has_dp(history, cursor),
+            InputMotion::Qcf2P => ex_p && has_qcf(history, cursor),
+            InputMotion::QcfP => p_pressed && has_qcf(history, cursor),
+            InputMotion::Qcf2K => ex_k && has_qcf(history, cursor),
+            InputMotion::QcfK => k_pressed && has_qcf(history, cursor),
+            InputMotion::Qcb2P => ex_p && has_qcb(history, cursor),
+            InputMotion::QcbP => p_pressed && has_qcb(history, cursor),
+            InputMotion::Qcb2K => ex_k && has_qcb(history, cursor),
+            InputMotion::QcbK => k_pressed && has_qcb(history, cursor),
+            InputMotion::StandLP => !crouching && (fresh_buttons & input_bits::LP) != 0,
+            InputMotion::StandMP => !crouching && (fresh_buttons & input_bits::MP) != 0,
+            InputMotion::StandHP => !crouching && (fresh_buttons & input_bits::HP) != 0,
+            InputMotion::StandLK => !crouching && (fresh_buttons & input_bits::LK) != 0,
+            InputMotion::StandMK => !crouching && (fresh_buttons & input_bits::MK) != 0,
+            InputMotion::StandHK => !crouching && (fresh_buttons & input_bits::HK) != 0,
+            InputMotion::CrouchLP => crouching && (fresh_buttons & input_bits::LP) != 0,
+            InputMotion::CrouchMP => crouching && (fresh_buttons & input_bits::MP) != 0,
+            InputMotion::CrouchHP => crouching && (fresh_buttons & input_bits::HP) != 0,
+            InputMotion::CrouchLK => crouching && (fresh_buttons & input_bits::LK) != 0,
+            InputMotion::CrouchMK => crouching && (fresh_buttons & input_bits::MK) != 0,
+            InputMotion::CrouchHK => crouching && (fresh_buttons & input_bits::HK) != 0,
+            _ => false,
+        }
+    } else {
+        match motion {
+            InputMotion::AirQcb2P => can_air_special && ex_p && has_qcb(history, cursor),
+            InputMotion::AirQcbP => can_air_special && p_pressed && has_qcb(history, cursor),
+            InputMotion::AirQcf2K => can_air_special && ex_k && has_qcf(history, cursor),
+            InputMotion::AirQcfK => can_air_special && k_pressed && has_qcf(history, cursor),
+            InputMotion::JumpLP => (fresh_buttons & input_bits::LP) != 0,
+            InputMotion::JumpMP => (fresh_buttons & input_bits::MP) != 0,
+            InputMotion::JumpHP => (fresh_buttons & input_bits::HP) != 0,
+            InputMotion::JumpLK => (fresh_buttons & input_bits::LK) != 0,
+            InputMotion::JumpMK => (fresh_buttons & input_bits::MK) != 0,
+            InputMotion::JumpHK => (fresh_buttons & input_bits::HK) != 0,
+            _ => false,
+        }
+    }
+}
+
+/// Priority tier for ranking competing cancel targets (higher wins: Supers > EX > Specials > Normals).
+#[inline]
+const fn cancel_target_priority(mv: &MoveDef) -> u8 {
+    match mv.category {
+        MoveCategory::SuperL3 => 7,
+        MoveCategory::SuperL2 => 6,
+        MoveCategory::SuperL1 => 5,
+        MoveCategory::OverclockSpecial => 4,
+        MoveCategory::Special | MoveCategory::Throw => 3,
+        MoveCategory::CommandNormal => 2,
+        MoveCategory::Normal | MoveCategory::UniversalMacro => 1,
+    }
+}
+
+/// Resolve the highest-priority valid cancel target from `cur_mv`'s active cancel windows.
+///
+/// Checking cancel targets directly enables multi-stage rekka chains (e.g. Sister Null's
+/// 3-stage Apostasy Rekka where stages 1, 2-low, and 3 share `236_P` and stage 2-overhead
+/// branches on `236_K`) without modifying the frozen schema.
+#[allow(clippy::too_many_arguments)]
+pub fn resolve_cancel_target(
+    moveset: &FighterMoveset,
+    cur_mv: &MoveDef,
+    action_frame: u32,
+    hit_state: u8,
+    history: &[u8; DIR_HISTORY_LEN],
+    cursor: u8,
+    held_buttons: u16,
+    fresh_buttons: u16,
+    grounded: bool,
+    in_meltdown: bool,
+    penance_millistocks: u16,
+    can_air_special: bool,
+) -> Option<u8> {
+    if (fresh_buttons & ATTACK_BUTTONS_MASK) == 0 {
+        return None;
+    }
+
+    let mut best_idx: Option<u8> = None;
+    let mut best_prio: u8 = 0;
+
+    let mut i = 0;
+    while i < cur_mv.cancel_count as usize && i < MAX_CANCEL_WINDOWS {
+        let cw = &cur_mv.cancel_windows[i];
+        if action_frame >= cw.start_frame as u32 && action_frame <= cw.end_frame as u32 {
+            let state_ok = match hit_state {
+                1 => cw.on_hit,
+                2 => cw.on_block,
+                _ => cw.on_whiff,
+            };
+            if state_ok {
+                let mut t = 0;
+                while t < cw.target_count as usize && t < MAX_CANCEL_TARGETS {
+                    let target_idx = cw.target_move_indices[t];
+                    if let Some(target_mv) = moveset.get_move(target_idx) {
+                        let resource_ok = target_mv.penance_cost_millistocks <= penance_millistocks
+                            && (target_mv.overclock_cost_millicells == 0 || !in_meltdown);
+                        if resource_ok
+                            && motion_matches_input(
+                                target_mv.input_motion,
+                                history,
+                                cursor,
+                                held_buttons,
+                                fresh_buttons,
+                                grounded,
+                                in_meltdown,
+                                can_air_special,
+                            )
+                        {
+                            let prio = cancel_target_priority(target_mv);
+                            if best_idx.is_none() || prio > best_prio {
+                                best_idx = Some(target_idx);
+                                best_prio = prio;
+                            }
+                        }
+                    }
+                    t += 1;
+                }
+            }
+        }
+        i += 1;
+    }
+
+    best_idx
 }
 
 /// Returns `true` if `move_category` is a Penance Super.

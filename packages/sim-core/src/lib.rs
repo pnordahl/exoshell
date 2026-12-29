@@ -17,19 +17,34 @@ pub mod combat;
 pub mod fixed;
 pub mod input;
 pub mod moves;
+pub mod projectile;
 pub mod sim;
 pub mod state;
 
 pub use fixed::FixedQ16;
 pub use moves::{
-    Box2DLocal, BoxKeyframe, CancelWindow, FighterMoveset, HitHeight, InputMotion, InvulnKind,
-    InvulnWindow, MAX_BOX_KEYFRAMES, MAX_CANCEL_TARGETS, MAX_CANCEL_WINDOWS, MAX_FIGHTER_MOVES,
-    MAX_INVULN_WINDOWS, MoveCategory, MoveDef, MovesetParseError, NO_MOVE_INDEX, default_moveset,
+    AirMoveBehavior, Box2DLocal, BoxKeyframe, CancelWindow, FighterMoveset, HitHeight, InputMotion,
+    InvulnKind, InvulnWindow, MAX_BOX_KEYFRAMES, MAX_CANCEL_TARGETS, MAX_CANCEL_WINDOWS,
+    MAX_FIGHTER_MOVES, MAX_INVULN_WINDOWS, MoveCategory, MoveDef, MovesetParseError, NO_MOVE_INDEX,
+    ProjectileSpawnKind, default_moveset,
+};
+pub use projectile::{
+    ARC_BOLT_EX_SECOND_BOLT_DELAY, ARC_BOLT_EX_SPEED_FIXED, ARC_BOLT_MAX_FRAMES,
+    ARC_BOLT_SPEED_FIXED, MAX_PROJECTILES, MAX_SERVO_TRAPS_PER_FIGHTER, ProjectileEntity,
+    ProjectileKind, ProjectilePhase, SERVO_TRAP_BLAST_FRAMES, SERVO_TRAP_BLAST_HALF_WIDTH,
+    SERVO_TRAP_BLAST_HEIGHT, SERVO_TRAP_COUNTDOWN_FRAMES, SERVO_TRAP_DEPLOY_OFFSET_X,
+    SERVO_TRAP_DEPLOY_Y, SLAG_FIRE_DURATION_FRAMES, SLAG_FIRE_HIT_COOLDOWN_FRAMES,
+    TITHE_LASER_ACTIVE_FRAMES, projectile_flags,
 };
 pub use sim::{step, step_with_movesets};
 pub use state::{
-    FighterState, GameState, MAX_GAME_STATE_BYTES, STAGE_HALF_WIDTH_FIXED, SYSTEM_LOCKOUT_FRAMES,
-    THROW_TECH_WINDOW_FRAMES, sim_action,
+    AIR_SPECIAL_LANDING_CONNECT_FRAMES, AIR_SPECIAL_LANDING_WHIFF_FRAMES,
+    AIR_SPECIAL_MIN_HEIGHT_FIXED, DIVE_EX_SPEED_FIXED, DIVE_SPEED_FIXED, FighterState, GameState,
+    MAX_GAME_STATE_BYTES, STAGE_HALF_WIDTH_FIXED, SUPER_FREEZE_CRITICAL_RITE_FRAMES,
+    SUPER_FREEZE_L1_FRAMES, SUPER_FREEZE_L2_FRAMES, SUPER_FREEZE_L3_FRAMES,
+    SUPER_FREEZE_SEVERITY_CRITICAL, SUPER_FREEZE_SEVERITY_L1, SUPER_FREEZE_SEVERITY_L2,
+    SUPER_FREEZE_SEVERITY_L3, SYSTEM_LOCKOUT_FRAMES, SuperFreezeCameraHook, SuperFreezeSnapshotCue,
+    SuperFreezeTier, THROW_TECH_WINDOW_FRAMES, decode_super_freeze_from_snapshot, sim_action,
 };
 
 #[cfg(test)]
@@ -714,5 +729,666 @@ mod tests {
 
         assert_eq!(a, b);
         assert_eq!(a.checksum, b.checksum);
+    }
+
+    // -----------------------------------------------------------------------
+    // Phase 2 Tests: Projectiles, Ground Hazards, Scanlines, Traps, Air Specials,
+    // Rekka/Phase Drift, and L1-L3 Super Freeze Camera Hooks
+    // -----------------------------------------------------------------------
+
+    fn input_qcf_p(gs: &mut GameState, p1_btn: u16) -> penance_contracts::FrameSnapshot {
+        run_frames(gs, 1, input_bits::DOWN, 0);
+        run_frames(gs, 1, input_bits::DOWN | input_bits::RIGHT, 0);
+        run_frames(gs, 1, input_bits::RIGHT | p1_btn, 0)
+    }
+
+    fn input_qcb_p(gs: &mut GameState, p1_btn: u16) -> penance_contracts::FrameSnapshot {
+        run_frames(gs, 1, input_bits::DOWN, 0);
+        run_frames(gs, 1, input_bits::DOWN | input_bits::LEFT, 0);
+        run_frames(gs, 1, input_bits::LEFT | p1_btn, 0)
+    }
+
+    #[test]
+    fn arc_bolt_normal_travel_clash_and_ex_double_piercing_bolts() {
+        // 1. Standard Arc Bolt travels across stage and hits opponent at long range
+        let mut gs = GameState::new_match(1, 3);
+        gs.fighters[0].position.x = -4 * FIXED_ONE;
+        gs.fighters[1].position.x = 4 * FIXED_ONE;
+        let hp0 = gs.fighters[1].hp;
+
+        input_qcf_p(&mut gs, input_bits::LP);
+        // Startup is 14f -> spawns ArcBolt on action_frame 15 (14 frames later)
+        run_frames(&mut gs, 14, 0, 0);
+        assert_eq!(
+            gs.count_projectiles_by_kind(0, ProjectileKind::ArcBolt),
+            1,
+            "Arc Bolt entity must spawn on active frame"
+        );
+        let spawn_x = gs.projectiles[0].position.x;
+        let snap_mid = run_frames(&mut gs, 5, 0, 0);
+        assert!(
+            gs.projectiles[0].position.x > spawn_x,
+            "Arc Bolt must travel horizontally toward opponent"
+        );
+        assert!(
+            snap_mid.fighters[0].active_hitbox_count >= 1,
+            "Active Arc Bolt hitbox must mirror into FrameSnapshot"
+        );
+
+        // Wait for Arc Bolt to traverse remaining distance and hit P2
+        run_frames(&mut gs, 45, 0, 0);
+        assert_eq!(hp0 - gs.fighters[1].hp, 700);
+        assert_eq!(gs.count_projectiles_by_kind(0, ProjectileKind::ArcBolt), 0);
+
+        // 2. Mutual Arc Bolt vs Arc Bolt clash cancels both projectiles
+        let mut gs_clash = GameState::new_match(1, 1);
+        gs_clash.fighters[0].position.x = -3 * FIXED_ONE;
+        gs_clash.fighters[1].position.x = 3 * FIXED_ONE;
+        run_frames(&mut gs_clash, 1, input_bits::DOWN, input_bits::DOWN);
+        run_frames(
+            &mut gs_clash,
+            1,
+            input_bits::DOWN | input_bits::RIGHT,
+            input_bits::DOWN | input_bits::LEFT,
+        );
+        run_frames(
+            &mut gs_clash,
+            1,
+            input_bits::RIGHT | input_bits::LP,
+            input_bits::LEFT | input_bits::LP,
+        );
+        run_frames(&mut gs_clash, 14, 0, 0);
+        assert_eq!(gs_clash.active_projectile_count(), 2);
+        run_frames(&mut gs_clash, 30, 0, 0);
+        assert_eq!(
+            gs_clash.active_projectile_count(),
+            0,
+            "Opposing Arc Bolts must mutually clash and cancel"
+        );
+        assert_eq!(gs_clash.fighters[0].hp, gs_clash.fighters[0].max_hp);
+        assert_eq!(gs_clash.fighters[1].hp, gs_clash.fighters[1].max_hp);
+
+        // 3. EX Arc Bolt fires two consecutive piercing bolts that pierce normal Arc Bolt & hit twice
+        let mut gs_ex = GameState::new_match(1, 1);
+        gs_ex.fighters[0].position.x = -3 * FIXED_ONE;
+        gs_ex.fighters[1].position.x = 3 * FIXED_ONE;
+        let hp_ex = gs_ex.fighters[1].hp;
+        run_frames(&mut gs_ex, 1, input_bits::DOWN, input_bits::DOWN);
+        run_frames(
+            &mut gs_ex,
+            1,
+            input_bits::DOWN | input_bits::RIGHT,
+            input_bits::DOWN | input_bits::LEFT,
+        );
+        run_frames(
+            &mut gs_ex,
+            1,
+            input_bits::RIGHT | input_bits::LP | input_bits::MP,
+            input_bits::LEFT | input_bits::LP,
+        );
+        run_frames(&mut gs_ex, 15, 0, 0);
+        assert_eq!(
+            gs_ex.count_projectiles_by_kind(0, ProjectileKind::ArcBolt),
+            2,
+            "EX Arc Bolt must spawn 2 consecutive bolts"
+        );
+        run_frames(&mut gs_ex, 45, 0, 0);
+        assert!(
+            gs_ex.fighters[1].hp < hp_ex,
+            "EX piercing Arc Bolts must pierce normal Arc Bolt and connect"
+        );
+        assert_eq!(gs_ex.fighters[0].combo_count, 2);
+    }
+
+    #[test]
+    fn slag_belch_ground_fire_lasts_exact_45_frames_hits_grounded_misses_air_and_incinerates() {
+        // 1. Exact 45-frame active ground fire hazard duration
+        let mut gs = GameState::new_match(3, 1);
+        gs.fighters[0].position.x = -4 * FIXED_ONE;
+        gs.fighters[1].position.x = 4 * FIXED_ONE;
+
+        input_qcf_p(&mut gs, input_bits::LP);
+        // Slag Belch startup is 16f -> spawns on action_frame 17 (16 frames later)
+        run_frames(&mut gs, 16, 0, 0);
+        assert_eq!(gs.count_projectiles_by_kind(0, ProjectileKind::SlagFire), 1);
+        let mut active_ticks = 1u16; // spawn tick counts as active frame 1
+        while gs.count_projectiles_by_kind(0, ProjectileKind::SlagFire) > 0 && active_ticks < 60 {
+            run_frames(&mut gs, 1, 0, 0);
+            if gs.count_projectiles_by_kind(0, ProjectileKind::SlagFire) > 0 {
+                active_ticks += 1;
+            }
+        }
+        assert_eq!(
+            active_ticks, SLAG_FIRE_DURATION_FRAMES,
+            "Slag Belch ground fire must remain active for exact 45 frames"
+        );
+
+        // 2. Ground fire hits grounded opponent walking into it, but misses jumping opponent
+        let mut gs_walk = GameState::new_match(3, 1);
+        gs_walk.fighters[0].position.x = -2 * FIXED_ONE;
+        gs_walk.fighters[1].position.x = 0;
+        input_qcf_p(&mut gs_walk, input_bits::LP);
+        run_frames(&mut gs_walk, 16, 0, 0);
+        assert_eq!(
+            gs_walk.count_projectiles_by_kind(0, ProjectileKind::SlagFire),
+            1
+        );
+        let hp_after_cast = gs_walk.fighters[1].hp;
+        // Walk P2 directly into the active ground fire pool
+        run_frames(&mut gs_walk, 20, 0, input_bits::LEFT);
+        assert!(
+            gs_walk.fighters[1].hp < hp_after_cast,
+            "Grounded opponent stepping into SlagFire must take burn damage"
+        );
+
+        let mut gs_jump = GameState::new_match(3, 1);
+        gs_jump.fighters[0].position.x = -2 * FIXED_ONE;
+        gs_jump.fighters[1].position.x = -2 * FIXED_ONE + 98_304;
+        gs_jump.fighters[1].position.y = FIXED_ONE;
+        gs_jump.fighters[1].velocity.y = 12_000;
+        input_qcf_p(&mut gs_jump, input_bits::LP);
+        run_frames(&mut gs_jump, 16, 0, 0);
+        let hp_air = gs_jump.fighters[1].hp;
+        // While airborne above ground fire, GROUND_ONLY hazard must not hit
+        gs_jump.fighters[1].position.y = 80_000;
+        gs_jump.fighters[1].velocity.y = 8_000;
+        run_frames(&mut gs_jump, 3, 0, 0);
+        assert_eq!(
+            gs_jump.fighters[1].hp, hp_air,
+            "GROUND_ONLY SlagFire must not hit airborne opponent"
+        );
+
+        // 3. Slag Belch incinerates incoming enemy Arc Bolt
+        let mut gs_inc = GameState::new_match(3, 1);
+        gs_inc.fighters[0].position.x = -2 * FIXED_ONE;
+        gs_inc.fighters[1].position.x = 2 * FIXED_ONE;
+        let kiln_hp = gs_inc.fighters[0].hp;
+        // P1 casts Slag Belch, P2 casts Arc Bolt at the same time
+        run_frames(&mut gs_inc, 1, input_bits::DOWN, input_bits::DOWN);
+        run_frames(
+            &mut gs_inc,
+            1,
+            input_bits::DOWN | input_bits::RIGHT,
+            input_bits::DOWN | input_bits::LEFT,
+        );
+        run_frames(
+            &mut gs_inc,
+            1,
+            input_bits::RIGHT | input_bits::LP,
+            input_bits::LEFT | input_bits::LP,
+        );
+        run_frames(&mut gs_inc, 35, 0, 0);
+        assert_eq!(
+            gs_inc.fighters[0].hp, kiln_hp,
+            "Slag Belch must incinerate incoming Arc Bolt before it hits Kiln-4"
+        );
+        assert_eq!(
+            gs_inc.count_projectiles_by_kind(1, ProjectileKind::ArcBolt),
+            0
+        );
+    }
+
+    #[test]
+    fn tithe_laser_full_screen_scanline_and_servo_trap_120f_and_laser_detonation() {
+        // 1. Tithe Laser hits instantly from full-screen distance (-6u to +6u)
+        let mut gs_beam = GameState::new_match(4, 1);
+        gs_beam.fighters[0].position.x = -6 * FIXED_ONE;
+        gs_beam.fighters[1].position.x = 6 * FIXED_ONE;
+        let hp_full = gs_beam.fighters[1].hp;
+
+        input_qcf_p(&mut gs_beam, input_bits::LP);
+        // Tithe Laser startup = 18f -> spawns scanline on frame 19 (18 frames later)
+        run_frames(&mut gs_beam, 18, 0, 0);
+        assert_eq!(
+            gs_beam.count_projectiles_by_kind(0, ProjectileKind::TitheLaser),
+            1
+        );
+        assert_eq!(
+            hp_full - gs_beam.fighters[1].hp,
+            850,
+            "Tithe Laser scanline must hit full-screen opponent on active frame"
+        );
+
+        // 2. Servo Trap deploys floating drone and detonates after EXACT 120-frame countdown
+        let mut gs_trap = GameState::new_match(4, 1);
+        gs_trap.fighters[0].position.x = -3 * FIXED_ONE;
+        // Place P2 right at the trap deployment X (-3u + 3u = 0)
+        gs_trap.fighters[1].position.x = 0;
+        let hp_trap = gs_trap.fighters[1].hp;
+
+        input_qcb_p(&mut gs_trap, input_bits::LP);
+        // Servo Trap startup = 16f -> deploys Armed drone on action_frame 17 (16 frames later)
+        run_frames(&mut gs_trap, 16, 0, 0);
+        assert_eq!(
+            gs_trap.count_projectiles_by_kind(0, ProjectileKind::ServoTrap),
+            1
+        );
+        assert_eq!(gs_trap.projectiles[0].phase, ProjectilePhase::Armed);
+        assert_eq!(
+            gs_trap.projectiles[0].remaining_frames,
+            SERVO_TRAP_COUNTDOWN_FRAMES
+        );
+        assert_eq!(
+            gs_trap.fighters[1].hp, hp_trap,
+            "Armed Servo Trap must not damage before countdown finishes"
+        );
+
+        // 119 ticks later -> still Armed with 1 frame remaining
+        run_frames(
+            &mut gs_trap,
+            u64::from(SERVO_TRAP_COUNTDOWN_FRAMES) - 1,
+            0,
+            0,
+        );
+        assert_eq!(gs_trap.projectiles[0].phase, ProjectilePhase::Armed);
+        assert_eq!(gs_trap.projectiles[0].remaining_frames, 1);
+        assert_eq!(gs_trap.fighters[1].hp, hp_trap);
+
+        // Tick 120 -> detonates and blasts P2!
+        run_frames(&mut gs_trap, 1, 0, 0);
+        assert_eq!(gs_trap.projectiles[0].phase, ProjectilePhase::Detonating);
+        assert!(!gs_trap.projectiles[0].has_flag(projectile_flags::LASER_DETONATED));
+        assert_eq!(
+            hp_trap - gs_trap.fighters[1].hp,
+            850,
+            "Servo Trap must detonate on exact 120th countdown frame and deal blast damage"
+        );
+
+        // 3. Shooting an armed Servo Trap with Tithe Laser detonates it immediately!
+        let mut gs_det = GameState::new_match(4, 1);
+        gs_det.fighters[0].position.x = -3 * FIXED_ONE;
+        gs_det.fighters[1].position.x = 0; // stands under trap, crouching under high? No, mid hits both
+        input_qcb_p(&mut gs_det, input_bits::LP);
+        // Wait for trap deployment (16f) + recovery (24f) so Kane is actionable again
+        run_frames(&mut gs_det, 42, 0, 0);
+        assert_eq!(gs_det.projectiles[0].phase, ProjectilePhase::Armed);
+        assert!(
+            gs_det.projectiles[0].remaining_frames > 60,
+            "Trap must still have plenty of countdown left before laser trigger"
+        );
+
+        // Move P2 slightly under the trap (y = 0) and fire Tithe Laser
+        let hp_before_laser = gs_det.fighters[1].hp;
+        input_qcf_p(&mut gs_det, input_bits::LP);
+        run_frames(&mut gs_det, 18, 0, 0);
+        assert_eq!(
+            gs_det.projectiles[0].phase,
+            ProjectilePhase::Detonating,
+            "Tithe Laser scanline must immediately detonate intersecting friendly Servo Trap"
+        );
+        assert!(
+            gs_det.projectiles[0].has_flag(projectile_flags::LASER_DETONATED),
+            "Laser-detonated trap must set LASER_DETONATED flag"
+        );
+        assert!(
+            gs_det.fighters[1].hp < hp_before_laser,
+            "Laser + detonated Servo Trap must connect on opponent"
+        );
+    }
+
+    #[test]
+    fn air_specials_dive_descent_momentum_halt_once_per_jump_and_landing_recovery() {
+        // 1. Sister Null Air Synapse Shredder (AIR_214_P): 45-degree dive descent + landing recovery
+        let mut gs_null = GameState::new_match(2, 1);
+        gs_null.fighters[0].position.x = -2 * FIXED_ONE;
+        gs_null.fighters[1].position.x = 4 * FIXED_ONE;
+        // Jump neutral and reach apex
+        run_frames(&mut gs_null, 1, input_bits::UP, 0);
+        run_frames(&mut gs_null, 14, 0, 0);
+        assert!(gs_null.fighters[0].position.y >= AIR_SPECIAL_MIN_HEIGHT_FIXED);
+
+        // Input AIR 214_P
+        input_qcb_p(&mut gs_null, input_bits::LP);
+        assert_eq!(gs_null.fighters[0].action_id, 2022);
+        assert_eq!(gs_null.fighters[0].air_special_used, 1);
+        // During startup frames, velocity is stalled at 0
+        assert_eq!(
+            gs_null.fighters[0].velocity,
+            penance_contracts::Vec2Fixed::ZERO
+        );
+
+        // Advance past startup (11f) -> must dive at exact 45 degrees (vx == +DIVE_SPEED, vy == -DIVE_SPEED)
+        run_frames(&mut gs_null, 11, 0, 0);
+        assert_eq!(gs_null.fighters[0].velocity.x, DIVE_SPEED_FIXED);
+        assert_eq!(gs_null.fighters[0].velocity.y, -DIVE_SPEED_FIXED);
+
+        // Continue until touchdown -> enters air-special whiff landing recovery (10f)
+        let mut landed = false;
+        for _ in 0..30 {
+            run_frames(&mut gs_null, 1, 0, 0);
+            if gs_null.fighters[0].action_id == sim_action::LANDING {
+                assert_eq!(
+                    gs_null.fighters[0].landing_frames,
+                    AIR_SPECIAL_LANDING_WHIFF_FRAMES
+                );
+                landed = true;
+                break;
+            }
+        }
+        assert!(
+            landed,
+            "Dive air special must transition cleanly to landing recovery"
+        );
+
+        // 2. Archivist Kane Air Condemnation (AIR_236_K): halts momentum during startup+active, falls on recovery
+        let mut gs_kane = GameState::new_match(4, 1);
+        gs_kane.fighters[0].position.x = -2 * FIXED_ONE;
+        gs_kane.fighters[1].position.x = 4 * FIXED_ONE;
+        run_frames(&mut gs_kane, 1, input_bits::UP | input_bits::RIGHT, 0);
+        run_frames(&mut gs_kane, 14, 0, 0);
+        let y_before = gs_kane.fighters[0].position.y;
+        assert!(y_before > FIXED_ONE);
+
+        // Input AIR 236_K (Condemnation: startup 14, active 6, recovery 22)
+        run_frames(&mut gs_kane, 1, input_bits::DOWN, 0);
+        run_frames(&mut gs_kane, 1, input_bits::DOWN | input_bits::RIGHT, 0);
+        run_frames(&mut gs_kane, 1, input_bits::RIGHT | input_bits::LK, 0);
+        assert_eq!(gs_kane.fighters[0].action_id, 4022);
+        assert_eq!(gs_kane.fighters[0].air_special_used, 1);
+        let y_halt = gs_kane.fighters[0].position.y;
+
+        // Throughout startup + active frames (frames 1..=20), position must stay suspended!
+        run_frames(&mut gs_kane, 18, 0, 0);
+        assert_eq!(
+            gs_kane.fighters[0].position.y, y_halt,
+            "Condemnation must halt aerial momentum throughout startup and active frames"
+        );
+        assert_eq!(
+            gs_kane.fighters[0].velocity,
+            penance_contracts::Vec2Fixed::ZERO
+        );
+
+        // During recovery frames (frame 21+), gravity resumes and Kane falls
+        run_frames(&mut gs_kane, 5, 0, 0);
+        assert!(
+            gs_kane.fighters[0].position.y < y_halt,
+            "Gravity must resume during Condemnation recovery"
+        );
+        assert!(gs_kane.fighters[0].velocity.y < 0);
+
+        // 3. Once-per-jump air special limit prevents re-casting Condemnation before landing
+        let mut gs_limit = GameState::new_match(4, 1);
+        gs_limit.fighters[0].position.y = 3 * FIXED_ONE;
+        gs_limit.fighters[0].velocity.y = 5_000;
+        gs_limit.fighters[0].air_special_used = 1;
+        run_frames(&mut gs_limit, 1, input_bits::DOWN, 0);
+        run_frames(&mut gs_limit, 1, input_bits::DOWN | input_bits::RIGHT, 0);
+        run_frames(&mut gs_limit, 1, input_bits::RIGHT | input_bits::LK, 0);
+        assert_ne!(
+            gs_limit.fighters[0].action_id, 4022,
+            "Air special must not trigger a second time in the same jump"
+        );
+    }
+
+    #[test]
+    fn sister_null_rekka_branches_and_phase_drift_pushbox_pass_through() {
+        // 1. 3-stage Apostasy Rekka: Stage 1 (236P) -> Stage 2 Overhead (236K) -> Stage 3 (236P)
+        let mut gs = GameState::new_match(2, 1);
+        gs.fighters[0].position.x = -40_000;
+        gs.fighters[1].position.x = 40_000;
+
+        input_qcf_p(&mut gs, input_bits::LP);
+        assert_eq!(gs.fighters[0].action_id, 2020); // Stage 1
+        // Wait until Stage 1 hits and hitstop ends
+        for _ in 0..25 {
+            run_frames(&mut gs, 1, 0, 0);
+            if gs.fighters[0].move_hit_state == 1 && gs.fighters[0].hitstop_remaining == 0 {
+                break;
+            }
+        }
+        assert_eq!(gs.fighters[0].move_hit_state, 1);
+
+        // Cancel into Stage 2 Overhead (236K) — beats crouching guard!
+        run_frames(
+            &mut gs,
+            1,
+            input_bits::DOWN,
+            input_bits::DOWN | input_bits::RIGHT,
+        );
+        run_frames(
+            &mut gs,
+            1,
+            input_bits::DOWN | input_bits::RIGHT,
+            input_bits::DOWN | input_bits::RIGHT,
+        );
+        run_frames(
+            &mut gs,
+            1,
+            input_bits::RIGHT | input_bits::LK,
+            input_bits::DOWN | input_bits::RIGHT,
+        );
+        assert_eq!(
+            gs.fighters[0].action_id, 2024,
+            "Apostasy Rekka Stage 1 must cancel into Stage 2 Overhead (236K)"
+        );
+
+        // 2. Phase Drift (214K) slips cleanly through opponent pushbox to cross up!
+        let mut gs_phase = GameState::new_match(2, 1);
+        gs_phase.fighters[0].position.x = -40_000;
+        gs_phase.fighters[1].position.x = 40_000;
+
+        run_frames(&mut gs_phase, 1, input_bits::DOWN, 0);
+        run_frames(&mut gs_phase, 1, input_bits::DOWN | input_bits::LEFT, 0);
+        run_frames(&mut gs_phase, 1, input_bits::LEFT | input_bits::LK, 0);
+        assert_eq!(gs_phase.fighters[0].action_id, 2021);
+        run_frames(&mut gs_phase, 24, 0, 0);
+        assert!(
+            gs_phase.fighters[0].position.x > gs_phase.fighters[1].position.x,
+            "Phase Drift must slip through opponent pushbox to the opposite side"
+        );
+    }
+
+    #[test]
+    fn super_freeze_camera_hooks_cover_l1_l2_l3_and_critical_rite_via_state_and_snapshot() {
+        // Level 1: Redline Protocol (16f freeze)
+        let mut gs1 = GameState::new_match(1, 3);
+        gs1.fighters[0].penance_millistocks = 1_000;
+        run_frames(&mut gs1, 1, input_bits::DOWN, 0);
+        run_frames(&mut gs1, 1, input_bits::RIGHT, 0);
+        run_frames(&mut gs1, 1, input_bits::DOWN, 0);
+        let snap1 = run_frames(&mut gs1, 1, input_bits::RIGHT | input_bits::LP, 0);
+
+        let hook1 = gs1.super_freeze_hook();
+        assert_eq!(hook1.tier, SuperFreezeTier::Level1Redline);
+        assert_eq!(hook1.caster_slot, 0);
+        assert_eq!(hook1.just_triggered, 1);
+        assert_eq!(hook1.total_freeze_frames, SUPER_FREEZE_L1_FRAMES);
+        assert_eq!(hook1.remaining_freeze_frames, SUPER_FREEZE_L1_FRAMES);
+        assert_eq!(hook1.is_critical_rite, 0);
+        assert!(gs1.is_super_freeze_active());
+
+        let cue1 = decode_super_freeze_from_snapshot(&snap1)
+            .expect("L1 super freeze must decode from frozen FrameSnapshot");
+        assert_eq!(cue1.tier, SuperFreezeTier::Level1Redline);
+        assert_eq!(cue1.freeze_frames, SUPER_FREEZE_L1_FRAMES);
+        assert_eq!(cue1.caster_slot, 0);
+
+        // Next tick clears just_triggered and advances progress_bps deterministically
+        run_frames(&mut gs1, 1, 0, 0);
+        assert_eq!(gs1.super_freeze_hook().just_triggered, 0);
+        assert_eq!(
+            gs1.super_freeze_hook().remaining_freeze_frames,
+            SUPER_FREEZE_L1_FRAMES - 1
+        );
+        assert!(gs1.super_freeze_progress_bps() > 0);
+
+        // Level 2: Augment Override (20f freeze)
+        let mut gs2 = GameState::new_match(1, 3);
+        gs2.fighters[0].penance_millistocks = 2_000;
+        run_frames(&mut gs2, 1, input_bits::DOWN, 0);
+        run_frames(&mut gs2, 1, input_bits::LEFT, 0);
+        run_frames(&mut gs2, 1, input_bits::DOWN, 0);
+        let snap2 = run_frames(&mut gs2, 1, input_bits::LEFT | input_bits::MP, 0);
+        assert_eq!(gs2.super_freeze_hook().tier, SuperFreezeTier::Level2Augment);
+        assert_eq!(
+            gs2.super_freeze_hook().total_freeze_frames,
+            SUPER_FREEZE_L2_FRAMES
+        );
+        let cue2 = decode_super_freeze_from_snapshot(&snap2).expect("L2 cue decodes");
+        assert_eq!(cue2.tier, SuperFreezeTier::Level2Augment);
+        assert_eq!(cue2.freeze_frames, SUPER_FREEZE_L2_FRAMES);
+
+        // Level 3: Execution Rite (>25% HP -> 26f freeze)
+        let mut gs3 = GameState::new_match(1, 3);
+        gs3.fighters[0].penance_millistocks = PENANCE_MAX_MILLISTOCKS;
+        run_frames(&mut gs3, 1, input_bits::DOWN, 0);
+        run_frames(&mut gs3, 1, input_bits::LEFT, 0);
+        run_frames(&mut gs3, 1, input_bits::DOWN, 0);
+        let snap3 = run_frames(&mut gs3, 1, input_bits::LEFT | input_bits::HK, 0);
+        assert_eq!(
+            gs3.super_freeze_hook().tier,
+            SuperFreezeTier::Level3ExecutionRite
+        );
+        assert_eq!(gs3.super_freeze_hook().is_critical_rite, 0);
+        assert_eq!(
+            gs3.super_freeze_hook().total_freeze_frames,
+            SUPER_FREEZE_L3_FRAMES
+        );
+        let cue3 = decode_super_freeze_from_snapshot(&snap3).expect("L3 cue decodes");
+        assert_eq!(cue3.tier, SuperFreezeTier::Level3ExecutionRite);
+        assert_eq!(cue3.is_critical_rite, 0);
+
+        // Level 3 Critical Rite (<=25% HP -> 30f freeze + Critical Rite escalation)
+        let mut gs_crit = GameState::new_match(1, 3);
+        gs_crit.fighters[0].penance_millistocks = PENANCE_MAX_MILLISTOCKS;
+        gs_crit.fighters[0].hp = 2_000;
+        run_frames(&mut gs_crit, 1, input_bits::DOWN, 0);
+        run_frames(&mut gs_crit, 1, input_bits::LEFT, 0);
+        run_frames(&mut gs_crit, 1, input_bits::DOWN, 0);
+        let snap_crit = run_frames(&mut gs_crit, 1, input_bits::LEFT | input_bits::HK, 0);
+        assert_eq!(
+            gs_crit.super_freeze_hook().tier,
+            SuperFreezeTier::Level3CriticalRite
+        );
+        assert_eq!(gs_crit.super_freeze_hook().is_critical_rite, 1);
+        assert_eq!(
+            gs_crit.super_freeze_hook().total_freeze_frames,
+            SUPER_FREEZE_CRITICAL_RITE_FRAMES
+        );
+        let cue_crit =
+            decode_super_freeze_from_snapshot(&snap_crit).expect("Critical Rite decodes");
+        assert_eq!(cue_crit.tier, SuperFreezeTier::Level3CriticalRite);
+        assert_eq!(cue_crit.is_critical_rite, 1);
+        assert_eq!(cue_crit.freeze_frames, SUPER_FREEZE_CRITICAL_RITE_FRAMES);
+
+        // After freeze expires, hook returns cleanly to inactive
+        run_frames(
+            &mut gs_crit,
+            u64::from(SUPER_FREEZE_CRITICAL_RITE_FRAMES),
+            0,
+            0,
+        );
+        assert!(!gs_crit.is_super_freeze_active());
+        assert_eq!(gs_crit.super_freeze_hook().tier, SuperFreezeTier::None);
+    }
+
+    #[test]
+    fn phase2_thousand_tick_dual_run_determinism_with_projectiles_traps_air_specials_and_supers() {
+        let mut a = GameState::new_match(4, 2); // Archivist Kane vs Sister Null
+        let mut b = GameState::new_match(4, 2);
+
+        for frame in 1..=1_000u64 {
+            // Exercise Servo Trap (214P), Tithe Laser (236P), Air Condemnation (AIR 236K),
+            // Air Synapse Shredder (AIR 214P), Phase Drift (214K), Apostasy Rekka (236P),
+            // and L1-L3 Supers deterministically across 1,000 ticks.
+            let p1_bits = match frame % 48 {
+                1 => input_bits::DOWN,
+                2 => input_bits::DOWN | input_bits::LEFT,
+                3 => input_bits::LEFT | input_bits::LP, // Servo Trap
+                24 => input_bits::DOWN,
+                25 => input_bits::DOWN | input_bits::RIGHT,
+                26 => input_bits::RIGHT | input_bits::LP, // Tithe Laser (detonates trap!)
+                35 => input_bits::UP | input_bits::RIGHT,
+                42 => input_bits::DOWN,
+                43 => input_bits::DOWN | input_bits::RIGHT,
+                44 => input_bits::RIGHT | input_bits::LK, // Air Condemnation
+                _ => 0,
+            };
+            let p2_bits = match frame % 40 {
+                1 => input_bits::UP | input_bits::LEFT,
+                10 => input_bits::DOWN,
+                11 => input_bits::DOWN | input_bits::RIGHT,
+                12 => input_bits::RIGHT | input_bits::LP, // Air Synapse Shredder (facing left)
+                25 => input_bits::DOWN,
+                26 => input_bits::DOWN | input_bits::LEFT,
+                27 => input_bits::LEFT | input_bits::LP, // Apostasy Rekka
+                33 => input_bits::LEFT,
+                _ => 0,
+            };
+            let inputs = [
+                InputPacket::new(frame, 0, p1_bits),
+                InputPacket::new(frame, 1, p2_bits),
+            ];
+            let sa = step(&mut a, inputs);
+            let sb = step(&mut b, inputs);
+            assert_eq!(
+                sa.checksum, sb.checksum,
+                "Phase 2 diverged at frame {frame}"
+            );
+            assert_eq!(sa, sb, "Phase 2 snapshot diverged at frame {frame}");
+        }
+
+        assert_eq!(a, b);
+        assert_eq!(a.checksum, b.checksum);
+    }
+
+    #[test]
+    fn parse_all_four_fighter_yamls_and_infer_phase2_behaviors() {
+        let vex =
+            FighterMoveset::parse_yaml(include_str!("../../../data/fighters/vex-09/fighter.yaml"))
+                .expect("vex-09 yaml");
+        let kiln =
+            FighterMoveset::parse_yaml(include_str!("../../../data/fighters/kiln-4/fighter.yaml"))
+                .expect("kiln-4 yaml");
+        let null = FighterMoveset::parse_yaml(include_str!(
+            "../../../data/fighters/sister-null/fighter.yaml"
+        ))
+        .expect("sister-null yaml");
+        let kane = FighterMoveset::parse_yaml(include_str!(
+            "../../../data/fighters/archivist-kane/fighter.yaml"
+        ))
+        .expect("archivist-kane yaml");
+
+        assert_eq!(
+            vex.get_move(vex.find_by_motion(InputMotion::QcfP).unwrap())
+                .unwrap()
+                .projectile_spawn,
+            ProjectileSpawnKind::ArcBolt
+        );
+        assert_eq!(
+            kiln.get_move(kiln.find_by_motion(InputMotion::QcfP).unwrap())
+                .unwrap()
+                .projectile_spawn,
+            ProjectileSpawnKind::SlagFire
+        );
+        assert_eq!(
+            null.get_move(null.find_by_motion(InputMotion::AirQcbP).unwrap())
+                .unwrap()
+                .air_behavior,
+            AirMoveBehavior::DiveDescent
+        );
+        assert!(
+            null.get_move(null.find_by_motion(InputMotion::QcbK).unwrap())
+                .unwrap()
+                .phase_through_pushbox
+        );
+        assert_eq!(
+            kane.get_move(kane.find_by_motion(InputMotion::QcfP).unwrap())
+                .unwrap()
+                .projectile_spawn,
+            ProjectileSpawnKind::TitheLaser
+        );
+        assert_eq!(
+            kane.get_move(kane.find_by_motion(InputMotion::QcbP).unwrap())
+                .unwrap()
+                .projectile_spawn,
+            ProjectileSpawnKind::ServoTrap
+        );
+        assert_eq!(
+            kane.get_move(kane.find_by_motion(InputMotion::AirQcfK).unwrap())
+                .unwrap()
+                .air_behavior,
+            AirMoveBehavior::MomentumHalt
+        );
     }
 }

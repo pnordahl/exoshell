@@ -21,10 +21,48 @@ pub const MAX_INVULN_WINDOWS: usize = 4;
 pub const MAX_CANCEL_WINDOWS: usize = 4;
 
 /// Maximum target move indices per cancel window.
-pub const MAX_CANCEL_TARGETS: usize = 12;
+pub const MAX_CANCEL_TARGETS: usize = 24;
 
 /// Sentinel indicating no active move index.
 pub const NO_MOVE_INDEX: u8 = u8::MAX;
+
+/// Projectile, ground hazard, scanline, or trap spawned when a move becomes active.
+#[repr(u8)]
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
+pub enum ProjectileSpawnKind {
+    /// Normal melee/throw move (spawns no separate entity).
+    #[default]
+    None = 0,
+    /// Vex-09 standard Arc Bolt (`236_P`).
+    ArcBolt = 1,
+    /// Vex-09 Overclock EX Arc Bolt (`236_2P`, 2 consecutive piercing bolts).
+    ArcBoltEx = 2,
+    /// Kiln-4 Slag Belch (`236_P`, 45f molten ground fire hazard + projectile incineration).
+    SlagFire = 3,
+    /// Kiln-4 Overclock EX Slag Belch (`236_2P`, wide 45f ground fire hazard).
+    SlagFireEx = 4,
+    /// Archivist Kane Tithe Laser (`236_P`, instant full-screen scanline + trap detonation).
+    TitheLaser = 5,
+    /// Archivist Kane Overclock EX Tithe Laser (`236_2P`, enhanced full-screen scanline).
+    TitheLaserEx = 6,
+    /// Archivist Kane Servo Trap (`214_P`, 120f countdown / laser-detonated floating drone).
+    ServoTrap = 7,
+    /// Archivist Kane Overclock EX Servo Trap (`214_2P`, enhanced floating drone).
+    ServoTrapEx = 8,
+}
+
+/// Momentum & gravity rule applied while executing an airborne move.
+#[repr(u8)]
+#[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
+pub enum AirMoveBehavior {
+    /// Standard jump arc momentum + normal gravity (air normals & default air moves).
+    #[default]
+    StandardArc = 0,
+    /// 45-degree descending dive-cutter (Sister Null Synapse Shredder `AIR_214_P`).
+    DiveDescent = 1,
+    /// Halts aerial momentum during startup & active frames, falls during recovery (Archivist Kane Condemnation `AIR_236_K`).
+    MomentumHalt = 2,
+}
 
 /// Category of a combat move matching `contracts/schemas/move_definition.json`.
 #[repr(u8)]
@@ -407,6 +445,12 @@ pub struct MoveDef {
     pub forward_velocity: i32,
     /// True if move causes a grounded knockdown on hit.
     pub causes_knockdown: bool,
+    /// True if active frames slip through opponent pushboxes (Sister Null Phase Drift).
+    pub phase_through_pushbox: bool,
+    /// Projectile, hazard, scanline, or trap spawned when this move enters active frames.
+    pub projectile_spawn: ProjectileSpawnKind,
+    /// Momentum & gravity rule when executed airborne.
+    pub air_behavior: AirMoveBehavior,
     /// SFX cue emitted on connect.
     pub sfx_cue: SfxCueId,
     /// Valid entries in `invuln_windows`.
@@ -462,6 +506,9 @@ impl MoveDef {
         armor_hits: 0,
         forward_velocity: 0,
         causes_knockdown: false,
+        phase_through_pushbox: false,
+        projectile_spawn: ProjectileSpawnKind::None,
+        air_behavior: AirMoveBehavior::StandardArc,
         sfx_cue: SfxCueId::HitLight,
         invuln_count: 0,
         invuln_windows: [InvulnWindow {
@@ -519,8 +566,37 @@ impl MoveDef {
     #[inline]
     pub const fn is_overhead(&self) -> bool {
         self.input_motion.is_jump_normal()
-            || (matches!(self.category, MoveCategory::CommandNormal)
-                && matches!(self.hit_height, HitHeight::High))
+            || (matches!(
+                self.category,
+                MoveCategory::CommandNormal
+                    | MoveCategory::Special
+                    | MoveCategory::OverclockSpecial
+            ) && matches!(self.hit_height, HitHeight::High))
+    }
+
+    /// Returns `true` if this move is an air special (subject to once-per-jump & min-height rules).
+    #[inline]
+    pub const fn is_air_special(&self) -> bool {
+        self.input_motion.is_air()
+            && matches!(
+                self.category,
+                MoveCategory::Special | MoveCategory::OverclockSpecial
+            )
+    }
+
+    /// Returns `true` if this move delivers its attack strictly via a spawned projectile,
+    /// scanline, or trap entity (suppressing duplicate melee hitbox hits).
+    #[inline]
+    pub const fn is_projectile_only_attack(&self) -> bool {
+        matches!(
+            self.projectile_spawn,
+            ProjectileSpawnKind::ArcBolt
+                | ProjectileSpawnKind::ArcBoltEx
+                | ProjectileSpawnKind::TitheLaser
+                | ProjectileSpawnKind::TitheLaserEx
+                | ProjectileSpawnKind::ServoTrap
+                | ProjectileSpawnKind::ServoTrapEx
+        )
     }
 
     /// Returns `true` if this move is a command throw (untechable).
@@ -869,6 +945,21 @@ const fn with_invuln(mut m: MoveDef, start: u16, end: u16, kind: InvulnKind) -> 
         kind,
     };
     m.invuln_count = 1;
+    m
+}
+
+const fn with_projectile_spawn(mut m: MoveDef, spawn: ProjectileSpawnKind) -> MoveDef {
+    m.projectile_spawn = spawn;
+    m
+}
+
+const fn with_air_behavior(mut m: MoveDef, behavior: AirMoveBehavior) -> MoveDef {
+    m.air_behavior = behavior;
+    m
+}
+
+const fn with_phase_through(mut m: MoveDef) -> MoveDef {
+    m.phase_through_pushbox = true;
     m
 }
 
@@ -1484,55 +1575,61 @@ const fn build_vex_09() -> FighterMoveset {
     );
 
     // Specials & EX
-    ms.moves[20] = make_move(
-        1020,
-        MoveCategory::Special,
-        InputMotion::QcfP,
-        HitHeight::Mid,
-        14,
-        4,
-        29,
-        10,
-        10,
-        2,
-        -5,
-        700,
-        100,
-        0,
-        0,
-        140,
-        0,
-        0,
-        false,
-        SfxCueId::HitMedium,
-        Box2DLocal::new(52_429, 65_536, 131_072, 32_768),
-        hurt_stand,
-        push_stand,
+    ms.moves[20] = with_projectile_spawn(
+        make_move(
+            1020,
+            MoveCategory::Special,
+            InputMotion::QcfP,
+            HitHeight::Mid,
+            14,
+            4,
+            29,
+            10,
+            10,
+            2,
+            -5,
+            700,
+            100,
+            0,
+            0,
+            140,
+            0,
+            0,
+            false,
+            SfxCueId::HitMedium,
+            Box2DLocal::new(52_429, 65_536, 131_072, 32_768),
+            hurt_stand,
+            push_stand,
+        ),
+        ProjectileSpawnKind::ArcBolt,
     );
-    ms.moves[21] = make_move(
-        1023,
-        MoveCategory::OverclockSpecial,
-        InputMotion::Qcf2P,
-        HitHeight::Mid,
-        11,
-        5,
-        24,
-        13,
-        12,
-        6,
-        2,
-        1_100,
-        160,
-        2_000,
-        0,
-        140,
-        0,
-        0,
-        false,
-        SfxCueId::HitHeavy,
-        Box2DLocal::new(52_429, 65_536, 157_286, 39_322),
-        hurt_stand,
-        push_stand,
+    ms.moves[21] = with_projectile_spawn(
+        make_move(
+            1023,
+            MoveCategory::OverclockSpecial,
+            InputMotion::Qcf2P,
+            HitHeight::Mid,
+            11,
+            5,
+            24,
+            13,
+            12,
+            6,
+            2,
+            1_100,
+            160,
+            2_000,
+            0,
+            140,
+            0,
+            0,
+            false,
+            SfxCueId::HitHeavy,
+            Box2DLocal::new(52_429, 65_536, 157_286, 39_322),
+            hurt_stand,
+            push_stand,
+        ),
+        ProjectileSpawnKind::ArcBoltEx,
     );
     ms.moves[22] = make_move(
         1024,
@@ -2368,30 +2465,33 @@ const fn build_kiln_4() -> FighterMoveset {
         10,
         InvulnKind::Projectile,
     );
-    ms.moves[24] = make_move(
-        3022,
-        MoveCategory::Special,
-        InputMotion::QcfP,
-        HitHeight::Mid,
-        16,
-        8,
-        24,
-        12,
-        10,
-        4,
-        -4,
-        900,
-        140,
-        0,
-        0,
-        150,
-        0,
-        0,
-        false,
-        SfxCueId::HitHeavy,
-        Box2DLocal::new(45_875, 52_429, 85_197, 52_429),
-        hurt_stand,
-        push_stand,
+    ms.moves[24] = with_projectile_spawn(
+        make_move(
+            3022,
+            MoveCategory::Special,
+            InputMotion::QcfP,
+            HitHeight::Mid,
+            16,
+            8,
+            24,
+            12,
+            10,
+            4,
+            -4,
+            900,
+            140,
+            0,
+            0,
+            150,
+            0,
+            0,
+            false,
+            SfxCueId::HitHeavy,
+            Box2DLocal::new(45_875, 52_429, 85_197, 52_429),
+            hurt_stand,
+            push_stand,
+        ),
+        ProjectileSpawnKind::SlagFire,
     );
 
     // Level 1-3 Penance Supers
@@ -2486,27 +2586,767 @@ const fn build_kiln_4() -> FighterMoveset {
         InvulnKind::Full,
     );
 
-    ms.move_count = 28;
+    ms.moves[28] = with_invuln(
+        with_projectile_spawn(
+            make_move(
+                3026,
+                MoveCategory::OverclockSpecial,
+                InputMotion::Qcf2P,
+                HitHeight::Mid,
+                13,
+                12,
+                21,
+                15,
+                12,
+                16,
+                2,
+                1_250,
+                220,
+                2_000,
+                0,
+                120,
+                0,
+                0,
+                false,
+                SfxCueId::HitHeavy,
+                Box2DLocal::new(45_875, 45_875, 117_965, 65_536),
+                hurt_stand,
+                push_stand,
+            ),
+            ProjectileSpawnKind::SlagFireEx,
+        ),
+        1,
+        20,
+        InvulnKind::Projectile,
+    );
+
+    ms.move_count = 29;
     ms
 }
 
 const fn build_sister_null() -> FighterMoveset {
+    let hurt_stand = Box2DLocal::new(-29_491, 0, 58_982, 117_965);
+    let hurt_crouch = Box2DLocal::new(-29_491, 0, 58_982, 78_643);
+    let push_stand = Box2DLocal::new(-22_938, 0, 45_875, 111_411);
+
     let mut ms = build_vex_09();
     ms.fighter_id = 2;
     ms.max_hp = 9_000;
     ms.forward_walk_fixed = 4_063;
     ms.back_walk_fixed = 3_015;
     ms.jump_arc_frames = 42;
+    ms.default_pushbox = push_stand;
+    ms.default_standing_hurtbox = hurt_stand;
+    ms.default_crouching_hurtbox = hurt_crouch;
+
+    // Remap normals/cancel windows to Sister Null's Phase 2 special/super indices:
+    // 20: apostasy_rekka_1 (236P)
+    // 21: apostasy_rekka_2_low (236P)
+    // 22: apostasy_rekka_2_overhead (236K)
+    // 23: apostasy_rekka_3 (236P)
+    // 24: phase_drift (214K)
+    // 25: synapse_shredder (AIR_214P)
+    // 26: synapse_shredder_ex (AIR_214_2P)
+    // 27: super_l1 (236236P), 28: super_l2 (214214P), 29: super_l3 (214214K)
+    let (cancel_spec, cancel_spec_n) = pad_targets(&[20, 24, 27, 28, 29]);
+    let (cancel_jab, cancel_jab_n) = pad_targets(&[0, 6, 20, 24, 27, 28, 29]);
+    let (cancel_rekka1, cancel_rekka1_n) = pad_targets(&[21, 22, 27, 28, 29]);
+    let (cancel_rekka2, cancel_rekka2_n) = pad_targets(&[23, 27, 28, 29]);
+    let (cancel_air, cancel_air_n) = pad_targets(&[25, 26]);
+
+    ms.moves[0].numeric_id = 2001;
+    ms.moves[0].startup_frames = 3;
+    ms.moves[0].total_frames = 13;
+    ms.moves[0].damage = 280;
+    ms.moves[0] = with_cancel(ms.moves[0], 4, 6, cancel_jab, cancel_jab_n);
+    ms.moves[1] = with_cancel(ms.moves[1], 7, 10, cancel_spec, cancel_spec_n);
+    ms.moves[2] = with_cancel(ms.moves[2], 10, 13, cancel_spec, cancel_spec_n);
+    ms.moves[3] = with_cancel(ms.moves[3], 6, 8, cancel_spec, cancel_spec_n);
+    ms.moves[6] = with_cancel(ms.moves[6], 5, 7, cancel_jab, cancel_jab_n);
+    ms.moves[7] = with_cancel(ms.moves[7], 7, 10, cancel_spec, cancel_spec_n);
+    ms.moves[8] = with_cancel(ms.moves[8], 9, 13, cancel_spec, cancel_spec_n);
+    ms.moves[10] = with_cancel(ms.moves[10], 8, 10, cancel_spec, cancel_spec_n);
+
+    // Allow jumping normals to cancel into Air Synapse Shredder.
+    let mut j = 12;
+    while j <= 17 {
+        let start = ms.moves[j].startup_frames + 1;
+        let end = start + ms.moves[j].active_frames;
+        ms.moves[j] = with_cancel(ms.moves[j], start, end, cancel_air, cancel_air_n);
+        j += 1;
+    }
+
+    // Apostasy Rekka Stage 1 (236P, Mid)
+    ms.moves[20] = with_cancel(
+        make_move(
+            2020,
+            MoveCategory::Special,
+            InputMotion::QcfP,
+            HitHeight::Mid,
+            10,
+            4,
+            18,
+            10,
+            10,
+            3,
+            -4,
+            550,
+            80,
+            0,
+            0,
+            110,
+            0,
+            4_500,
+            false,
+            SfxCueId::HitMedium,
+            Box2DLocal::new(39_322, 65_536, 65_536, 32_768),
+            hurt_stand,
+            push_stand,
+        ),
+        11,
+        20,
+        cancel_rekka1,
+        cancel_rekka1_n,
+    );
+    // Apostasy Rekka Stage 2 Low (236P follow-up, Low)
+    ms.moves[21] = with_cancel(
+        make_move(
+            2023,
+            MoveCategory::Special,
+            InputMotion::QcfP,
+            HitHeight::Low,
+            9,
+            4,
+            18,
+            10,
+            10,
+            3,
+            -5,
+            500,
+            80,
+            0,
+            0,
+            100,
+            0,
+            4_800,
+            false,
+            SfxCueId::HitMedium,
+            Box2DLocal::new(39_322, 0, 72_090, 26_214),
+            hurt_crouch,
+            push_stand,
+        ),
+        10,
+        19,
+        cancel_rekka2,
+        cancel_rekka2_n,
+    );
+    // Apostasy Rekka Stage 2 Overhead (236K follow-up, High overhead)
+    ms.moves[22] = with_cancel(
+        make_move(
+            2024,
+            MoveCategory::Special,
+            InputMotion::QcfK,
+            HitHeight::High,
+            18,
+            4,
+            18,
+            12,
+            10,
+            4,
+            -4,
+            620,
+            90,
+            0,
+            0,
+            110,
+            0,
+            4_000,
+            false,
+            SfxCueId::HitMedium,
+            Box2DLocal::new(39_322, 65_536, 65_536, 39_322),
+            hurt_stand,
+            push_stand,
+        ),
+        19,
+        28,
+        cancel_rekka2,
+        cancel_rekka2_n,
+    );
+    // Apostasy Rekka Stage 3 Finisher (236P follow-up, knockdown)
+    ms.moves[23] = make_move(
+        2025,
+        MoveCategory::Special,
+        InputMotion::QcfP,
+        HitHeight::Mid,
+        10,
+        5,
+        24,
+        14,
+        12,
+        28,
+        -12,
+        780,
+        120,
+        0,
+        0,
+        130,
+        0,
+        5_400,
+        true,
+        SfxCueId::HitHeavy,
+        Box2DLocal::new(39_322, 52_429, 78_643, 45_875),
+        hurt_stand,
+        push_stand,
+    );
+    // Phase Drift (214K): advancing feint dash that slips through opponent pushbox
+    ms.moves[24] = with_phase_through(make_move(
+        2021,
+        MoveCategory::Special,
+        InputMotion::QcbK,
+        HitHeight::None,
+        6,
+        10,
+        8,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        40,
+        0,
+        12_000,
+        false,
+        SfxCueId::SurgeDashBurst,
+        Box2DLocal::ZERO,
+        hurt_stand,
+        push_stand,
+    ));
+    // Air Synapse Shredder (AIR_214P): 45-degree descending dive-cutter
+    ms.moves[25] = with_air_behavior(
+        make_move(
+            2022,
+            MoveCategory::Special,
+            InputMotion::AirQcbP,
+            HitHeight::High,
+            11,
+            12,
+            14,
+            12,
+            10,
+            6,
+            -2,
+            780,
+            90,
+            0,
+            0,
+            130,
+            0,
+            0,
+            false,
+            SfxCueId::HitMedium,
+            Box2DLocal::new(26_214, 13_107, 58_982, 45_875),
+            hurt_stand,
+            push_stand,
+        ),
+        AirMoveBehavior::DiveDescent,
+    );
+    // EX Air Synapse Shredder (AIR_214_2P)
+    ms.moves[26] = with_air_behavior(
+        make_move(
+            2026,
+            MoveCategory::OverclockSpecial,
+            InputMotion::AirQcb2P,
+            HitHeight::High,
+            9,
+            14,
+            12,
+            14,
+            12,
+            10,
+            2,
+            1_050,
+            140,
+            2_000,
+            0,
+            110,
+            0,
+            0,
+            true,
+            SfxCueId::HitHeavy,
+            Box2DLocal::new(26_214, 13_107, 65_536, 52_429),
+            hurt_stand,
+            push_stand,
+        ),
+        AirMoveBehavior::DiveDescent,
+    );
+    // Level 1-3 Penance Supers
+    ms.moves[27] = with_invuln(
+        make_move(
+            2030,
+            MoveCategory::SuperL1,
+            InputMotion::DoubleQcfP,
+            HitHeight::Mid,
+            6,
+            6,
+            30,
+            18,
+            14,
+            30,
+            -18,
+            1_950,
+            240,
+            0,
+            1_000,
+            0,
+            0,
+            6_000,
+            true,
+            SfxCueId::SuperActivateL1,
+            Box2DLocal::new(39_322, 39_322, 98_304, 65_536),
+            hurt_stand,
+            push_stand,
+        ),
+        1,
+        8,
+        InvulnKind::Full,
+    );
+    ms.moves[28] = with_invuln(
+        make_move(
+            2031,
+            MoveCategory::SuperL2,
+            InputMotion::DoubleQcbP,
+            HitHeight::Mid,
+            8,
+            8,
+            32,
+            20,
+            16,
+            34,
+            -20,
+            2_750,
+            340,
+            0,
+            2_000,
+            0,
+            0,
+            6_800,
+            true,
+            SfxCueId::SuperActivateL2,
+            Box2DLocal::new(39_322, 32_768, 111_411, 72_090),
+            hurt_stand,
+            push_stand,
+        ),
+        1,
+        10,
+        InvulnKind::Full,
+    );
+    ms.moves[29] = with_invuln(
+        make_move(
+            2032,
+            MoveCategory::SuperL3,
+            InputMotion::DoubleQcbK,
+            HitHeight::Mid,
+            7,
+            6,
+            40,
+            24,
+            16,
+            42,
+            -26,
+            4_000,
+            500,
+            0,
+            3_000,
+            0,
+            0,
+            7_200,
+            true,
+            SfxCueId::SuperActivateL3,
+            Box2DLocal::new(39_322, 26_214, 104_858, 78_643),
+            hurt_stand,
+            push_stand,
+        ),
+        1,
+        12,
+        InvulnKind::Full,
+    );
+
+    ms.move_count = 30;
     ms
 }
 
 const fn build_archivist_kane() -> FighterMoveset {
+    let hurt_stand = Box2DLocal::new(-29_491, 0, 58_982, 131_072);
+    let hurt_crouch = Box2DLocal::new(-29_491, 0, 58_982, 85_197);
+    let push_stand = Box2DLocal::new(-24_576, 0, 49_152, 124_518);
+
     let mut ms = build_vex_09();
     ms.fighter_id = 4;
     ms.max_hp = 9_500;
     ms.forward_walk_fixed = 2_556;
     ms.back_walk_fixed = 1_835;
     ms.jump_arc_frames = 44;
+    ms.default_pushbox = push_stand;
+    ms.default_standing_hurtbox = hurt_stand;
+    ms.default_crouching_hurtbox = hurt_crouch;
+
+    // 20: tithe_laser (236P), 21: tithe_laser_ex (236_2P)
+    // 22: servo_trap (214P), 23: servo_trap_ex (214_2P)
+    // 24: condemnation (AIR_236K), 25: condemnation_ex (AIR_236_2K)
+    // 26: super_l1, 27: super_l2, 28: super_l3
+    let (cancel_spec, cancel_spec_n) = pad_targets(&[20, 21, 22, 23, 26, 27, 28]);
+    let (cancel_jab, cancel_jab_n) = pad_targets(&[0, 6, 20, 21, 22, 23, 26, 27, 28]);
+    let (cancel_air, cancel_air_n) = pad_targets(&[24, 25]);
+
+    // Disjointed cane pokes on 5_MP and 5_HP
+    ms.moves[0] = with_cancel(ms.moves[0], 5, 7, cancel_jab, cancel_jab_n);
+    ms.moves[1] = with_cancel(
+        make_move(
+            4001,
+            MoveCategory::Normal,
+            InputMotion::StandMP,
+            HitHeight::Mid,
+            7,
+            4,
+            13,
+            10,
+            10,
+            3,
+            -2,
+            620,
+            0,
+            0,
+            0,
+            110,
+            0,
+            0,
+            false,
+            SfxCueId::HitMedium,
+            Box2DLocal::new(52_429, 72_090, 91_750, 19_661),
+            hurt_stand,
+            push_stand,
+        ),
+        8,
+        11,
+        cancel_spec,
+        cancel_spec_n,
+    );
+    ms.moves[2] = with_cancel(
+        make_move(
+            4003,
+            MoveCategory::Normal,
+            InputMotion::StandHP,
+            HitHeight::Mid,
+            11,
+            4,
+            19,
+            14,
+            12,
+            3,
+            -5,
+            880,
+            0,
+            0,
+            0,
+            150,
+            0,
+            0,
+            false,
+            SfxCueId::HitHeavy,
+            Box2DLocal::new(58_982, 72_090, 111_411, 26_214),
+            hurt_stand,
+            push_stand,
+        ),
+        12,
+        15,
+        cancel_spec,
+        cancel_spec_n,
+    );
+    ms.moves[3] = with_cancel(ms.moves[3], 6, 8, cancel_spec, cancel_spec_n);
+    ms.moves[6] = with_cancel(ms.moves[6], 5, 7, cancel_jab, cancel_jab_n);
+    ms.moves[7] = with_cancel(ms.moves[7], 7, 10, cancel_spec, cancel_spec_n);
+    ms.moves[8] = with_cancel(ms.moves[8], 9, 13, cancel_spec, cancel_spec_n);
+    ms.moves[10] = with_cancel(ms.moves[10], 8, 10, cancel_spec, cancel_spec_n);
+
+    // Allow jumping normals to cancel into Air Condemnation.
+    let mut j = 12;
+    while j <= 17 {
+        let start = ms.moves[j].startup_frames + 1;
+        let end = start + ms.moves[j].active_frames;
+        ms.moves[j] = with_cancel(ms.moves[j], start, end, cancel_air, cancel_air_n);
+        j += 1;
+    }
+
+    // Tithe Laser (236P): instant full-screen horizontal scanline
+    ms.moves[20] = with_projectile_spawn(
+        make_move(
+            4020,
+            MoveCategory::Special,
+            InputMotion::QcfP,
+            HitHeight::Mid,
+            18,
+            4,
+            28,
+            12,
+            10,
+            6,
+            -6,
+            850,
+            130,
+            0,
+            0,
+            140,
+            0,
+            0,
+            false,
+            SfxCueId::HitHeavy,
+            Box2DLocal::new(65_536, 78_643, 393_216, 19_661),
+            hurt_stand,
+            push_stand,
+        ),
+        ProjectileSpawnKind::TitheLaser,
+    );
+    // EX Tithe Laser (236_2P)
+    ms.moves[21] = with_projectile_spawn(
+        make_move(
+            4023,
+            MoveCategory::OverclockSpecial,
+            InputMotion::Qcf2P,
+            HitHeight::Mid,
+            14,
+            6,
+            24,
+            14,
+            12,
+            18,
+            2,
+            1_150,
+            200,
+            2_000,
+            0,
+            120,
+            0,
+            0,
+            true,
+            SfxCueId::HitHeavy,
+            Box2DLocal::new(65_536, 72_090, 393_216, 32_768),
+            hurt_stand,
+            push_stand,
+        ),
+        ProjectileSpawnKind::TitheLaserEx,
+    );
+    // Servo Trap (214P): anchors floating sensor drone (120f countdown / laser detonation)
+    ms.moves[22] = with_projectile_spawn(
+        make_move(
+            4021,
+            MoveCategory::Special,
+            InputMotion::QcbP,
+            HitHeight::None,
+            16,
+            0,
+            24,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            60,
+            0,
+            0,
+            false,
+            SfxCueId::KineticGuardHum,
+            Box2DLocal::ZERO,
+            hurt_stand,
+            push_stand,
+        ),
+        ProjectileSpawnKind::ServoTrap,
+    );
+    // EX Servo Trap (214_2P)
+    ms.moves[23] = with_projectile_spawn(
+        make_move(
+            4024,
+            MoveCategory::OverclockSpecial,
+            InputMotion::Qcb2P,
+            HitHeight::None,
+            12,
+            0,
+            20,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            2_000,
+            0,
+            60,
+            0,
+            0,
+            false,
+            SfxCueId::KineticGuardHum,
+            Box2DLocal::ZERO,
+            hurt_stand,
+            push_stand,
+        ),
+        ProjectileSpawnKind::ServoTrapEx,
+    );
+    // Air Condemnation (AIR_236K): diagonal beam halting aerial momentum
+    ms.moves[24] = with_air_behavior(
+        make_move(
+            4022,
+            MoveCategory::Special,
+            InputMotion::AirQcfK,
+            HitHeight::High,
+            14,
+            6,
+            22,
+            12,
+            10,
+            8,
+            -3,
+            800,
+            110,
+            0,
+            0,
+            130,
+            0,
+            0,
+            false,
+            SfxCueId::HitMedium,
+            Box2DLocal::new(39_322, 13_107, 131_072, 65_536),
+            hurt_stand,
+            push_stand,
+        ),
+        AirMoveBehavior::MomentumHalt,
+    );
+    // EX Air Condemnation (AIR_236_2K)
+    ms.moves[25] = with_air_behavior(
+        make_move(
+            4025,
+            MoveCategory::OverclockSpecial,
+            InputMotion::AirQcf2K,
+            HitHeight::High,
+            11,
+            8,
+            18,
+            14,
+            12,
+            14,
+            2,
+            1_050,
+            160,
+            2_000,
+            0,
+            110,
+            0,
+            0,
+            true,
+            SfxCueId::HitHeavy,
+            Box2DLocal::new(39_322, 6_554, 157_286, 78_643),
+            hurt_stand,
+            push_stand,
+        ),
+        AirMoveBehavior::MomentumHalt,
+    );
+    // Level 1-3 Penance Supers
+    ms.moves[26] = with_invuln(
+        make_move(
+            4030,
+            MoveCategory::SuperL1,
+            InputMotion::DoubleQcfP,
+            HitHeight::Mid,
+            8,
+            6,
+            34,
+            18,
+            14,
+            32,
+            -20,
+            2_000,
+            260,
+            0,
+            1_000,
+            0,
+            0,
+            2_000,
+            true,
+            SfxCueId::SuperActivateL1,
+            Box2DLocal::new(45_875, 45_875, 196_608, 65_536),
+            hurt_stand,
+            push_stand,
+        ),
+        1,
+        8,
+        InvulnKind::Full,
+    );
+    ms.moves[27] = with_invuln(
+        make_move(
+            4031,
+            MoveCategory::SuperL2,
+            InputMotion::DoubleQcbP,
+            HitHeight::Mid,
+            10,
+            8,
+            36,
+            20,
+            16,
+            36,
+            -22,
+            2_800,
+            360,
+            0,
+            2_000,
+            0,
+            0,
+            2_400,
+            true,
+            SfxCueId::SuperActivateL2,
+            Box2DLocal::new(45_875, 39_322, 229_376, 78_643),
+            hurt_stand,
+            push_stand,
+        ),
+        1,
+        10,
+        InvulnKind::Full,
+    );
+    ms.moves[28] = with_invuln(
+        make_move(
+            4032,
+            MoveCategory::SuperL3,
+            InputMotion::DoubleQcbK,
+            HitHeight::Mid,
+            8,
+            6,
+            42,
+            24,
+            16,
+            44,
+            -28,
+            4_000,
+            500,
+            0,
+            3_000,
+            0,
+            0,
+            3_000,
+            true,
+            SfxCueId::SuperActivateL3,
+            Box2DLocal::new(45_875, 32_768, 262_144, 85_197),
+            hurt_stand,
+            push_stand,
+        ),
+        1,
+        12,
+        InvulnKind::Full,
+    );
+
+    ms.move_count = 29;
     ms
 }
 
@@ -2562,6 +3402,10 @@ mod yaml_parser {
                 i += 1;
             }
             true
+        }
+
+        fn as_str(&self) -> &str {
+            core::str::from_utf8(&self.bytes[..self.len as usize]).unwrap_or("")
         }
     }
 
@@ -2947,10 +3791,101 @@ mod yaml_parser {
             {
                 ms.moves[m_idx].causes_knockdown = true;
             }
+
+            // Infer Phase 2 projectile/trap spawn, air-special behavior, and pushbox phase-through
+            // strictly from frozen-schema fields (`move_id`, `numeric_id`, `fighter_id`, `input_motion`).
+            infer_phase2_move_behaviors(
+                ms.fighter_id,
+                move_names[m_idx].as_str(),
+                &mut ms.moves[m_idx],
+            );
             m_idx += 1;
         }
 
         Ok(ms)
+    }
+
+    fn infer_phase2_move_behaviors(fighter_id: u32, move_name: &str, mv: &mut MoveDef) {
+        let is_ex = mv.category == MoveCategory::OverclockSpecial
+            || move_name.ends_with("_ex")
+            || matches!(
+                mv.input_motion,
+                InputMotion::Qcf2P
+                    | InputMotion::Qcf2K
+                    | InputMotion::Qcb2P
+                    | InputMotion::Qcb2K
+                    | InputMotion::AirQcb2P
+                    | InputMotion::AirQcf2K
+            );
+
+        // 1. Projectile / hazard / scanline / trap spawns
+        if move_name.starts_with("arc_bolt")
+            || (fighter_id == 1
+                && matches!(mv.input_motion, InputMotion::QcfP | InputMotion::Qcf2P))
+        {
+            mv.projectile_spawn = if is_ex {
+                ProjectileSpawnKind::ArcBoltEx
+            } else {
+                ProjectileSpawnKind::ArcBolt
+            };
+        } else if move_name.starts_with("slag_belch")
+            || (fighter_id == 3
+                && matches!(mv.input_motion, InputMotion::QcfP | InputMotion::Qcf2P))
+        {
+            mv.projectile_spawn = if is_ex {
+                ProjectileSpawnKind::SlagFireEx
+            } else {
+                ProjectileSpawnKind::SlagFire
+            };
+        } else if move_name.starts_with("tithe_laser")
+            || (fighter_id == 4
+                && matches!(mv.input_motion, InputMotion::QcfP | InputMotion::Qcf2P))
+        {
+            mv.projectile_spawn = if is_ex {
+                ProjectileSpawnKind::TitheLaserEx
+            } else {
+                ProjectileSpawnKind::TitheLaser
+            };
+        } else if move_name.starts_with("servo_trap")
+            || (fighter_id == 4
+                && matches!(mv.input_motion, InputMotion::QcbP | InputMotion::Qcb2P))
+        {
+            mv.projectile_spawn = if is_ex {
+                ProjectileSpawnKind::ServoTrapEx
+            } else {
+                ProjectileSpawnKind::ServoTrap
+            };
+        }
+
+        // 2. Air special momentum rules
+        if move_name.starts_with("synapse_shredder")
+            || matches!(
+                mv.input_motion,
+                InputMotion::AirQcbP | InputMotion::AirQcb2P
+            )
+        {
+            mv.air_behavior = AirMoveBehavior::DiveDescent;
+        } else if move_name.starts_with("condemnation")
+            || matches!(
+                mv.input_motion,
+                InputMotion::AirQcfK | InputMotion::AirQcf2K
+            )
+        {
+            mv.air_behavior = AirMoveBehavior::MomentumHalt;
+        }
+
+        // 3. Advancing utility / pushbox phase-through specials
+        if move_name.starts_with("phase_drift")
+            || (fighter_id == 2
+                && matches!(mv.input_motion, InputMotion::QcbK | InputMotion::Qcb2K))
+        {
+            mv.phase_through_pushbox = true;
+            if mv.forward_velocity == 0 {
+                mv.forward_velocity = if is_ex { 14_500 } else { 12_000 };
+            }
+        } else if move_name.starts_with("rail_slide") && mv.forward_velocity == 0 {
+            mv.forward_velocity = if is_ex { 7_600 } else { 6_400 };
+        }
     }
 
     fn channel_mut(

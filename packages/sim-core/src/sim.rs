@@ -7,16 +7,26 @@ use crate::combat::{
 use crate::fixed::{apply_friction, jump_launch_velocity, vec2_add, vec2_clamp};
 use crate::input::{
     buffered_newly_pressed, buttons_to_numpad, detect_double_tap_dash, is_parry_held,
-    is_throw_pressed, resolve_requested_move,
+    is_throw_pressed, resolve_cancel_target, resolve_requested_move,
+    resolve_requested_move_with_air_gate,
 };
-use crate::moves::{FighterMoveset, InputMotion, MoveCategory, NO_MOVE_INDEX, default_moveset};
+use crate::moves::{
+    AirMoveBehavior, FighterMoveset, InputMotion, MoveCategory, MoveDef, NO_MOVE_INDEX,
+    default_moveset,
+};
+use crate::projectile::step_projectiles;
 use crate::state::{
-    BACK_DASH_FRAMES, FORWARD_DASH_FRAMES, GRAVITY_FIXED, GROUND_FRICTION_FIXED, GameState,
-    JUMP_LANDING_FRAMES, JUMP_SQUAT_FRAMES, STAGE_HALF_WIDTH_FIXED, SURGE_DASH_FRAMES,
+    AIR_SPECIAL_LANDING_CONNECT_FRAMES, AIR_SPECIAL_LANDING_WHIFF_FRAMES,
+    AIR_SPECIAL_MIN_HEIGHT_FIXED, BACK_DASH_FRAMES, DIVE_EX_SPEED_FIXED, DIVE_SPEED_FIXED,
+    FORWARD_DASH_FRAMES, GRAVITY_FIXED, GROUND_FRICTION_FIXED, GameState, JUMP_LANDING_FRAMES,
+    JUMP_SQUAT_FRAMES, STAGE_HALF_WIDTH_FIXED, SUPER_FREEZE_CRITICAL_RITE_FRAMES,
+    SUPER_FREEZE_L1_FRAMES, SUPER_FREEZE_L2_FRAMES, SUPER_FREEZE_L3_FRAMES,
+    SUPER_FREEZE_SEVERITY_CRITICAL, SUPER_FREEZE_SEVERITY_L1, SUPER_FREEZE_SEVERITY_L2,
+    SUPER_FREEZE_SEVERITY_L3, SURGE_DASH_FRAMES, SuperFreezeCameraHook, SuperFreezeTier,
     THROW_INVULN_GRACE_FRAMES, sim_action,
 };
 use penance_contracts::{
-    CameraImpulse, FacingDirection, FrameSnapshot, INPUT_BUFFER_FRAMES, InputPacket,
+    CameraImpulse, FIXED_ONE, FacingDirection, FrameSnapshot, INPUT_BUFFER_FRAMES, InputPacket,
     KINETIC_GUARD_BASE_DRAIN_PER_FRAME, MAX_FIGHTERS, MELTDOWN_DURATION_FRAMES,
     OVERCLOCK_CELL_MILLI, OVERCLOCK_MAX_MILLICELLS, SfxCueId, SfxEvent, Vec2Fixed, VfxEffectId,
     VfxEvent, input_bits, universal_action,
@@ -41,6 +51,15 @@ pub fn step_with_movesets(
     state.vfx_event_count = 0;
     state.sfx_event_count = 0;
     state.camera_impulse_count = 0;
+
+    // Advance L1-L3 super-freeze camera hook countdown before stepping fighters.
+    state.super_freeze.just_triggered = 0;
+    if state.super_freeze.remaining_freeze_frames > 0 {
+        state.super_freeze.remaining_freeze_frames -= 1;
+        if state.super_freeze.remaining_freeze_frames == 0 {
+            state.super_freeze = SuperFreezeCameraHook::INACTIVE;
+        }
+    }
 
     state.frame_number = state.frame_number.saturating_add(1);
     if state.frame_number == 1 {
@@ -92,6 +111,9 @@ pub fn step_with_movesets(
 
     // Resolve hitbox-vs-hurtbox collisions, guard, deflect, armor, throws, and combos.
     resolve_combat_collisions(state, movesets, &local_hits, cleaned);
+
+    // Spawn & step fixed-capacity POD projectiles, ground fire hazards, scanlines, and traps.
+    step_projectiles(state, movesets, cleaned);
 
     // Refresh final boxes & compute Training Mode Frame Advantage telemetry.
     let _ = populate_all_boxes(state, movesets);
@@ -250,6 +272,7 @@ fn step_fighter(
         state.fighters[idx].action_frame = state.fighters[idx].action_frame.saturating_add(1);
         state.fighters[idx].velocity = Vec2Fixed::ZERO;
         if state.fighters[idx].landing_frames == 0 {
+            state.fighters[idx].air_special_used = 0;
             state.fighters[idx].action_id = universal_action::IDLE;
             state.fighters[idx].action_frame = 1;
         }
@@ -261,6 +284,8 @@ fn step_fighter(
         let cur_idx = state.fighters[idx].current_move_index;
         if let Some(cur_mv) = moveset.get_move(cur_idx).copied() {
             let grounded = state.fighters[idx].position.y <= 0;
+            let can_air_special = state.fighters[idx].air_special_used == 0
+                && state.fighters[idx].position.y >= AIR_SPECIAL_MIN_HEIGHT_FIXED;
 
             // Check Surge Dash Cancel (3 cells) on hit/block of a normal move.
             let dash_cancel_req = (effective_fresh & input_bits::MACRO_DASH) != 0
@@ -282,9 +307,13 @@ fn step_fighter(
                 return;
             }
 
-            // Check Move-to-Move Cancel Windows (normal -> special/super or light chain).
-            if let Some(req_idx) = resolve_requested_move(
+            // Check Move-to-Move Cancel Windows (normal -> special/super, air normal -> air special,
+            // or multi-stage rekkas sharing an input motion).
+            let cancel_req = resolve_cancel_target(
                 moveset,
+                &cur_mv,
+                state.fighters[idx].action_frame,
+                state.fighters[idx].move_hit_state,
                 &state.fighters[idx].dir_history,
                 state.fighters[idx].dir_cursor,
                 buttons,
@@ -292,13 +321,37 @@ fn step_fighter(
                 grounded,
                 state.fighters[idx].in_meltdown != 0,
                 state.fighters[idx].penance_millistocks,
-            ) && cur_mv.can_cancel_into(
-                state.fighters[idx].action_frame,
-                state.fighters[idx].move_hit_state,
-                req_idx,
-            ) {
+                can_air_special,
+            )
+            .or_else(|| {
+                let req = resolve_requested_move_with_air_gate(
+                    moveset,
+                    &state.fighters[idx].dir_history,
+                    state.fighters[idx].dir_cursor,
+                    buttons,
+                    effective_fresh,
+                    grounded,
+                    state.fighters[idx].in_meltdown != 0,
+                    state.fighters[idx].penance_millistocks,
+                    can_air_special,
+                )?;
+                if cur_mv.can_cancel_into(
+                    state.fighters[idx].action_frame,
+                    state.fighters[idx].move_hit_state,
+                    req,
+                ) {
+                    Some(req)
+                } else {
+                    None
+                }
+            });
+
+            if let Some(req_idx) = cancel_req {
                 state.fighters[idx].consumed_buffer_frame = newest_buf_frame;
                 if start_move(state, idx, moveset, req_idx) {
+                    if !grounded && let Some(next_mv) = moveset.get_move(req_idx).copied() {
+                        step_airborne_move(state, idx, &next_mv);
+                    }
                     return;
                 }
             }
@@ -321,12 +374,13 @@ fn step_fighter(
                 }
                 integrate_position(state, idx);
             } else {
-                // Airborne move continues jump arc gravity and cancels on landing.
-                step_airborne_arc(state, idx);
+                // Airborne move follows its air momentum/gravity rule and lands cleanly on touchdown.
+                step_airborne_move(state, idx, &cur_mv);
                 if state.fighters[idx].position.y == 0 {
                     state.fighters[idx].current_move_index = NO_MOVE_INDEX;
                     state.fighters[idx].armor_remaining = 0;
                     state.fighters[idx].move_hit_state = 0;
+                    state.fighters[idx].move_spawned_projectile = 0;
                     return;
                 }
             }
@@ -335,8 +389,10 @@ fn step_fighter(
                 state.fighters[idx].current_move_index = NO_MOVE_INDEX;
                 state.fighters[idx].armor_remaining = 0;
                 state.fighters[idx].move_hit_state = 0;
+                state.fighters[idx].move_spawned_projectile = 0;
                 state.fighters[idx].surge_dash_buff = 0;
                 if state.fighters[idx].position.y <= 0 {
+                    state.fighters[idx].air_special_used = 0;
                     state.fighters[idx].action_id = universal_action::IDLE;
                     state.fighters[idx].action_frame = 1;
                     state.fighters[idx].velocity = Vec2Fixed::ZERO;
@@ -393,11 +449,13 @@ fn step_fighter(
         return;
     }
 
-    // 11. Airborne Physics & Air Normal Initiation.
+    // 11. Airborne Physics, Air Normals & Air Specials.
     let grounded = state.fighters[idx].position.y <= 0 && state.fighters[idx].velocity.y == 0;
     if !grounded {
+        let can_air_special = state.fighters[idx].air_special_used == 0
+            && state.fighters[idx].position.y >= AIR_SPECIAL_MIN_HEIGHT_FIXED;
         // Allow initiating an air normal or air special while airborne.
-        if let Some(req_idx) = resolve_requested_move(
+        if let Some(req_idx) = resolve_requested_move_with_air_gate(
             moveset,
             &state.fighters[idx].dir_history,
             state.fighters[idx].dir_cursor,
@@ -406,16 +464,22 @@ fn step_fighter(
             false,
             state.fighters[idx].in_meltdown != 0,
             state.fighters[idx].penance_millistocks,
+            can_air_special,
         ) {
             state.fighters[idx].consumed_buffer_frame = newest_buf_frame;
             if start_move(state, idx, moveset, req_idx) {
-                step_airborne_arc(state, idx);
+                if let Some(started_mv) = moveset.get_move(req_idx).copied() {
+                    step_airborne_move(state, idx, &started_mv);
+                }
                 return;
             }
         }
         step_airborne_arc(state, idx);
         return;
     }
+
+    // Grounded neutral resets once-per-jump air special flag.
+    state.fighters[idx].air_special_used = 0;
 
     // 12. Grounded Actionable State: Check Overclock Macros, Attacks, Dashes, Jumps, and Walk/Crouch.
     let facing_right = state.fighters[idx].facing == FacingDirection::FacingRight;
@@ -610,6 +674,14 @@ fn start_move(state: &mut GameState, idx: usize, moveset: &FighterMoveset, move_
         return false;
     };
 
+    // Enforce once-per-jump and minimum altitude rules for air specials.
+    if mv.is_air_special()
+        && (state.fighters[idx].air_special_used != 0
+            || state.fighters[idx].position.y < AIR_SPECIAL_MIN_HEIGHT_FIXED)
+    {
+        return false;
+    }
+
     // Check resource gating before committing to move.
     if mv.overclock_cost_millicells > 0 && state.fighters[idx].in_meltdown != 0 {
         return false;
@@ -642,14 +714,24 @@ fn start_move(state: &mut GameState, idx: usize, moveset: &FighterMoveset, move_
     state.fighters[idx].action_frame = 1;
     state.fighters[idx].armor_remaining = mv.armor_hits;
     state.fighters[idx].move_hit_state = 0;
+    state.fighters[idx].move_spawned_projectile = 0;
+    if mv.is_air_special() {
+        state.fighters[idx].air_special_used = 1;
+    }
     if state.fighters[idx].position.y <= 0 {
+        state.fighters[idx].velocity = Vec2Fixed::ZERO;
+    } else if matches!(
+        mv.air_behavior,
+        AirMoveBehavior::MomentumHalt | AirMoveBehavior::DiveDescent
+    ) {
+        // Halt airborne momentum immediately on startup frame 1 (Condemnation hover / Synapse Shredder windup).
         state.fighters[idx].velocity = Vec2Fixed::ZERO;
     }
 
     let loc = state.fighters[idx].position;
     let mirror = u8::from(state.fighters[idx].facing == FacingDirection::FacingLeft);
 
-    // Emit startup cues (Breach Impact charge, EX flash, Super freeze, or Attack whoosh).
+    // Emit startup cues (Breach Impact charge, EX flash, Super freeze camera hook, or Attack whoosh).
     if mv.input_motion == InputMotion::BreachImpact {
         state.push_vfx(VfxEvent {
             effect_id: VfxEffectId::BreachImpactArc as u16,
@@ -667,29 +749,85 @@ fn start_move(state: &mut GameState, idx: usize, moveset: &FighterMoveset, move_
         mv.category,
         MoveCategory::SuperL1 | MoveCategory::SuperL2 | MoveCategory::SuperL3
     ) {
-        let (sfx, freeze, trauma) = match mv.category {
-            MoveCategory::SuperL1 => (SfxCueId::SuperActivateL1, 16u16, 5_500u16),
-            MoveCategory::SuperL2 => (SfxCueId::SuperActivateL2, 20u16, 7_000u16),
-            _ => (SfxCueId::SuperActivateL3, 26u16, 9_000u16),
+        let is_critical_rite = mv.category == MoveCategory::SuperL3
+            && state.fighters[idx].hp.saturating_mul(4) <= state.fighters[idx].max_hp;
+        let (tier, sfx, freeze, severity, trauma, dir_scale_num) = match mv.category {
+            MoveCategory::SuperL1 => (
+                SuperFreezeTier::Level1Redline,
+                SfxCueId::SuperActivateL1,
+                SUPER_FREEZE_L1_FRAMES,
+                SUPER_FREEZE_SEVERITY_L1,
+                5_500u16,
+                2i32,
+            ),
+            MoveCategory::SuperL2 => (
+                SuperFreezeTier::Level2Augment,
+                SfxCueId::SuperActivateL2,
+                SUPER_FREEZE_L2_FRAMES,
+                SUPER_FREEZE_SEVERITY_L2,
+                7_000u16,
+                3i32,
+            ),
+            _ if is_critical_rite => (
+                SuperFreezeTier::Level3CriticalRite,
+                SfxCueId::SuperActivateL3,
+                SUPER_FREEZE_CRITICAL_RITE_FRAMES,
+                SUPER_FREEZE_SEVERITY_CRITICAL,
+                10_000u16,
+                4i32,
+            ),
+            _ => (
+                SuperFreezeTier::Level3ExecutionRite,
+                SfxCueId::SuperActivateL3,
+                SUPER_FREEZE_L3_FRAMES,
+                SUPER_FREEZE_SEVERITY_L3,
+                9_000u16,
+                4i32,
+            ),
         };
+        let focus_point = Vec2Fixed::from_raw(loc.x, loc.y.saturating_add(85_197));
+        let facing_sign: i32 = match state.fighters[idx].facing {
+            FacingDirection::FacingRight => 1,
+            FacingDirection::FacingLeft => -1,
+        };
+
         state.fighters[idx].hitstop_remaining = freeze;
         state.fighters[1 - idx].hitstop_remaining = freeze;
+        state.super_freeze = SuperFreezeCameraHook {
+            tier,
+            caster_slot: idx as u8,
+            is_critical_rite: u8::from(is_critical_rite),
+            just_triggered: 1,
+            caster_fighter_id: state.fighters[idx].fighter_id,
+            move_action_id: state.fighters[idx].action_id,
+            total_freeze_frames: freeze,
+            remaining_freeze_frames: freeze,
+            zoom_bps: tier.zoom_bps(),
+            dramatic_angle_bps: tier.dramatic_angle_bps(),
+            focus_point,
+            caster_facing: state.fighters[idx].facing,
+            reserved: [0; 3],
+        };
+
         state.push_vfx(VfxEvent {
             effect_id: VfxEffectId::SuperFreezeFlare as u16,
-            severity: 10_000,
-            location: loc,
+            severity,
+            location: focus_point,
             mirror,
             reserved: [0; 3],
         });
         state.push_sfx(SfxEvent {
             sound_cue_id: sfx as u16,
             intensity_bps: 10_000,
-            location: loc,
+            location: focus_point,
         });
         state.push_camera_impulse(CameraImpulse {
             trauma_bps: trauma,
             decay_frames: freeze,
-            direction: Vec2Fixed::ZERO,
+            direction: Vec2Fixed::from_raw(
+                facing_sign.saturating_mul((FIXED_ONE / 4).saturating_mul(dir_scale_num)),
+                (FIXED_ONE / 4).saturating_mul(dir_scale_num),
+            ),
         });
     } else if mv.category == MoveCategory::OverclockSpecial {
         state.push_vfx(VfxEvent {
@@ -769,7 +907,70 @@ fn start_surge_dash(state: &mut GameState, idx: usize, cost_millicells: u16) {
     }
 }
 
+/// Advance an active airborne move according to its `AirMoveBehavior` momentum rule
+/// (StandardArc, 45-degree DiveDescent, or startup+active MomentumHalt).
+fn step_airborne_move(state: &mut GameState, idx: usize, mv: &MoveDef) {
+    let af = state.fighters[idx].action_frame;
+    let landing_rec = if mv.is_air_special() {
+        if state.fighters[idx].move_hit_state != 0 {
+            AIR_SPECIAL_LANDING_CONNECT_FRAMES
+        } else {
+            AIR_SPECIAL_LANDING_WHIFF_FRAMES
+        }
+    } else {
+        JUMP_LANDING_FRAMES as u8
+    };
+
+    match mv.air_behavior {
+        AirMoveBehavior::StandardArc => {
+            step_airborne_arc_with_landing(state, idx, landing_rec);
+        }
+        AirMoveBehavior::DiveDescent => {
+            if af <= mv.startup_frames as u32 {
+                // Brief midair stall during startup telegraph.
+                state.fighters[idx].velocity = Vec2Fixed::ZERO;
+            } else {
+                // Crisp 45-degree downward dive vector toward the floor.
+                let speed = if mv.category == MoveCategory::OverclockSpecial {
+                    DIVE_EX_SPEED_FIXED
+                } else {
+                    DIVE_SPEED_FIXED
+                };
+                let vx = match state.fighters[idx].facing {
+                    FacingDirection::FacingRight => speed,
+                    FacingDirection::FacingLeft => -speed,
+                };
+                state.fighters[idx].velocity = Vec2Fixed::from_raw(vx, -speed);
+                integrate_position(state, idx);
+                if state.fighters[idx].position.y == 0 {
+                    enter_landing_recovery(state, idx, landing_rec);
+                }
+            }
+        }
+        AirMoveBehavior::MomentumHalt => {
+            let active_end = (mv.startup_frames + mv.active_frames) as u32;
+            if af <= active_end {
+                // Suspend cleanly in midair throughout startup and active frames (anti-air bait).
+                state.fighters[idx].velocity = Vec2Fixed::ZERO;
+            } else {
+                // Resume vertical gravity during recovery frames until touchdown.
+                state.fighters[idx].velocity.x = 0;
+                state.fighters[idx].velocity.y =
+                    state.fighters[idx].velocity.y.saturating_add(GRAVITY_FIXED);
+                integrate_position(state, idx);
+                if state.fighters[idx].position.y == 0 {
+                    enter_landing_recovery(state, idx, landing_rec);
+                }
+            }
+        }
+    }
+}
+
 fn step_airborne_arc(state: &mut GameState, idx: usize) {
+    step_airborne_arc_with_landing(state, idx, JUMP_LANDING_FRAMES as u8);
+}
+
+fn step_airborne_arc_with_landing(state: &mut GameState, idx: usize, landing_frames: u8) {
     // Integrate current velocity then apply gravity (exact closed-form 42-45f arc).
     integrate_position(state, idx);
     state.fighters[idx].velocity.y = state.fighters[idx].velocity.y.saturating_add(GRAVITY_FIXED);
@@ -778,18 +979,21 @@ fn step_airborne_arc(state: &mut GameState, idx: usize) {
     }
 
     if state.fighters[idx].position.y == 0 && state.fighters[idx].velocity.y < 0 {
-        // Touchdown: enter 3-frame landing recovery.
-        state.fighters[idx].velocity = Vec2Fixed::ZERO;
-        state.fighters[idx].action_id = sim_action::LANDING;
-        state.fighters[idx].action_frame = 1;
-        state.fighters[idx].landing_frames = JUMP_LANDING_FRAMES as u8;
-        let loc = state.fighters[idx].position;
-        state.push_sfx(SfxEvent {
-            sound_cue_id: SfxCueId::FootstepMetal as u16,
-            intensity_bps: 5_000,
-            location: loc,
-        });
+        enter_landing_recovery(state, idx, landing_frames);
     }
+}
+
+fn enter_landing_recovery(state: &mut GameState, idx: usize, landing_frames: u8) {
+    state.fighters[idx].velocity = Vec2Fixed::ZERO;
+    state.fighters[idx].action_id = sim_action::LANDING;
+    state.fighters[idx].action_frame = 1;
+    state.fighters[idx].landing_frames = landing_frames;
+    let loc = state.fighters[idx].position;
+    state.push_sfx(SfxEvent {
+        sound_cue_id: SfxCueId::FootstepMetal as u16,
+        intensity_bps: 5_000,
+        location: loc,
+    });
 }
 
 fn integrate_position(state: &mut GameState, idx: usize) {
