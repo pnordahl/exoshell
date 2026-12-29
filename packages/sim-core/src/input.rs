@@ -4,7 +4,7 @@ use crate::moves::{
     FighterMoveset, InputMotion, MAX_CANCEL_TARGETS, MAX_CANCEL_WINDOWS, MoveCategory, MoveDef,
 };
 use crate::state::DIR_HISTORY_LEN;
-use penance_contracts::{FacingDirection, INPUT_BUFFER_FRAMES, InputPacket, input_bits};
+use exoshell_contracts::{FacingDirection, INPUT_BUFFER_FRAMES, InputPacket, input_bits};
 
 /// All six attack button bits combined.
 pub const ATTACK_BUTTONS_MASK: u16 = input_bits::LP
@@ -261,7 +261,7 @@ pub fn resolve_requested_move(
     fresh_buttons: u16,
     grounded: bool,
     in_meltdown: bool,
-    penance_millistocks: u16,
+    override_millistocks: u16,
 ) -> Option<u8> {
     resolve_requested_move_with_air_gate(
         moveset,
@@ -271,7 +271,7 @@ pub fn resolve_requested_move(
         fresh_buttons,
         grounded,
         in_meltdown,
-        penance_millistocks,
+        override_millistocks,
         true,
     )
 }
@@ -287,7 +287,7 @@ pub fn resolve_requested_move_with_air_gate(
     fresh_buttons: u16,
     grounded: bool,
     in_meltdown: bool,
-    penance_millistocks: u16,
+    override_millistocks: u16,
     can_air_special: bool,
 ) -> Option<u8> {
     if (fresh_buttons & (ATTACK_BUTTONS_MASK | input_bits::MACRO_THROW | input_bits::MACRO_BREACH))
@@ -306,13 +306,13 @@ pub fn resolve_requested_move_with_air_gate(
         if has_double_qcb(history, cursor) {
             if k_pressed
                 && let Some(idx) = moveset.find_by_motion(InputMotion::DoubleQcbK)
-                && moveset.moves[idx as usize].penance_cost_millistocks <= penance_millistocks
+                && moveset.moves[idx as usize].override_cost_millistocks <= override_millistocks
             {
                 return Some(idx);
             }
             if p_pressed
                 && let Some(idx) = moveset.find_by_motion(InputMotion::DoubleQcbP)
-                && moveset.moves[idx as usize].penance_cost_millistocks <= penance_millistocks
+                && moveset.moves[idx as usize].override_cost_millistocks <= override_millistocks
             {
                 return Some(idx);
             }
@@ -320,13 +320,13 @@ pub fn resolve_requested_move_with_air_gate(
         if has_double_qcf(history, cursor) {
             if p_pressed
                 && let Some(idx) = moveset.find_by_motion(InputMotion::DoubleQcfP)
-                && moveset.moves[idx as usize].penance_cost_millistocks <= penance_millistocks
+                && moveset.moves[idx as usize].override_cost_millistocks <= override_millistocks
             {
                 return Some(idx);
             }
             if k_pressed
                 && let Some(idx) = moveset.find_by_motion(InputMotion::DoubleQcfK)
-                && moveset.moves[idx as usize].penance_cost_millistocks <= penance_millistocks
+                && moveset.moves[idx as usize].override_cost_millistocks <= override_millistocks
             {
                 return Some(idx);
             }
@@ -608,7 +608,7 @@ pub fn resolve_cancel_target(
     fresh_buttons: u16,
     grounded: bool,
     in_meltdown: bool,
-    penance_millistocks: u16,
+    override_millistocks: u16,
     can_air_special: bool,
 ) -> Option<u8> {
     if (fresh_buttons & ATTACK_BUTTONS_MASK) == 0 {
@@ -632,7 +632,8 @@ pub fn resolve_cancel_target(
                 while t < cw.target_count as usize && t < MAX_CANCEL_TARGETS {
                     let target_idx = cw.target_move_indices[t];
                     if let Some(target_mv) = moveset.get_move(target_idx) {
-                        let resource_ok = target_mv.penance_cost_millistocks <= penance_millistocks
+                        let resource_ok = target_mv.override_cost_millistocks
+                            <= override_millistocks
                             && (target_mv.overclock_cost_millicells == 0 || !in_meltdown);
                         if resource_ok
                             && motion_matches_input(

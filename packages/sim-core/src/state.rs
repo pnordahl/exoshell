@@ -3,7 +3,7 @@
 use crate::moves::{FighterMoveset, NO_MOVE_INDEX, default_moveset};
 use crate::projectile::{MAX_PROJECTILES, ProjectileEntity, ProjectileKind};
 use core::mem::size_of;
-use penance_contracts::{
+use exoshell_contracts::{
     BASIS_POINTS_ONE, BoxBounds, CONTRACT_VERSION, CameraImpulse, FacingDirection, FighterSnapshot,
     Fnv1a64, FrameSnapshot, INPUT_BUFFER_FRAMES, InputPacket, MAX_ACTIVE_HITBOXES,
     MAX_ACTIVE_HURTBOXES, MAX_CAMERA_IMPULSES, MAX_FIGHTERS, MAX_SFX_EVENTS, MAX_VFX_EVENTS,
@@ -15,7 +15,7 @@ use penance_contracts::{
 pub const MAX_GAME_STATE_BYTES: usize = 65_536;
 
 /// Stage left/right playable floor bounds in Q16.16 world units (`[-8.0, +8.0]`).
-pub const STAGE_HALF_WIDTH_FIXED: i32 = 8 * penance_contracts::FIXED_ONE;
+pub const STAGE_HALF_WIDTH_FIXED: i32 = 8 * exoshell_contracts::FIXED_ONE;
 
 /// Default gravity acceleration per 60 FPS tick in Q16.16 (tuned for exact 42-45f jump arcs).
 pub const GRAVITY_FIXED: i32 = -1_400;
@@ -417,7 +417,7 @@ pub struct FighterState {
     /// Overclock Thermal Core in milli-cells (`0..=6_000`).
     pub overclock_millicells: u16,
     /// Override Super Gauge in milli-stocks (`0..=3_000`).
-    pub penance_millistocks: u16,
+    pub override_millistocks: u16,
     /// Remaining Meltdown timer in frames (`0..=600`).
     pub meltdown_timer: u16,
     /// Total jump arc frames for this fighter (`42..=45`).
@@ -435,7 +435,7 @@ pub struct FighterState {
     /// Pending throw advantage on completion.
     pub throw_pending_adv: i16,
     /// Pending throw Override meter gain.
-    pub throw_pending_penance: u16,
+    pub throw_pending_override: u16,
     /// Combo hit count taken by this fighter in the current uninterrupted combo.
     pub combo_hits_taken: u16,
     /// Sub-frame accumulator for exact Kinetic Guard `0.5 cells/sec` drain (`0, 1, 2` mod 3).
@@ -520,7 +520,7 @@ impl FighterState {
             action_frame: 0,
             hitstop_remaining: 0,
             overclock_millicells: OVERCLOCK_MAX_MILLICELLS,
-            penance_millistocks: 0,
+            override_millistocks: 0,
             meltdown_timer: 0,
             jump_arc_frames,
             stun_remaining: 0,
@@ -529,7 +529,7 @@ impl FighterState {
             overclock_regen_cooldown: 0,
             prev_buttons: 0,
             throw_pending_adv: 0,
-            throw_pending_penance: 0,
+            throw_pending_override: 0,
             combo_hits_taken: 0,
             kinetic_guard_subtick: 0,
             current_move_index: NO_MOVE_INDEX,
@@ -705,7 +705,7 @@ impl FighterState {
             action_frame: self.action_frame,
             hitstop_remaining: self.hitstop_remaining,
             overclock_millicells: self.overclock_millicells,
-            penance_millistocks: self.penance_millistocks,
+            override_millistocks: self.override_millistocks,
             meltdown_timer: self.meltdown_timer,
             hp: self.hp,
             max_hp: self.max_hp,
@@ -735,7 +735,7 @@ impl FighterState {
         hasher.write_u32(self.action_frame);
         hasher.write_u16(self.hitstop_remaining);
         hasher.write_u16(self.overclock_millicells);
-        hasher.write_u16(self.penance_millistocks);
+        hasher.write_u16(self.override_millistocks);
         hasher.write_u16(self.meltdown_timer);
         hasher.write_u16(self.jump_arc_frames);
         hasher.write_u16(self.stun_remaining);
@@ -744,7 +744,7 @@ impl FighterState {
         hasher.write_u16(self.overclock_regen_cooldown);
         hasher.write_u16(self.prev_buttons);
         hasher.write_i16(self.throw_pending_adv);
-        hasher.write_u16(self.throw_pending_penance);
+        hasher.write_u16(self.throw_pending_override);
         hasher.write_u16(self.combo_hits_taken);
         hasher.write_u8(self.kinetic_guard_subtick);
         hasher.write_u8(self.current_move_index);
@@ -844,12 +844,12 @@ impl GameState {
     pub fn new_match_with_movesets(p1_ms: &FighterMoveset, p2_ms: &FighterMoveset) -> Self {
         let p1 = FighterState::from_moveset(
             p1_ms,
-            -2 * penance_contracts::FIXED_ONE,
+            -2 * exoshell_contracts::FIXED_ONE,
             FacingDirection::FacingRight,
         );
         let p2 = FighterState::from_moveset(
             p2_ms,
-            2 * penance_contracts::FIXED_ONE,
+            2 * exoshell_contracts::FIXED_ONE,
             FacingDirection::FacingLeft,
         );
 
@@ -879,22 +879,22 @@ impl GameState {
     /// Transition to the next round while persisting Override Super Gauge stocks across rounds
     /// (per GDD §4.3) and restoring full 6-cell Overclock Cores and fighter vitality.
     pub fn start_next_round(&mut self, p1_ms: &FighterMoveset, p2_ms: &FighterMoveset) {
-        let p1_penance = self.fighters[0].penance_millistocks;
-        let p2_penance = self.fighters[1].penance_millistocks;
+        let p1_override = self.fighters[0].override_millistocks;
+        let p2_override = self.fighters[1].override_millistocks;
         let next_round = self.round_number.saturating_add(1);
 
         let mut p1 = FighterState::from_moveset(
             p1_ms,
-            -2 * penance_contracts::FIXED_ONE,
+            -2 * exoshell_contracts::FIXED_ONE,
             FacingDirection::FacingRight,
         );
         let mut p2 = FighterState::from_moveset(
             p2_ms,
-            2 * penance_contracts::FIXED_ONE,
+            2 * exoshell_contracts::FIXED_ONE,
             FacingDirection::FacingLeft,
         );
-        p1.penance_millistocks = p1_penance;
-        p2.penance_millistocks = p2_penance;
+        p1.override_millistocks = p1_override;
+        p2.override_millistocks = p2_override;
 
         self.fighters = [p1, p2];
         self.projectiles = [ProjectileEntity::EMPTY; MAX_PROJECTILES];

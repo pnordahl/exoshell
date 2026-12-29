@@ -36,8 +36,8 @@ moves:
     chip_damage: 0
     hitstun_decay_bps: 1500
     overclock_cost_millicells: 0
-    penance_cost_millistocks: 0
-    penance_gain_millistocks: 70
+    override_cost_millistocks: 0
+    override_gain_millistocks: 70
     armor_hits: 0
     invulnerable_windows: []
     cancel_windows:
@@ -101,8 +101,8 @@ moves:
     chip_damage: 0
     hitstun_decay_bps: 1500
     overclock_cost_millicells: 0
-    penance_cost_millistocks: 0
-    penance_gain_millistocks: 130
+    override_cost_millistocks: 0
+    override_gain_millistocks: 130
     armor_hits: 0
     invulnerable_windows: []
     cancel_windows:
@@ -167,8 +167,8 @@ moves:
     chip_damage: 0
     hitstun_decay_bps: 1700
     overclock_cost_millicells: 0
-    penance_cost_millistocks: 0
-    penance_gain_millistocks: 190
+    override_cost_millistocks: 0
+    override_gain_millistocks: 190
     armor_hits: 1
     invulnerable_windows: []
     cancel_windows:
@@ -238,8 +238,8 @@ moves:
     chip_damage: 0
     hitstun_decay_bps: 1500
     overclock_cost_millicells: 0
-    penance_cost_millistocks: 0
-    penance_gain_millistocks: 65
+    override_cost_millistocks: 0
+    override_gain_millistocks: 65
     armor_hits: 0
     invulnerable_windows: []
     cancel_windows:
@@ -303,8 +303,8 @@ moves:
     chip_damage: 0
     hitstun_decay_bps: 1500
     overclock_cost_millicells: 0
-    penance_cost_millistocks: 0
-    penance_gain_millistocks: 135
+    override_cost_millistocks: 0
+    override_gain_millistocks: 135
     armor_hits: 0
     invulnerable_windows: []
     cancel_windows:
@@ -369,8 +369,8 @@ moves:
     chip_damage: 0
     hitstun_decay_bps: 1700
     overclock_cost_millicells: 0
-    penance_cost_millistocks: 0
-    penance_gain_millistocks: 185
+    override_cost_millistocks: 0
+    override_gain_millistocks: 185
     armor_hits: 1
     invulnerable_windows: []
     cancel_windows:
@@ -444,8 +444,8 @@ moves:
     chip_damage: 0
     hitstun_decay_bps: 1500
     overclock_cost_millicells: 0
-    penance_cost_millistocks: 0
-    penance_gain_millistocks: 65
+    override_cost_millistocks: 0
+    override_gain_millistocks: 65
     armor_hits: 0
     invulnerable_windows: []
     cancel_windows:
@@ -509,8 +509,8 @@ moves:
     chip_damage: 0
     hitstun_decay_bps: 1500
     overclock_cost_millicells: 0
-    penance_cost_millistocks: 0
-    penance_gain_millistocks: 125
+    override_cost_millistocks: 0
+    override_gain_millistocks: 125
     armor_hits: 0
     invulnerable_windows: []
     cancel_windows:
@@ -574,8 +574,8 @@ moves:
     chip_damage: 0
     hitstun_decay_bps: 1700
     overclock_cost_millicells: 0
-    penance_cost_millistocks: 0
-    penance_gain_millistocks: 175
+    override_cost_millistocks: 0
+    override_gain_millistocks: 175
     armor_hits: 0
     invulnerable_windows: []
     cancel_windows:
@@ -639,8 +639,8 @@ moves:
     chip_damage: 0
     hitstun_decay_bps: 1500
     overclock_cost_millicells: 0
-    penance_cost_millistocks: 0
-    penance_gain_millistocks: 60
+    override_cost_millistocks: 0
+    override_gain_millistocks: 60
     armor_hits: 0
     invulnerable_windows: []
     cancel_windows:
@@ -704,8 +704,8 @@ moves:
     chip_damage: 0
     hitstun_decay_bps: 1500
     overclock_cost_millicells: 0
-    penance_cost_millistocks: 0
-    penance_gain_millistocks: 120
+    override_cost_millistocks: 0
+    override_gain_millistocks: 120
     armor_hits: 0
     invulnerable_windows: []
     cancel_windows:
@@ -769,8 +769,8 @@ moves:
     chip_damage: 0
     hitstun_decay_bps: 1800
     overclock_cost_millicells: 0
-    penance_cost_millistocks: 0
-    penance_gain_millistocks: 165
+    override_cost_millistocks: 0
+    override_gain_millistocks: 165
     armor_hits: 0
     invulnerable_windows: []
     cancel_windows: []
@@ -832,8 +832,8 @@ moves:
     chip_damage: 0
     hitstun_decay_bps: 1500
     overclock_cost_millicells: 0
-    penance_cost_millistocks: 0
-    penance_gain_millistocks: 75
+    override_cost_millistocks: 0
+    override_gain_millistocks: 75
     armor_hits: 0
     invulnerable_windows: []
     cancel_windows: []
@@ -879,8 +879,8 @@ moves:
     chip_damage: 0
     hitstun_decay_bps: 1500
     overclock_cost_millicells: 0
-    penance_cost_millistocks: 0
-    penance_gain_millistocks: 125
+    override_cost_millistocks: 0
+    override_gain_millistocks: 125
     armor_hits: 0
     invulnerable_windows: []
     cancel_windows: []
@@ -926,8 +926,8 @@ moves:
     chip_damage: 0
     hitstun_decay_bps: 1600
     overclock_cost_millicells: 0
-    penance_cost_millistocks: 0
-    penance_gain_millistocks: 165
+    override_cost_millistocks: 0
+    override_gain_millistocks: 165
     armor_hits: 0
     invulnerable_windows: []
     cancel_windows: []
@@ -973,8 +973,8 @@ moves:
     chip_damage: 0
     hitstun_decay_bps: 1500
     overclock_cost_millicells: 0
-    penance_cost_millistocks: 0
-    penance_gain_millistocks: 80
+    override_cost_millistocks: 0
+    override_gain_millistocks: 80
     armor_hits: 0
     invulnerable_windows: []
     cancel_windows: []
@@ -1020,8 +1020,8 @@ moves:
     chip_damage: 0
     hitstun_decay_bps: 1500
     overclock_cost_millicells: 0
-    penance_cost_millistocks: 0
-    penance_gain_millistocks: 130
+    override_cost_millistocks: 0
+    override_gain_millistocks: 130
     armor_hits: 0
     invulnerable_windows: []
     cancel_windows: []
@@ -1067,8 +1067,8 @@ moves:
     chip_damage: 0
     hitstun_decay_bps: 1600
     overclock_cost_millicells: 0
-    penance_cost_millistocks: 0
-    penance_gain_millistocks: 175
+    override_cost_millistocks: 0
+    override_gain_millistocks: 175
     armor_hits: 0
     invulnerable_windows: []
     cancel_windows: []
@@ -1118,8 +1118,8 @@ moves:
     chip_damage: 0
     hitstun_decay_bps: 2000
     overclock_cost_millicells: 0
-    penance_cost_millistocks: 0
-    penance_gain_millistocks: 150
+    override_cost_millistocks: 0
+    override_gain_millistocks: 150
     armor_hits: 0
     invulnerable_windows: []
     cancel_windows: []
@@ -1168,8 +1168,8 @@ moves:
     chip_damage: 0
     hitstun_decay_bps: 1500
     overclock_cost_millicells: 0
-    penance_cost_millistocks: 0
-    penance_gain_millistocks: 50
+    override_cost_millistocks: 0
+    override_gain_millistocks: 50
     armor_hits: 0
     invulnerable_windows: []
     cancel_windows: []
@@ -1212,8 +1212,8 @@ moves:
     overclock_cost_millicells: 0
     overclock_drain_per_sec_millicells: 500
     overclock_gain_millicells: 0
-    penance_cost_millistocks: 0
-    penance_gain_millistocks: 60
+    override_cost_millistocks: 0
+    override_gain_millistocks: 60
     armor_hits: 0
     invulnerable_windows: []
     cancel_windows: []
@@ -1256,8 +1256,8 @@ moves:
     overclock_cost_millicells: 0
     overclock_drain_per_sec_millicells: 0
     overclock_gain_millicells: 1500
-    penance_cost_millistocks: 0
-    penance_gain_millistocks: 180
+    override_cost_millistocks: 0
+    override_gain_millistocks: 180
     armor_hits: 0
     invulnerable_windows: []
     cancel_windows: []
@@ -1298,8 +1298,8 @@ moves:
     chip_damage: 0
     hitstun_decay_bps: 1500
     overclock_cost_millicells: 1000
-    penance_cost_millistocks: 0
-    penance_gain_millistocks: 0
+    override_cost_millistocks: 0
+    override_gain_millistocks: 0
     armor_hits: 0
     invulnerable_windows: []
     cancel_windows:
@@ -1346,8 +1346,8 @@ moves:
     chip_damage: 0
     hitstun_decay_bps: 1500
     overclock_cost_millicells: 3000
-    penance_cost_millistocks: 0
-    penance_gain_millistocks: 0
+    override_cost_millistocks: 0
+    override_gain_millistocks: 0
     armor_hits: 0
     invulnerable_windows: []
     cancel_windows:
@@ -1394,8 +1394,8 @@ moves:
     chip_damage: 0
     hitstun_decay_bps: 1800
     overclock_cost_millicells: 1000
-    penance_cost_millistocks: 0
-    penance_gain_millistocks: 180
+    override_cost_millistocks: 0
+    override_gain_millistocks: 180
     armor_hits: 2
     invulnerable_windows: []
     cancel_windows: []
@@ -1446,8 +1446,8 @@ moves:
     chip_damage: 0
     hitstun_decay_bps: 2500
     overclock_cost_millicells: 0
-    penance_cost_millistocks: 0
-    penance_gain_millistocks: 220
+    override_cost_millistocks: 0
+    override_gain_millistocks: 220
     armor_hits: 0
     invulnerable_windows: []
     cancel_windows: []
@@ -1496,8 +1496,8 @@ moves:
     chip_damage: 0
     hitstun_decay_bps: 2500
     overclock_cost_millicells: 0
-    penance_cost_millistocks: 0
-    penance_gain_millistocks: 250
+    override_cost_millistocks: 0
+    override_gain_millistocks: 250
     armor_hits: 0
     invulnerable_windows: []
     cancel_windows: []
@@ -1546,8 +1546,8 @@ moves:
     chip_damage: 0
     hitstun_decay_bps: 2500
     overclock_cost_millicells: 0
-    penance_cost_millistocks: 0
-    penance_gain_millistocks: 280
+    override_cost_millistocks: 0
+    override_gain_millistocks: 280
     armor_hits: 0
     invulnerable_windows: []
     cancel_windows: []
@@ -1596,8 +1596,8 @@ moves:
     chip_damage: 0
     hitstun_decay_bps: 2500
     overclock_cost_millicells: 2000
-    penance_cost_millistocks: 0
-    penance_gain_millistocks: 200
+    override_cost_millistocks: 0
+    override_gain_millistocks: 200
     armor_hits: 1
     invulnerable_windows:
       - start_frame: 1
@@ -1649,8 +1649,8 @@ moves:
     chip_damage: 160
     hitstun_decay_bps: 1800
     overclock_cost_millicells: 0
-    penance_cost_millistocks: 0
-    penance_gain_millistocks: 190
+    override_cost_millistocks: 0
+    override_gain_millistocks: 190
     armor_hits: 1
     invulnerable_windows: []
     cancel_windows:
@@ -1715,8 +1715,8 @@ moves:
     chip_damage: 220
     hitstun_decay_bps: 2000
     overclock_cost_millicells: 2000
-    penance_cost_millistocks: 0
-    penance_gain_millistocks: 140
+    override_cost_millistocks: 0
+    override_gain_millistocks: 140
     armor_hits: 2
     invulnerable_windows:
       - start_frame: 1
@@ -1781,8 +1781,8 @@ moves:
     chip_damage: 140
     hitstun_decay_bps: 1600
     overclock_cost_millicells: 0
-    penance_cost_millistocks: 0
-    penance_gain_millistocks: 150
+    override_cost_millistocks: 0
+    override_gain_millistocks: 150
     armor_hits: 0
     invulnerable_windows: []
     cancel_windows:
@@ -1840,8 +1840,8 @@ moves:
     chip_damage: 220
     hitstun_decay_bps: 1800
     overclock_cost_millicells: 2000
-    penance_cost_millistocks: 0
-    penance_gain_millistocks: 120
+    override_cost_millistocks: 0
+    override_gain_millistocks: 120
     armor_hits: 0
     invulnerable_windows:
       - start_frame: 1
@@ -1900,8 +1900,8 @@ moves:
     chip_damage: 350
     hitstun_decay_bps: 2000
     overclock_cost_millicells: 0
-    penance_cost_millistocks: 1000
-    penance_gain_millistocks: 0
+    override_cost_millistocks: 1000
+    override_gain_millistocks: 0
     armor_hits: 0
     invulnerable_windows:
       - start_frame: 1
@@ -1951,8 +1951,8 @@ moves:
     chip_damage: 500
     hitstun_decay_bps: 2200
     overclock_cost_millicells: 0
-    penance_cost_millistocks: 2000
-    penance_gain_millistocks: 0
+    override_cost_millistocks: 2000
+    override_gain_millistocks: 0
     armor_hits: 3
     invulnerable_windows:
       - start_frame: 1
@@ -2017,8 +2017,8 @@ moves:
     chip_damage: 0
     hitstun_decay_bps: 2500
     overclock_cost_millicells: 0
-    penance_cost_millistocks: 3000
-    penance_gain_millistocks: 0
+    override_cost_millistocks: 3000
+    override_gain_millistocks: 0
     armor_hits: 0
     invulnerable_windows:
       - start_frame: 1

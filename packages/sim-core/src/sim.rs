@@ -25,7 +25,7 @@ use crate::state::{
     SUPER_FREEZE_SEVERITY_L3, SURGE_DASH_FRAMES, SuperFreezeCameraHook, SuperFreezeTier,
     THROW_INVULN_GRACE_FRAMES, sim_action,
 };
-use penance_contracts::{
+use exoshell_contracts::{
     CameraImpulse, FIXED_ONE, FacingDirection, FrameSnapshot, INPUT_BUFFER_FRAMES, InputPacket,
     KINETIC_GUARD_BASE_DRAIN_PER_FRAME, MAX_FIGHTERS, MELTDOWN_DURATION_FRAMES,
     OVERCLOCK_CELL_MILLI, OVERCLOCK_MAX_MILLICELLS, SfxCueId, SfxEvent, Vec2Fixed, VfxEffectId,
@@ -329,7 +329,7 @@ fn step_fighter(
                 effective_fresh,
                 grounded,
                 state.fighters[idx].in_meltdown != 0,
-                state.fighters[idx].penance_millistocks,
+                state.fighters[idx].override_millistocks,
                 can_air_special,
             )
             .or_else(|| {
@@ -341,7 +341,7 @@ fn step_fighter(
                     effective_fresh,
                     grounded,
                     state.fighters[idx].in_meltdown != 0,
-                    state.fighters[idx].penance_millistocks,
+                    state.fighters[idx].override_millistocks,
                     can_air_special,
                 )?;
                 if cur_mv.can_cancel_into(
@@ -428,7 +428,7 @@ fn step_fighter(
                 effective_fresh,
                 true,
                 state.fighters[idx].in_meltdown != 0,
-                state.fighters[idx].penance_millistocks,
+                state.fighters[idx].override_millistocks,
             )
         {
             state.fighters[idx].dash_timer = 0;
@@ -472,7 +472,7 @@ fn step_fighter(
             effective_fresh,
             false,
             state.fighters[idx].in_meltdown != 0,
-            state.fighters[idx].penance_millistocks,
+            state.fighters[idx].override_millistocks,
             can_air_special,
         ) {
             state.fighters[idx].consumed_buffer_frame = newest_buf_frame;
@@ -558,7 +558,7 @@ fn step_fighter(
         effective_fresh,
         true,
         state.fighters[idx].in_meltdown != 0,
-        state.fighters[idx].penance_millistocks,
+        state.fighters[idx].override_millistocks,
     ) {
         state.fighters[idx].consumed_buffer_frame = newest_buf_frame;
         if start_move(state, idx, moveset, req_idx) {
@@ -695,15 +695,15 @@ fn start_move(state: &mut GameState, idx: usize, moveset: &FighterMoveset, move_
     if mv.overclock_cost_millicells > 0 && state.fighters[idx].in_meltdown != 0 {
         return false;
     }
-    if mv.penance_cost_millistocks > state.fighters[idx].penance_millistocks {
+    if mv.override_cost_millistocks > state.fighters[idx].override_millistocks {
         return false;
     }
 
     // Spend Override super stocks.
-    if mv.penance_cost_millistocks > 0 {
-        state.fighters[idx].penance_millistocks = state.fighters[idx]
-            .penance_millistocks
-            .saturating_sub(mv.penance_cost_millistocks);
+    if mv.override_cost_millistocks > 0 {
+        state.fighters[idx].override_millistocks = state.fighters[idx]
+            .override_millistocks
+            .saturating_sub(mv.override_cost_millistocks);
     }
 
     // Spend Overclock milli-cells (may trigger Thermal Meltdown).
@@ -1127,7 +1127,7 @@ fn emit_meltdown_events(state: &mut GameState, idx: usize) {
     state.push_camera_impulse(CameraImpulse {
         trauma_bps: 4_000,
         decay_frames: 16,
-        direction: Vec2Fixed::from_raw(0, penance_contracts::FIXED_ONE),
+        direction: Vec2Fixed::from_raw(0, exoshell_contracts::FIXED_ONE),
     });
 }
 

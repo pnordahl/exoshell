@@ -7,4 +7,4 @@ publish = false
 description = "Deterministic 60 FPS zero-float, zero-alloc combat simulation core for EXOSHELL (WS1)."
 
 [dependencies]
-penance-contracts = { path = "../../contracts/penance-contracts" }
+exoshell-contracts = { path = "../../contracts/exoshell-contracts" }

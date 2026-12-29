@@ -95,7 +95,7 @@ func _run_assertions() -> void:
 		for key in [
 			"position", "velocity", "facing", "action_id", "action_frame",
 			"hitstop_remaining", "hp", "max_hp", "overclock_millicells",
-			"penance_millistocks", "in_meltdown", "meltdown_timer",
+			"override_millistocks", "in_meltdown", "meltdown_timer",
 			"in_system_lockout", "pushbox", "active_hitboxes", "active_hurtboxes"
 		]:
 			_assert_true(f0.has(key), "Fighter snapshot missing key: " + key)

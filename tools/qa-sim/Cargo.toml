@@ -15,6 +15,6 @@ name = "sim-runner"
 path = "src/main.rs"
 
 [dependencies]
-penance-contracts = { path = "../../contracts/penance-contracts" }
+exoshell-contracts = { path = "../../contracts/exoshell-contracts" }
 exoshell-netcode = { path = "../../packages/netcode" }
 sim-core = { path = "../../packages/sim-core" }

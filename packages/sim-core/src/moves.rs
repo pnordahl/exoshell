@@ -4,7 +4,7 @@
 //! fighter definitions can be parsed once at startup and referenced during the
 //! 60 FPS tick loop with strictly zero heap allocations.
 
-use penance_contracts::{
+use exoshell_contracts::{
     BoxBounds, FacingDirection, MAX_ACTIVE_HITBOXES, MAX_ACTIVE_HURTBOXES, SfxCueId, Vec2Fixed,
 };
 
@@ -436,9 +436,9 @@ pub struct MoveDef {
     /// Overclock gain on connect in milli-cells.
     pub overclock_gain_millicells: u16,
     /// Override super cost in milli-stocks (`0..=3000`).
-    pub penance_cost_millistocks: u16,
+    pub override_cost_millistocks: u16,
     /// Override super gain on connect in milli-stocks.
-    pub penance_gain_millistocks: u16,
+    pub override_gain_millistocks: u16,
     /// Hits of armor absorbed during startup/active frames (`0..=4`).
     pub armor_hits: u8,
     /// Forward momentum per tick during active frames (Q16.16).
@@ -501,8 +501,8 @@ impl MoveDef {
         hitstun_decay_bps: 1_500,
         overclock_cost_millicells: 0,
         overclock_gain_millicells: 0,
-        penance_cost_millistocks: 0,
-        penance_gain_millistocks: 60,
+        override_cost_millistocks: 0,
+        override_gain_millistocks: 60,
         armor_hits: 0,
         forward_velocity: 0,
         causes_knockdown: false,
@@ -921,8 +921,8 @@ const fn make_move(
     m.chip_damage = chip_damage;
     m.hitstun_decay_bps = 1_500;
     m.overclock_cost_millicells = overclock_cost;
-    m.penance_cost_millistocks = override_cost;
-    m.penance_gain_millistocks = override_gain;
+    m.override_cost_millistocks = override_cost;
+    m.override_gain_millistocks = override_gain;
     m.armor_hits = armor_hits;
     m.forward_velocity = forward_velocity;
     m.causes_knockdown = causes_knockdown;
@@ -3926,8 +3926,8 @@ mod yaml_parser {
             "hitstun_decay_bps" => m.hitstun_decay_bps = parse_u16(v, line_no)?,
             "overclock_cost_millicells" => m.overclock_cost_millicells = parse_u16(v, line_no)?,
             "overclock_gain_millicells" => m.overclock_gain_millicells = parse_u16(v, line_no)?,
-            "penance_cost_millistocks" => m.penance_cost_millistocks = parse_u16(v, line_no)?,
-            "penance_gain_millistocks" => m.penance_gain_millistocks = parse_u16(v, line_no)?,
+            "override_cost_millistocks" => m.override_cost_millistocks = parse_u16(v, line_no)?,
+            "override_gain_millistocks" => m.override_gain_millistocks = parse_u16(v, line_no)?,
             "armor_hits" => m.armor_hits = parse_u16(v, line_no)?.min(4) as u8,
             "sfx_cue" => m.sfx_cue = parse_sfx_cue(u),
             _ => {}

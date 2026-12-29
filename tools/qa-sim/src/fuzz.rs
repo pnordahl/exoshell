@@ -25,7 +25,7 @@
 //!    - Post-blockstun throw invulnerability (`THROW_INVULN_GRACE_FRAMES` = 5f) blocks
 //!      unavoidable frame-1 tick-throw loops.
 
-use penance_contracts::{
+use exoshell_contracts::{
     FacingDirection, Fnv1a64, InputPacket, MELTDOWN_DURATION_FRAMES, OVERCLOCK_MAX_MILLICELLS,
     SfxCueId, input_bits, universal_action,
 };

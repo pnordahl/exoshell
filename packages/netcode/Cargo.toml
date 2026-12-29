@@ -7,5 +7,5 @@ publish = false
 description = "GGRS/GGPO rollback wrapper and forced 7-frame rollback sync-test harness for EXOSHELL (WS2)."
 
 [dependencies]
-penance-contracts = { path = "../../contracts/penance-contracts" }
+exoshell-contracts = { path = "../../contracts/exoshell-contracts" }
 sim-core = { path = "../sim-core" }

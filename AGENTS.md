@@ -4,7 +4,7 @@
 **Stack:** Headless Rust `sim-core` + **Godot 4.8+ Forward+** client via `godot-rust` GDExtension + Python QA/art tooling.
 
 ## 1. Global Guardrails (Always Enforced)
-- **Theme (Anti-Regression):** Canonical IP is **EXOSHELL** (high-kinetic neo-noir cyberpunk: *Edgerunners* + *Blade Runner*—carbon fiber, matte alloys, subdermal chrome, rain-slicked brutalism, neon holograms). **Never** reintroduce legacy `Penance` branding, monastic/debt-liturgy names, or steampunk motifs (brass, gears, boilers, rivets, cathedrals, foundries).
+- **Theme (Anti-Regression):** Canonical IP is **EXOSHELL** (high-kinetic neo-noir cyberpunk: *Edgerunners* + *Blade Runner*—carbon fiber, matte alloys, subdermal chrome, rain-slicked brutalism, neon holograms). **Never** reintroduce legacy pre-rebrand branding, monastic/debt-liturgy names, or steampunk motifs (brass, gears, boilers, rivets, cathedrals, foundries).
 - **Frozen `/contracts/`:** Read-only. Never edit `/contracts/` without explicit human approval; if a legacy identifier exists there, leave it untouched and flag it in your summary.
 - **Strict Separation:** `/packages/sim-core/` has zero engine/graphics/audio/OS deps. `/client/` is a read-only output sink consuming `FrameSnapshot` and forwarding `InputMap` inputs—never mutate sim state from presentation.
 - **No Gate Weakening:** Never silence Clippy lints, relax determinism/fuzz assertions, or lower the `3.0:1` silhouette contrast gate to make a check pass. Fix the root cause.

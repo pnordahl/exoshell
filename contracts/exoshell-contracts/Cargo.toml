@@ -1,8 +1,8 @@
 [package]
-name = "penance-contracts"
+name = "exoshell-contracts"
 version = "0.1.0"
 edition = "2024"
-description = "Frozen zero-float, zero-alloc C-ABI POD contracts for PENANCE."
+description = "Frozen zero-float, zero-alloc C-ABI POD contracts for EXOSHELL."
 publish = false
 
 [features]

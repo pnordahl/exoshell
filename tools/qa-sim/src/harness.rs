@@ -7,10 +7,10 @@
 use std::fs;
 use std::path::Path;
 
+use exoshell_contracts::{Fnv1a64, SfxCueId};
 use exoshell_netcode::{
     ForcedRollbackHarness, P2PSyncTestConfig, P2PSyncTestHarness, RollbackError,
 };
-use penance_contracts::{Fnv1a64, SfxCueId};
 use sim_core::{FighterMoveset, GameState, default_moveset, sim_action, step_with_movesets};
 
 use crate::scenario::phase1_match_inputs;

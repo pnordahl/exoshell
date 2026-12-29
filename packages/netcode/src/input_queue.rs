@@ -3,7 +3,7 @@
 //!
 //! Uses a fixed-size stack array with zero heap allocations and no `HashMap`/`HashSet`.
 
-use penance_contracts::InputPacket;
+use exoshell_contracts::InputPacket;
 
 /// Default capacity of [`InputQueue`] in frames.
 pub const DEFAULT_INPUT_QUEUE_CAPACITY: usize = 64;
@@ -215,7 +215,7 @@ impl<const CAP: usize> InputQueue<CAP> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use penance_contracts::input_bits;
+    use exoshell_contracts::input_bits;
 
     #[test]
     fn predicts_and_detects_misprediction() {

@@ -11,9 +11,9 @@ use crate::state::{
     STAGE_HALF_WIDTH_FIXED, SYSTEM_LOCKOUT_FRAMES, THROW_INVULN_GRACE_FRAMES,
     THROW_TECH_WINDOW_FRAMES, sim_action,
 };
-use penance_contracts::{
+use exoshell_contracts::{
     BoxBounds, CameraImpulse, FacingDirection, MAX_ACTIVE_HITBOXES, MAX_FIGHTERS,
-    OVERCLOCK_MAX_MILLICELLS, PENANCE_MAX_MILLISTOCKS, PERFECT_DEFLECT_RESTORE_MILLICELLS,
+    OVERCLOCK_MAX_MILLICELLS, OVERRIDE_MAX_MILLISTOCKS, PERFECT_DEFLECT_RESTORE_MILLICELLS,
     SfxCueId, SfxEvent, Vec2Fixed, VfxEffectId, VfxEvent, input_bits, universal_action,
 };
 
@@ -362,7 +362,7 @@ fn apply_connection(
             state.fighters[def_idx].hp = (state.fighters[def_idx].hp - dmg).max(0);
             state.fighters[atk_idx].combo_count = 1;
             state.fighters[def_idx].combo_hits_taken = 1;
-            add_override(&mut state.fighters[atk_idx], mv.penance_gain_millistocks);
+            add_override(&mut state.fighters[atk_idx], mv.override_gain_millistocks);
             add_override(&mut state.fighters[def_idx], (dmg / 12) as u16);
 
             let hitstop = mv.hitstop_frames.max(12);
@@ -396,7 +396,7 @@ fn apply_connection(
             state.push_camera_impulse(CameraImpulse {
                 trauma_bps: 6_500,
                 decay_frames: 16,
-                direction: Vec2Fixed::from_raw(0, -penance_contracts::FIXED_ONE),
+                direction: Vec2Fixed::from_raw(0, -exoshell_contracts::FIXED_ONE),
             });
         } else {
             // Normal Throw: open 9-frame Throw Tech Window before finalizing damage/knockdown.
@@ -410,7 +410,7 @@ fn apply_connection(
             state.fighters[def_idx].throw_tech_timer = THROW_TECH_WINDOW_FRAMES;
             state.fighters[def_idx].throw_pending_damage = mv.damage;
             state.fighters[def_idx].throw_pending_adv = mv.on_hit_adv;
-            state.fighters[def_idx].throw_pending_penance = mv.penance_gain_millistocks;
+            state.fighters[def_idx].throw_pending_override = mv.override_gain_millistocks;
         }
         return;
     }
@@ -478,7 +478,7 @@ fn apply_connection(
         state.fighters[atk_idx].hitstop_remaining = freeze;
         state.fighters[def_idx].hitstop_remaining = freeze;
 
-        add_override(&mut state.fighters[atk_idx], mv.penance_gain_millistocks);
+        add_override(&mut state.fighters[atk_idx], mv.override_gain_millistocks);
         add_override(&mut state.fighters[def_idx], (dmg / 12) as u16);
 
         state.push_vfx(VfxEvent {
@@ -497,7 +497,10 @@ fn apply_connection(
             trauma_bps: 8_500,
             decay_frames: 22,
             direction: Vec2Fixed::from_raw(
-                pushback_dir(state.fighters[atk_idx].facing, penance_contracts::FIXED_ONE),
+                pushback_dir(
+                    state.fighters[atk_idx].facing,
+                    exoshell_contracts::FIXED_ONE,
+                ),
                 0,
             ),
         });
@@ -640,7 +643,7 @@ fn apply_connection(
 
         add_override(
             &mut state.fighters[atk_idx],
-            mv.penance_gain_millistocks / 2,
+            mv.override_gain_millistocks / 2,
         );
         add_override(&mut state.fighters[def_idx], 30);
 
@@ -765,7 +768,7 @@ fn apply_connection(
     state.fighters[def_idx].pushback_vx = pushback_dir(state.fighters[atk_idx].facing, push_mag);
 
     // Override & Overclock gain
-    add_override(&mut state.fighters[atk_idx], mv.penance_gain_millistocks);
+    add_override(&mut state.fighters[atk_idx], mv.override_gain_millistocks);
     add_override(&mut state.fighters[def_idx], (final_damage / 12) as u16);
     if mv.overclock_gain_millicells > 0 && state.fighters[atk_idx].in_meltdown == 0 {
         state.fighters[atk_idx].overclock_millicells = state.fighters[atk_idx]
@@ -836,7 +839,10 @@ fn apply_connection(
             trauma_bps: trauma,
             decay_frames: mv.hitstop_frames.max(8),
             direction: Vec2Fixed::from_raw(
-                pushback_dir(state.fighters[atk_idx].facing, penance_contracts::FIXED_ONE),
+                pushback_dir(
+                    state.fighters[atk_idx].facing,
+                    exoshell_contracts::FIXED_ONE,
+                ),
                 0,
             ),
         });
@@ -886,7 +892,7 @@ pub fn trigger_throw_tech(state: &mut GameState, contact: Vec2Fixed) {
 pub fn finalize_throw_connect(state: &mut GameState, atk_idx: usize, def_idx: usize) {
     let dmg = state.fighters[def_idx].throw_pending_damage.max(1);
     let adv = state.fighters[def_idx].throw_pending_adv.max(20) as u16;
-    let pen = state.fighters[def_idx].throw_pending_penance;
+    let pen = state.fighters[def_idx].throw_pending_override;
     let contact = state.fighters[def_idx].position;
     let mirror = u8::from(state.fighters[atk_idx].facing == FacingDirection::FacingLeft);
 
@@ -928,16 +934,16 @@ pub fn finalize_throw_connect(state: &mut GameState, atk_idx: usize, def_idx: us
     state.push_camera_impulse(CameraImpulse {
         trauma_bps: 5_000,
         decay_frames: 14,
-        direction: Vec2Fixed::from_raw(0, -penance_contracts::FIXED_ONE),
+        direction: Vec2Fixed::from_raw(0, -exoshell_contracts::FIXED_ONE),
     });
 }
 
 #[inline]
 pub(crate) fn add_override(f: &mut crate::state::FighterState, delta: u16) {
-    f.penance_millistocks = f
-        .penance_millistocks
+    f.override_millistocks = f
+        .override_millistocks
         .saturating_add(delta)
-        .min(PENANCE_MAX_MILLISTOCKS);
+        .min(OVERRIDE_MAX_MILLISTOCKS);
 }
 
 #[inline]

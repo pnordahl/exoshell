@@ -1,4 +1,4 @@
-name: PENANCE Phase 0 Determinism & Schema CI
+name: EXOSHELL Phase 0 Determinism & Schema CI
 
 on:
   push:

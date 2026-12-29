@@ -284,18 +284,18 @@ def validate_fighter(path: Path, fighter_schema: dict[str, Any], move_schema: di
 
         # Resource bounds
         oc_cost = move.get("overclock_cost_millicells", 0)
-        pen_cost = move.get("penance_cost_millistocks", 0)
+        pen_cost = move.get("override_cost_millistocks", 0)
         if not _is_int(oc_cost) or not (0 <= oc_cost <= 6000):
             errors.append(f"{ctx}: overclock_cost_millicells ({oc_cost}) must be in 0..=6000")
         if not _is_int(pen_cost) or not (0 <= pen_cost <= 3000):
-            errors.append(f"{ctx}: penance_cost_millistocks ({pen_cost}) must be in 0..=3000")
+            errors.append(f"{ctx}: override_cost_millistocks ({pen_cost}) must be in 0..=3000")
 
         # Invariant 3: invulnerable frames require explicit resource cost
         invuln = move.get("invulnerable_windows", [])
         if isinstance(invuln, list) and len(invuln) > 0:
             if oc_cost < 2000 and pen_cost < 1000:
                 errors.append(
-                    f"{ctx}: invulnerable_windows require overclock_cost_millicells >= 2000 or penance_cost_millistocks >= 1000"
+                    f"{ctx}: invulnerable_windows require overclock_cost_millicells >= 2000 or override_cost_millistocks >= 1000"
                 )
 
         # Invariant 4: throw hitboxes must be ground_only and not air_only

@@ -271,7 +271,7 @@ def run_self_test() -> int:
                     "    on_block_adv: -1",
                     "    damage: 300",
                     "    overclock_cost_millicells: 0",
-                    "    penance_cost_millistocks: 0",
+                    "    override_cost_millistocks: 0",
                     "    cancel_windows: []",
                     "    hitbox_keyframes: []",
                     "    hurtbox_keyframes: []",

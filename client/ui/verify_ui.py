@@ -368,20 +368,20 @@ def verify_project_and_mock() -> List[str]:
     else:
         for i, f in enumerate(fighters):
             oc = int(f["overclock_millicells"])
-            pen = int(f["penance_millistocks"])
+            pen = int(f["override_millistocks"])
             if not (0 <= oc <= 6000):
                 errors.append(f"mock fighter[{i}] overclock_millicells out of range: {oc}")
             if not (0 <= pen <= 3000):
-                errors.append(f"mock fighter[{i}] penance_millistocks out of range: {pen}")
+                errors.append(f"mock fighter[{i}] override_millistocks out of range: {pen}")
         # Check derived HUD metrics on the frozen Phase 0 mock fixture
         timer_sec = int(mock["round_timer_frames"]) // 60
         if timer_sec != 95:
             errors.append(f"sample_frame_snapshot.json: expected 95s timer, got {timer_sec}")
         if int(fighters[0]["overclock_millicells"]) // 1000 != 4:
             errors.append("sample_frame_snapshot.json: expected P1 4 full Overclock cells")
-        if int(fighters[0]["penance_millistocks"]) // 1000 != 1:
+        if int(fighters[0]["override_millistocks"]) // 1000 != 1:
             errors.append("sample_frame_snapshot.json: expected P1 1 full Override stock (LV1 ready)")
-        if int(fighters[1]["penance_millistocks"]) // 1000 != 2:
+        if int(fighters[1]["override_millistocks"]) // 1000 != 2:
             errors.append("sample_frame_snapshot.json: expected P2 2 full Override stocks (LV2 ready)")
 
     return errors

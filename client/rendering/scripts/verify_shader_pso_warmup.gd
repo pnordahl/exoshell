@@ -114,7 +114,7 @@ func _process(_delta: float) -> bool:
 						"hp": 10000,
 						"max_hp": 10000,
 						"overclock_millicells": 5000,
-						"penance_millistocks": 1000,
+						"override_millistocks": 1000,
 						"active_hitboxes": [{"left": -65536, "top": 98304, "right": 0, "bottom": 32768}],
 					},
 					{
@@ -131,7 +131,7 @@ func _process(_delta: float) -> bool:
 						"hp": 8600,
 						"max_hp": 9000,
 						"overclock_millicells": 0,
-						"penance_millistocks": 1000,
+						"override_millistocks": 1000,
 						"active_hitboxes": [],
 					},
 				],

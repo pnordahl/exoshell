@@ -128,7 +128,7 @@ impl SnapshotRing {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use penance_contracts::{InputPacket, input_bits};
+    use exoshell_contracts::{InputPacket, input_bits};
     use sim_core::step;
 
     #[test]

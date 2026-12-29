@@ -14,7 +14,7 @@
 pub mod manifest;
 pub mod synth;
 
-use penance_contracts::{
+use exoshell_contracts::{
     BASIS_POINTS_ONE, FrameSnapshot, MAX_SFX_EVENTS, SfxCueId, SfxEvent, TICK_RATE_HZ,
 };
 
@@ -1177,7 +1177,7 @@ impl AudioBackend for ProceduralPcmBackend {
             route,
             asset: ResolvedAudioAsset::ProceduralFallback {
                 manifest_key: route.manifest_key,
-                tier: penance_contracts::AssetTier::L0Greybox,
+                tier: exoshell_contracts::AssetTier::L0Greybox,
                 profile: route.synth,
             },
             playback,
@@ -1201,7 +1201,7 @@ impl AudioBackend for ProceduralPcmBackend {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use penance_contracts::{AssetTier, FIXED_ONE, Vec2Fixed};
+    use exoshell_contracts::{AssetTier, FIXED_ONE, Vec2Fixed};
 
     #[test]
     fn sfx_cue_enum_exhaustiveness_100_percent() {

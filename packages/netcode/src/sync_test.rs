@@ -1,7 +1,7 @@
 //! Deterministic forced rollback sync-test harnesses and two-peer P2P rollback
 //! verification suites (both simulated fault-injected loopback and real OS UDP loopback).
 
-use penance_contracts::{FrameSnapshot, InputPacket, MAX_FIGHTERS, input_bits};
+use exoshell_contracts::{FrameSnapshot, InputPacket, MAX_FIGHTERS, input_bits};
 use sim_core::{GameState, step};
 
 use crate::RollbackError;

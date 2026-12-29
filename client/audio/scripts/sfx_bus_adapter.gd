@@ -8,7 +8,7 @@ class_name ExoshellSfxBusAdapter
 ##
 ## Features:
 ## - Bus topology: `Master` -> `Combat`, `System`, `Ambience`, `Voice`
-## - 100% `SfxCueId` parity with `penance-contracts` & `exoshell-audio` (Rust)
+## - 100% `SfxCueId` parity with `exoshell-contracts` & `exoshell-audio` (Rust)
 ## - `AssetManifest` indirection with zero-file `L0_GREYBOX` procedural PCM fallback
 ## - Priority, per-cue/per-bus polyphony, cooldown gating, rollback-safe frame reset
 ## - `AudioStreamGenerator` procedural placeholder waveform synthesis

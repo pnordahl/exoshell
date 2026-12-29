@@ -7,7 +7,7 @@
 
 use std::collections::BTreeMap;
 
-use penance_contracts::AssetTier;
+use exoshell_contracts::AssetTier;
 
 use crate::SfxRoute;
 use crate::synth::ProceduralSynthProfile;

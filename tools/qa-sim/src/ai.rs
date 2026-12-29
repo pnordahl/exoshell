@@ -7,9 +7,9 @@
 //! - Archetype-aware tactical branches for all 4 vertical-slice fighters
 //!   (`vex-09`, `null-0`, `kiln-4`, `optic-kane`)
 
-use penance_contracts::{
+use exoshell_contracts::{
     FIXED_ONE, FacingDirection, Fnv1a64, InputPacket, MAX_FIGHTERS, OVERCLOCK_CELL_MILLI,
-    PENANCE_STOCK_MILLI, SfxCueId, input_bits, universal_action,
+    OVERRIDE_STOCK_MILLI, SfxCueId, input_bits, universal_action,
 };
 use sim_core::{
     FighterMoveset, GameState, HitHeight, InputMotion, MoveCategory, NO_MOVE_INDEX,
@@ -452,7 +452,7 @@ impl CpuAgent {
             let on_hit = me.move_hit_state == 1;
             if on_hit && self.roll_bps(profile.cancel_confirm_bps) {
                 // Prefer L3/L1 Super cancel if stocked and opponent HP is low or Master+.
-                if self.can_spend_super(me, opp, 3 * PENANCE_STOCK_MILLI, profile)
+                if self.can_spend_super(me, opp, 3 * OVERRIDE_STOCK_MILLI, profile)
                     && let Some(super_idx) = self_ms.find_by_category(MoveCategory::SuperL3)
                     && cur_mv.can_cancel_into(me.action_frame, 1, super_idx)
                 {
@@ -725,7 +725,7 @@ impl CpuAgent {
 
         if opp_vulnerable && dx <= 140_000 && self.roll_bps(profile.whiff_punish_bps) {
             // Level 3 Flatline (especially Critical Flatline below 25% HP!).
-            if self.can_spend_super(me, opp, 3 * PENANCE_STOCK_MILLI, profile)
+            if self.can_spend_super(me, opp, 3 * OVERRIDE_STOCK_MILLI, profile)
                 && let Some(idx_l3) = self_ms.find_by_category(MoveCategory::SuperL3)
                 && let Some(first) = self.enqueue_input_motion(
                     self_ms.moves[idx_l3 as usize].input_motion,
@@ -737,7 +737,7 @@ impl CpuAgent {
                 return InputPacket::new(next_frame, self.player_index, first);
             }
             // Level 1 Flashpoint punish.
-            if self.can_spend_super(me, opp, PENANCE_STOCK_MILLI, profile)
+            if self.can_spend_super(me, opp, OVERRIDE_STOCK_MILLI, profile)
                 && let Some(idx_l1) = self_ms.find_by_category(MoveCategory::SuperL1)
                 && let Some(first) = self.enqueue_input_motion(
                     self_ms.moves[idx_l1 as usize].input_motion,
@@ -826,14 +826,14 @@ impl CpuAgent {
         // Level 1/2/3 Super spend at close range if opponent isn't blocking and HP low.
         if opp.action_id != universal_action::BLOCK_HIGH
             && opp.action_id != universal_action::BLOCK_LOW
-            && self.can_spend_super(me, opp, PENANCE_STOCK_MILLI, profile)
+            && self.can_spend_super(me, opp, OVERRIDE_STOCK_MILLI, profile)
             && self.roll_bps(profile.super_spend_bps / 3)
         {
-            let super_cat = if me.penance_millistocks >= 3 * PENANCE_STOCK_MILLI
+            let super_cat = if me.override_millistocks >= 3 * OVERRIDE_STOCK_MILLI
                 && self_ms.find_by_category(MoveCategory::SuperL3).is_some()
             {
                 MoveCategory::SuperL3
-            } else if me.penance_millistocks >= 2 * PENANCE_STOCK_MILLI
+            } else if me.override_millistocks >= 2 * OVERRIDE_STOCK_MILLI
                 && self_ms.find_by_category(MoveCategory::SuperL2).is_some()
             {
                 MoveCategory::SuperL2
@@ -1062,11 +1062,11 @@ impl CpuAgent {
         cost: u16,
         profile: TierProfile,
     ) -> bool {
-        if me.penance_millistocks < cost || profile.super_spend_bps == 0 {
+        if me.override_millistocks < cost || profile.super_spend_bps == 0 {
             return false;
         }
         // Critical Flatline bonus below 25% HP makes L3 super top priority.
-        if cost >= 3 * PENANCE_STOCK_MILLI && me.hp.saturating_mul(4) <= me.max_hp {
+        if cost >= 3 * OVERRIDE_STOCK_MILLI && me.hp.saturating_mul(4) <= me.max_hp {
             return true;
         }
         opp.hp <= 4_500 || self.tier >= CpuTier::Veteran
@@ -1220,7 +1220,7 @@ fn pick_cancel_target_motion(
             while ti < cw.target_count as usize && ti < cw.target_move_indices.len() {
                 let target_idx = cw.target_move_indices[ti];
                 if let Some(target_mv) = self_ms.get_move(target_idx) {
-                    let can_afford = target_mv.penance_cost_millistocks <= me.penance_millistocks
+                    let can_afford = target_mv.override_cost_millistocks <= me.override_millistocks
                         && (target_mv.overclock_cost_millicells == 0
                             || (me.in_meltdown == 0
                                 && me.overclock_millicells
@@ -1465,18 +1465,18 @@ where
             prev_p2_melt = snap.fighters[1].in_meltdown;
 
             // Detect Super meter spend (>= 1 stock drop in a single tick).
-            if prev_p1_pen.saturating_sub(snap.fighters[0].penance_millistocks)
-                >= PENANCE_STOCK_MILLI
+            if prev_p1_pen.saturating_sub(snap.fighters[0].override_millistocks)
+                >= OVERRIDE_STOCK_MILLI
             {
                 p1_supers += 1;
             }
-            if prev_p2_pen.saturating_sub(snap.fighters[1].penance_millistocks)
-                >= PENANCE_STOCK_MILLI
+            if prev_p2_pen.saturating_sub(snap.fighters[1].override_millistocks)
+                >= OVERRIDE_STOCK_MILLI
             {
                 p2_supers += 1;
             }
-            prev_p1_pen = snap.fighters[0].penance_millistocks;
-            prev_p2_pen = snap.fighters[1].penance_millistocks;
+            prev_p1_pen = snap.fighters[0].override_millistocks;
+            prev_p2_pen = snap.fighters[1].override_millistocks;
 
             // Detect Perfect Deflect transitions.
             if snap.fighters[0].action_id == universal_action::PERFECT_DEFLECT

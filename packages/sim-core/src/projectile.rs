@@ -13,7 +13,7 @@ use crate::state::{
     GameState, PERFECT_DEFLECT_FREEZE_FRAMES, PERFECT_DEFLECT_WINDOW_FRAMES,
     STAGE_HALF_WIDTH_FIXED, THROW_INVULN_GRACE_FRAMES, sim_action,
 };
-use penance_contracts::{
+use exoshell_contracts::{
     BoxBounds, CameraImpulse, FIXED_ONE, FacingDirection, Fnv1a64, MAX_FIGHTERS,
     OVERCLOCK_MAX_MILLICELLS, PERFECT_DEFLECT_RESTORE_MILLICELLS, SfxCueId, SfxEvent, Vec2Fixed,
     VfxEffectId, VfxEvent, input_bits, universal_action,
@@ -155,7 +155,7 @@ pub struct ProjectileEntity {
     /// Hitstop / blockstop freeze frames applied to opponent on connect.
     pub hitstop_frames: u16,
     /// Override meter gained by owner on connect (milli-stocks).
-    pub penance_gain_millistocks: u16,
+    pub override_gain_millistocks: u16,
     /// Combo hitstun decay in basis points (`>= 1200`).
     pub hitstun_decay_bps: u16,
     /// Countdown before `PendingSpawn` transitions to `Active`.
@@ -198,7 +198,7 @@ impl ProjectileEntity {
         hitstun_frames: 0,
         blockstun_frames: 0,
         hitstop_frames: 0,
-        penance_gain_millistocks: 0,
+        override_gain_millistocks: 0,
         hitstun_decay_bps: 1_500,
         spawn_delay_frames: 0,
         kind: ProjectileKind::None,
@@ -268,7 +268,7 @@ impl ProjectileEntity {
         hasher.write_u16(self.hitstun_frames);
         hasher.write_u16(self.blockstun_frames);
         hasher.write_u16(self.hitstop_frames);
-        hasher.write_u16(self.penance_gain_millistocks);
+        hasher.write_u16(self.override_gain_millistocks);
         hasher.write_u16(self.hitstun_decay_bps);
         hasher.write_u16(self.spawn_delay_frames);
         hasher.write_u8(self.kind as u8);
@@ -380,7 +380,7 @@ pub fn spawn_move_projectile(state: &mut GameState, owner_idx: usize, mv: &MoveD
                 hitstun_frames: hitstun,
                 blockstun_frames: blockstun,
                 hitstop_frames: hitstop,
-                penance_gain_millistocks: mv.penance_gain_millistocks,
+                override_gain_millistocks: mv.override_gain_millistocks,
                 hitstun_decay_bps: decay,
                 spawn_delay_frames: 0,
                 kind: ProjectileKind::ArcBolt,
@@ -429,7 +429,7 @@ pub fn spawn_move_projectile(state: &mut GameState, owner_idx: usize, mv: &MoveD
                 hitstun_frames: hitstun.max(20),
                 blockstun_frames: blockstun.max(16),
                 hitstop_frames: hitstop,
-                penance_gain_millistocks: mv.penance_gain_millistocks / 2,
+                override_gain_millistocks: mv.override_gain_millistocks / 2,
                 hitstun_decay_bps: decay,
                 spawn_delay_frames: 0,
                 kind: ProjectileKind::ArcBolt,
@@ -449,8 +449,8 @@ pub fn spawn_move_projectile(state: &mut GameState, owner_idx: usize, mv: &MoveD
             bolt2.entity_id = id2;
             bolt2.damage = dmg_second;
             bolt2.chip_damage = chip_second;
-            bolt2.penance_gain_millistocks =
-                mv.penance_gain_millistocks - (mv.penance_gain_millistocks / 2);
+            bolt2.override_gain_millistocks =
+                mv.override_gain_millistocks - (mv.override_gain_millistocks / 2);
             bolt2.phase = ProjectilePhase::PendingSpawn;
             bolt2.spawn_delay_frames = ARC_BOLT_EX_SECOND_BOLT_DELAY;
             bolt2.bounds = BoxBounds::ZERO;
@@ -498,7 +498,7 @@ pub fn spawn_move_projectile(state: &mut GameState, owner_idx: usize, mv: &MoveD
                 hitstun_frames: 16,
                 blockstun_frames: 12,
                 hitstop_frames: 6,
-                penance_gain_millistocks: 40,
+                override_gain_millistocks: 40,
                 hitstun_decay_bps: decay,
                 spawn_delay_frames: 0,
                 kind: ProjectileKind::ThermalVent,
@@ -573,7 +573,7 @@ pub fn spawn_move_projectile(state: &mut GameState, owner_idx: usize, mv: &MoveD
                 hitstun_frames: hitstun.max(20),
                 blockstun_frames: blockstun.max(14),
                 hitstop_frames: hitstop,
-                penance_gain_millistocks: mv.penance_gain_millistocks,
+                override_gain_millistocks: mv.override_gain_millistocks,
                 hitstun_decay_bps: decay,
                 spawn_delay_frames: 0,
                 kind: ProjectileKind::ScanlineBeam,
@@ -638,7 +638,7 @@ pub fn spawn_move_projectile(state: &mut GameState, owner_idx: usize, mv: &MoveD
                 hitstun_frames: if is_ex { 28 } else { 24 },
                 blockstun_frames: if is_ex { 20 } else { 16 },
                 hitstop_frames: 12,
-                penance_gain_millistocks: 120,
+                override_gain_millistocks: 120,
                 hitstun_decay_bps: 1_600,
                 spawn_delay_frames: 0,
                 kind: ProjectileKind::SurveyTrap,
@@ -1189,7 +1189,10 @@ fn apply_projectile_connection(
         }
         state.fighters[def_idx].pushback_vx = pushback_dir(p.facing, push_mag);
 
-        add_override(&mut state.fighters[atk_idx], p.penance_gain_millistocks / 2);
+        add_override(
+            &mut state.fighters[atk_idx],
+            p.override_gain_millistocks / 2,
+        );
         add_override(&mut state.fighters[def_idx], 30);
 
         state.push_vfx(VfxEvent {
@@ -1281,7 +1284,7 @@ fn apply_projectile_connection(
     state.fighters[def_idx].hitstop_remaining = p.hitstop_frames;
     state.fighters[def_idx].pushback_vx = pushback_dir(p.facing, p.pushback);
 
-    add_override(&mut state.fighters[atk_idx], p.penance_gain_millistocks);
+    add_override(&mut state.fighters[atk_idx], p.override_gain_millistocks);
     add_override(&mut state.fighters[def_idx], (final_damage / 12) as u16);
 
     let vfx_id = if final_damage >= 850 || counter_hit {

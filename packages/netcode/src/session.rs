@@ -8,7 +8,7 @@
 //! Strictly zero floats, zero `HashMap`/`HashSet`, and zero heap allocations in
 //! all steady-state tick/poll/rollback paths.
 
-use penance_contracts::{FrameSnapshot, InputPacket, MAX_FIGHTERS};
+use exoshell_contracts::{FrameSnapshot, InputPacket, MAX_FIGHTERS};
 use sim_core::{GameState, step};
 
 use crate::RollbackError;

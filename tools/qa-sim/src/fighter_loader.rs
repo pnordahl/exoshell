@@ -29,7 +29,7 @@ pub struct MoveDefinition {
     /// Overclock cost in milli-cells (`0..=6000`).
     pub overclock_cost_millicells: u16,
     /// EXOSHELL cost in milli-stocks (`0..=3000`).
-    pub penance_cost_millistocks: u16,
+    pub override_cost_millistocks: u16,
     /// SFX cue name if present.
     pub sfx_cue: Option<String>,
 }
@@ -248,7 +248,7 @@ struct MoveBuilder {
     total_frames: Option<u16>,
     damage: Option<i32>,
     overclock_cost_millicells: u16,
-    penance_cost_millistocks: u16,
+    override_cost_millistocks: u16,
     sfx_cue: Option<String>,
 }
 
@@ -276,8 +276,8 @@ impl MoveBuilder {
             "overclock_cost_millicells" => {
                 self.overclock_cost_millicells = parse_u16(val, key, path, line_no)?;
             }
-            "penance_cost_millistocks" => {
-                self.penance_cost_millistocks = parse_u16(val, key, path, line_no)?;
+            "override_cost_millistocks" => {
+                self.override_cost_millistocks = parse_u16(val, key, path, line_no)?;
             }
             "sfx_cue" => self.sfx_cue = Some(unquote(val)),
             _ => {}
@@ -326,7 +326,7 @@ impl MoveBuilder {
             total_frames: total,
             damage: self.damage.unwrap_or(0),
             overclock_cost_millicells: self.overclock_cost_millicells,
-            penance_cost_millistocks: self.penance_cost_millistocks,
+            override_cost_millistocks: self.override_cost_millistocks,
             sfx_cue: self.sfx_cue,
         })
     }

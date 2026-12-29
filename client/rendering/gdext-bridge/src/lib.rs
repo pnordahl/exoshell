@@ -13,14 +13,14 @@ pub mod telemetry;
 
 use std::net::SocketAddr;
 
+use exoshell_contracts::{
+    BoxBounds, CameraImpulse, FighterSnapshot, FrameSnapshot, InputPacket, SfxEvent, Vec2Fixed,
+    VfxEvent,
+};
 use exoshell_netcode::{
     P2PSession, RollbackError, SessionConfig, SessionState, SessionStats, UdpPeerSocket,
 };
 use godot::prelude::*;
-use penance_contracts::{
-    BoxBounds, CameraImpulse, FighterSnapshot, FrameSnapshot, InputPacket, SfxEvent, Vec2Fixed,
-    VfxEvent,
-};
 use qa_sim::ai::{CpuAgent, CpuTier};
 use sim_core::{FighterMoveset, GameState, default_moveset, step_with_movesets};
 use telemetry::{
@@ -654,13 +654,13 @@ impl ExoshellSimBridge {
     /// Return fighter Override Super Gauge in milli-stocks (`0..=3000`).
     #[func]
     pub fn get_fighter_override_millistocks(&self, player_index: i64) -> i64 {
-        i64::from(self.core.fighter(player_index).penance_millistocks)
+        i64::from(self.core.fighter(player_index).override_millistocks)
     }
 
     /// Return fighter Override Super Gauge in stock units (`0.0..=3.0`).
     #[func]
     pub fn get_fighter_override_stocks(&self, player_index: i64) -> f32 {
-        override_millistocks_to_stocks(self.core.fighter(player_index).penance_millistocks)
+        override_millistocks_to_stocks(self.core.fighter(player_index).override_millistocks)
     }
 
     /// Return `true` when fighter is currently in Thermal Meltdown.
@@ -866,8 +866,7 @@ fn fighter_to_dict(f: &FighterSnapshot) -> VarDictionary {
     let _ = d.insert("action_frame", i64::from(f.action_frame));
     let _ = d.insert("hitstop_remaining", i64::from(f.hitstop_remaining));
     let _ = d.insert("overclock_millicells", i64::from(f.overclock_millicells));
-    let _ = d.insert("penance_millistocks", i64::from(f.penance_millistocks));
-    let _ = d.insert("override_millistocks", i64::from(f.penance_millistocks));
+    let _ = d.insert("override_millistocks", i64::from(f.override_millistocks));
     let _ = d.insert("meltdown_timer", i64::from(f.meltdown_timer));
     let _ = d.insert("hp", i64::from(f.hp));
     let _ = d.insert("max_hp", i64::from(f.max_hp));
@@ -1012,7 +1011,7 @@ fn snapshot_to_dict(snap: &FrameSnapshot) -> VarDictionary {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use penance_contracts::{
+    use exoshell_contracts::{
         MELTDOWN_DURATION_FRAMES, OVERCLOCK_MAX_MILLICELLS, SfxCueId, input_bits, universal_action,
     };
 

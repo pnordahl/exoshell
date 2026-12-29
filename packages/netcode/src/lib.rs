@@ -27,7 +27,7 @@ pub mod snapshot;
 pub mod sync_test;
 pub mod transport;
 
-use penance_contracts::{FrameSnapshot, InputPacket, MAX_FIGHTERS};
+use exoshell_contracts::{FrameSnapshot, InputPacket, MAX_FIGHTERS};
 use sim_core::{GameState, step};
 
 pub use input_queue::{DEFAULT_INPUT_QUEUE_CAPACITY, InputQueue};
@@ -218,7 +218,7 @@ impl<const DEPTH: usize> RollbackSession<DEPTH> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use penance_contracts::input_bits;
+    use exoshell_contracts::input_bits;
 
     #[test]
     fn forced_7_frame_rollback_sync_test_10000_frames_zero_desyncs() {

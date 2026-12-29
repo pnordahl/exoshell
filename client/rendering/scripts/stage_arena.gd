@@ -138,7 +138,7 @@ func set_fighter_showcase_pose(
 				"hp": 10000,
 				"max_hp": 10000,
 				"overclock_millicells": 6000,
-				"penance_millistocks": 3000,
+				"override_millistocks": 3000,
 			},
 			{
 				"fighter_id": p2_id,
@@ -154,7 +154,7 @@ func set_fighter_showcase_pose(
 				"hp": 11500,
 				"max_hp": 11500,
 				"overclock_millicells": 6000,
-				"penance_millistocks": 3000,
+				"override_millistocks": 3000,
 			},
 		],
 		"vfx_events": [],

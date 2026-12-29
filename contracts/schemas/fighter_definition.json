@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://penance.local/contracts/schemas/fighter_definition.json",
+  "$id": "https://exoshell.local/contracts/schemas/fighter_definition.json",
   "title": "FighterDefinition",
   "description": "Top-level declarative fighter specification schema (data/fighters/<id>/fighter.yaml).",
   "type": "object",

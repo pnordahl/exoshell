@@ -6,16 +6,23 @@ version = 4
 name = "exoshell-audio"
 version = "0.1.0"
 dependencies = [
- "penance-contracts",
+ "exoshell-contracts",
+]
+
+[[package]]
+name = "exoshell-contracts"
+version = "0.1.0"
+dependencies = [
+ "serde",
 ]
 
 [[package]]
 name = "exoshell-gdext-bridge"
 version = "0.1.0"
 dependencies = [
+ "exoshell-contracts",
  "exoshell-netcode",
  "godot",
- "penance-contracts",
  "sim-core",
  "sim-runner",
 ]
@@ -24,7 +31,7 @@ dependencies = [
 name = "exoshell-netcode"
 version = "0.1.0"
 dependencies = [
- "penance-contracts",
+ "exoshell-contracts",
  "sim-core",
 ]
 
@@ -142,13 +149,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a846cbc04412cf509efcd8f3694b114fc700a035fb5a37f21517f9fb019f1ebc"
 
 [[package]]
-name = "penance-contracts"
-version = "0.1.0"
-dependencies = [
- "serde",
-]
-
-[[package]]
 name = "proc-macro2"
 version = "1.0.112"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -200,15 +200,15 @@ dependencies = [
 name = "sim-core"
 version = "0.1.0"
 dependencies = [
- "penance-contracts",
+ "exoshell-contracts",
 ]
 
 [[package]]
 name = "sim-runner"
 version = "0.1.0"
 dependencies = [
+ "exoshell-contracts",
  "exoshell-netcode",
- "penance-contracts",
  "sim-core",
 ]
 

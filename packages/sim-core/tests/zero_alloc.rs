@@ -4,7 +4,7 @@
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
-use penance_contracts::{InputPacket, PENANCE_MAX_MILLISTOCKS, input_bits};
+use exoshell_contracts::{InputPacket, OVERRIDE_MAX_MILLISTOCKS, input_bits};
 use sim_core::{
     FighterMoveset, GameState, MAX_GAME_STATE_BYTES, decode_super_freeze_from_snapshot, step,
     step_with_movesets,
@@ -124,7 +124,7 @@ fn zero_heap_allocations_across_10000_ticks_and_yaml_parse() {
     // 3. Phase 2 zero-alloc proof: OPTIC KANE vs NULL-0 exercising Survey Trap,
     //    Scanline Beam detonation, Air Vector Drop, Air Synapse Shredder, and L3 Super Freeze.
     let mut gs_p2 = GameState::new_match_with_movesets(&kane, &null);
-    gs_p2.fighters[0].penance_millistocks = PENANCE_MAX_MILLISTOCKS;
+    gs_p2.fighters[0].override_millistocks = OVERRIDE_MAX_MILLISTOCKS;
     for frame in 1..=2_000u64 {
         let p1 = match frame % 45 {
             1 => input_bits::DOWN,

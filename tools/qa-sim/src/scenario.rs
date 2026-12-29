@@ -9,7 +9,7 @@
 //! - Thermal Meltdown exhaustion & 600-frame recovery cycle
 //! - Override Super L1 / L2 / L3 motion sequences (`236236P`, `236236K`, `214214P`)
 
-use penance_contracts::{InputPacket, MAX_FIGHTERS, input_bits};
+use exoshell_contracts::{InputPacket, MAX_FIGHTERS, input_bits};
 
 /// Deterministic 64-bit SplitMix64 mixing step (zero floats, zero allocations).
 #[inline]

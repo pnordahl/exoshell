@@ -4,7 +4,7 @@
 //! metallic clangs, pneumatic dashes, meltdown sirens/steam, super swells) directly in memory
 //! so Phase 1 greybox builds have zero missing external audio file dependencies.
 
-use penance_contracts::{BASIS_POINTS_ONE, FIXED_ONE};
+use exoshell_contracts::{BASIS_POINTS_ONE, FIXED_ONE};
 
 /// Default arena half-width in world units used to normalize Q16.16 emitter X to stereo pan.
 pub const ARENA_PAN_HALF_WIDTH_UNITS: i32 = 8;
@@ -53,7 +53,7 @@ impl WaveformKind {
     }
 }
 
-/// Complete procedural synthesis profile for a single [`penance_contracts::SfxCueId`].
+/// Complete procedural synthesis profile for a single [`exoshell_contracts::SfxCueId`].
 ///
 /// All parameters are fixed integers so profiles are `const`-constructible, `Copy`,
 /// and auditable without floating-point drift.
@@ -102,7 +102,7 @@ impl ProceduralSynthProfile {
     }
 }
 
-/// Resolved presentation-boundary mix parameters derived from an [`penance_contracts::SfxEvent`].
+/// Resolved presentation-boundary mix parameters derived from an [`exoshell_contracts::SfxEvent`].
 #[derive(Copy, Clone, Debug, PartialEq)]
 pub struct ResolvedPlaybackParams {
     /// Input intensity clamped to `0..=10_000` basis points.

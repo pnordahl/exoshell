@@ -1,16 +1,16 @@
-# PENANCE — Antigravity Control Plane Rules
+# EXOSHELL — Antigravity Control Plane Rules
 
-These rules govern every autonomous agent, `/swarm` worker, and human contributor operating inside the **PENANCE** monorepo.
+These rules govern every autonomous agent, `/swarm` worker, and human contributor operating inside the **EXOSHELL** monorepo.
 
 ---
 
-## 1. Absolute Determinism Enforcement (`/packages/sim-core/` & `/contracts/penance-contracts/`)
+## 1. Absolute Determinism Enforcement (`/packages/sim-core/` & `/contracts/exoshell-contracts/`)
 
 - **Zero Floating-Point Arithmetic:**
-  - Every crate inside `/packages/sim-core/` and `/contracts/penance-contracts/` MUST declare `#![deny(clippy::float_arithmetic)]` and `#![deny(clippy::float_cmp)]`.
+  - Every crate inside `/packages/sim-core/` and `/contracts/exoshell-contracts/` MUST declare `#![deny(clippy::float_arithmetic)]` and `#![deny(clippy::float_cmp)]`.
   - Never use `f32` or `f64` types, casts, or intrinsics anywhere in simulation logic or frozen contracts.
   - Use Q16.16 signed fixed-point integers (`Vec2Fixed` / `FixedQ16`) for all spatial coordinates, velocities, and bounding boxes.
-  - Use integer milli-cells (`0..=6000`) for Overclock, integer milli-stocks (`0..=3000`) for Penance, and integer basis points (`0..=10000`) for intensity/trauma.
+  - Use integer milli-cells (`0..=6000`) for Overclock, integer milli-stocks (`0..=3000`) for Override, and integer basis points (`0..=10000`) for intensity/trauma.
 - **Zero Heap Allocations Inside the 60 FPS Tick Loop:**
   - No `malloc`, `Box::new`, `Vec::push`, `String::from`, or dynamic container resizing inside `step(...)` or snapshot extraction.
   - `GameState` MUST remain a flat `Copy + #[repr(C)]` POD struct with compile-time assertion `size_of::<GameState>() <= 65_536`.
@@ -27,8 +27,8 @@ Agents MUST ONLY edit files inside their assigned workstream directory:
 | Workstream | Exclusive Directory | Permitted Read Dependencies |
 | :--- | :--- | :--- |
 | **WS0 (Frozen Contracts)** | `/contracts/` | **LOCKED.** Any edit requires explicit human Technical Director approval via Agent Manager Inbox. |
-| **WS1 (Sim Core)** | `/packages/sim-core/` | `/contracts/penance-contracts/` only. Never imports Godot, rendering, audio, or networking crates. |
-| **WS2 (Rollback Netcode)** | `/packages/netcode/` | `/contracts/penance-contracts/`, `/packages/sim-core/`. |
+| **WS1 (Sim Core)** | `/packages/sim-core/` | `/contracts/exoshell-contracts/` only. Never imports Godot, rendering, audio, or networking crates. |
+| **WS2 (Rollback Netcode)** | `/packages/netcode/` | `/contracts/exoshell-contracts/`, `/packages/sim-core/`. |
 | **WS3 (Fighter Data)** | `/data/fighters/<fighter-id>/` | `/contracts/schemas/`. Parallel fighter workers touch strictly distinct `<fighter-id>/` folders. |
 | **WS4 (Rendering & GDExt)** | `/client/rendering/` | `/contracts/`, `/packages/sim-core/` (via C-ABI / GDExtension bridge only; never mutates sim state directly). |
 | **WS5 (Audio Experience)** | `/client/audio/` | `/contracts/` (`SfxEvent`, `SfxCueId`). Wave 1 targets Godot native audio buses behind a thin adapter (FMOD/Wwise swap-ready). |

@@ -6,10 +6,10 @@
 
 #![forbid(unsafe_code)]
 
-use penance_contracts::{
+use exoshell_contracts::{
     BASIS_POINTS_ONE, BoxBounds, CameraImpulse, FIXED_ONE, FacingDirection, FighterSnapshot,
     FrameSnapshot, MAX_ACTIVE_HITBOXES, MAX_ACTIVE_HURTBOXES, MAX_CAMERA_IMPULSES, MAX_FIGHTERS,
-    MAX_SFX_EVENTS, MAX_VFX_EVENTS, OVERCLOCK_CELL_MILLI, PENANCE_STOCK_MILLI, SfxCueId, SfxEvent,
+    MAX_SFX_EVENTS, MAX_VFX_EVENTS, OVERCLOCK_CELL_MILLI, OVERRIDE_STOCK_MILLI, SfxCueId, SfxEvent,
     Vec2Fixed, VfxEffectId, VfxEvent, universal_action,
 };
 
@@ -128,7 +128,7 @@ pub fn overclock_millicells_to_cells(millicells: u16) -> f32 {
 /// Convert Override milli-stocks (`0..=3_000`) into stock units (`0.0..=3.0`).
 #[inline]
 pub fn override_millistocks_to_stocks(millistocks: u16) -> f32 {
-    f32::from(millistocks) / f32::from(PENANCE_STOCK_MILLI)
+    f32::from(millistocks) / f32::from(OVERRIDE_STOCK_MILLI)
 }
 
 /// Compute clamped `[0.0, 1.0]` health ratio without dividing by zero.

@@ -15,7 +15,7 @@ signal quit_match_requested()
 const MOCK_REL_PATH := "../contracts/mocks/sample_frame_snapshot.json"
 const FrameMeterStripScript = preload("res://ui/scripts/frame_meter_strip.gd")
 
-# Frozen Phase 0 contract constants (/contracts/penance-contracts/src/lib.rs)
+# Frozen Phase 0 contract constants (/contracts/exoshell-contracts/src/lib.rs)
 const CONTRACT_VERSION := 1
 const TICK_RATE_HZ := 60
 const OVERCLOCK_MAX_MILLICELLS := 6000
@@ -28,7 +28,7 @@ const MELTDOWN_DURATION_FRAMES := 600
 const SYSTEM_LOCKOUT_DURATION_FRAMES := 82
 const ROUNDS_TO_WIN := 2
 
-# Universal Action IDs (/contracts/penance-contracts/src/lib.rs::universal_action)
+# Universal Action IDs (/contracts/exoshell-contracts/src/lib.rs::universal_action)
 const ACTION_IDLE := 0
 const ACTION_BLOCK_HIGH := 7
 const ACTION_BLOCK_LOW := 8
@@ -451,7 +451,7 @@ func _build_snapshot_from_bridge_getters(bridge: Node) -> Dictionary:
 			"action_frame": action_frame,
 			"hitstop_remaining": hitstop,
 			"overclock_millicells": oc,
-			"penance_millistocks": pen,
+			"override_millistocks": pen,
 			"meltdown_timer": meltdown_timer,
 			"hp": hp,
 			"max_hp": max_hp,
@@ -520,7 +520,7 @@ func _embedded_fallback_snapshot() -> Dictionary:
 				"action_frame": 6,
 				"hitstop_remaining": 10,
 				"overclock_millicells": 4000,
-				"penance_millistocks": 1250,
+				"override_millistocks": 1250,
 				"meltdown_timer": 0,
 				"hp": 9400,
 				"max_hp": 10000,
@@ -537,7 +537,7 @@ func _embedded_fallback_snapshot() -> Dictionary:
 				"action_frame": 1,
 				"hitstop_remaining": 10,
 				"overclock_millicells": 5000,
-				"penance_millistocks": 2000,
+				"override_millistocks": 2000,
 				"meltdown_timer": 0,
 				"hp": 10350,
 				"max_hp": 11500,
@@ -712,7 +712,7 @@ func _apply_override_gauge(
 	lv2_label: Label,
 	lv3_label: Label
 ) -> void:
-	var millistocks := clampi(int(fighter.get("override_millistocks", fighter.get("penance_millistocks", 0))), 0, OVERRIDE_MAX_MILLISTOCKS)
+	var millistocks := clampi(int(fighter.get("override_millistocks", 0)), 0, OVERRIDE_MAX_MILLISTOCKS)
 	var full_stocks := millistocks / OVERRIDE_STOCK_MILLI
 	var partial_milli := millistocks % OVERRIDE_STOCK_MILLI
 	if full_stocks >= OVERRIDE_STOCK_COUNT:

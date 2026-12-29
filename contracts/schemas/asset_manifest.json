@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://penance.local/contracts/schemas/asset_manifest.json",
+  "$id": "https://exoshell.local/contracts/schemas/asset_manifest.json",
   "title": "AssetManifest",
   "description": "Decoupled presentation asset manifest supporting L0_GREYBOX through L4_FINAL with glTF 2.0 defaults and 04-aaa-art-pipeline.md technical budgets.",
   "type": "object",

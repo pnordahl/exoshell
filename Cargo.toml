@@ -1,7 +1,7 @@
 [workspace]
 resolver = "3"
 members = [
-    "contracts/penance-contracts",
+    "contracts/exoshell-contracts",
     "packages/sim-core",
     "packages/netcode",
     "client/rendering/gdext-bridge",

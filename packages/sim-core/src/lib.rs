@@ -51,9 +51,9 @@ pub use state::{
 mod tests {
     use super::*;
     use core::mem::size_of;
-    use penance_contracts::{
+    use exoshell_contracts::{
         FIXED_ONE, FacingDirection, InputPacket, MELTDOWN_DURATION_FRAMES,
-        OVERCLOCK_MAX_MILLICELLS, PENANCE_MAX_MILLISTOCKS, PERFECT_DEFLECT_RESTORE_MILLICELLS,
+        OVERCLOCK_MAX_MILLICELLS, OVERRIDE_MAX_MILLISTOCKS, PERFECT_DEFLECT_RESTORE_MILLICELLS,
         SfxCueId, input_bits, universal_action,
     };
 
@@ -62,7 +62,7 @@ mod tests {
         count: u64,
         p1: u16,
         p2: u16,
-    ) -> penance_contracts::FrameSnapshot {
+    ) -> exoshell_contracts::FrameSnapshot {
         let mut last = gs.to_snapshot();
         for _ in 0..count {
             let f = gs.frame_number + 1;
@@ -404,7 +404,7 @@ mod tests {
         let mut gs = GameState::new_match(1, 3);
         gs.fighters[0].position.x = -45_000;
         gs.fighters[1].position.x = 45_000;
-        gs.fighters[0].penance_millistocks = PENANCE_MAX_MILLISTOCKS;
+        gs.fighters[0].override_millistocks = OVERRIDE_MAX_MILLISTOCKS;
         // Put Vex-09 below 25% HP to test Critical Flatline (4,500 dmg) on Level 3 Super!
         gs.fighters[0].hp = 2_000;
         let p2_hp_before = gs.fighters[1].hp;
@@ -415,7 +415,7 @@ mod tests {
         run_frames(&mut gs, 1, input_bits::DOWN, 0);
         let activate_snap = run_frames(&mut gs, 1, input_bits::LEFT | input_bits::HK, 0);
 
-        assert_eq!(activate_snap.fighters[0].penance_millistocks, 0);
+        assert_eq!(activate_snap.fighters[0].override_millistocks, 0);
         assert!(
             activate_snap.sfx_events[..activate_snap.sfx_event_count as usize]
                 .iter()
@@ -593,12 +593,12 @@ mod tests {
 
         // Override Super Gauge persists across round boundaries (GDD §4.3)
         let mut gs_round = GameState::new_match(1, 3);
-        gs_round.fighters[0].penance_millistocks = 2_400;
+        gs_round.fighters[0].override_millistocks = 2_400;
         gs_round.fighters[0].hp = 1_500;
         gs_round.fighters[0].overclock_millicells = 500;
         gs_round.start_next_round(default_moveset(1), default_moveset(3));
         assert_eq!(gs_round.round_number, 2);
-        assert_eq!(gs_round.fighters[0].penance_millistocks, 2_400);
+        assert_eq!(gs_round.fighters[0].override_millistocks, 2_400);
         assert_eq!(gs_round.fighters[0].hp, gs_round.fighters[0].max_hp);
         assert_eq!(
             gs_round.fighters[0].overclock_millicells,
@@ -610,12 +610,12 @@ mod tests {
     fn level1_and_level2_override_supers_and_kiln4_armor_and_command_grab() {
         // Level 1 Flashpoint (236236_P -> 1,000 mS)
         let mut gs_l1 = GameState::new_match(1, 3);
-        gs_l1.fighters[0].penance_millistocks = 1_000;
+        gs_l1.fighters[0].override_millistocks = 1_000;
         run_frames(&mut gs_l1, 1, input_bits::DOWN, 0);
         run_frames(&mut gs_l1, 1, input_bits::RIGHT, 0);
         run_frames(&mut gs_l1, 1, input_bits::DOWN, 0);
         let snap_l1 = run_frames(&mut gs_l1, 1, input_bits::RIGHT | input_bits::LP, 0);
-        assert_eq!(snap_l1.fighters[0].penance_millistocks, 0);
+        assert_eq!(snap_l1.fighters[0].override_millistocks, 0);
         assert!(
             snap_l1.sfx_events[..snap_l1.sfx_event_count as usize]
                 .iter()
@@ -624,12 +624,12 @@ mod tests {
 
         // Level 2 Root Override (214214_P -> 2,000 mS)
         let mut gs_l2 = GameState::new_match(1, 3);
-        gs_l2.fighters[0].penance_millistocks = 2_000;
+        gs_l2.fighters[0].override_millistocks = 2_000;
         run_frames(&mut gs_l2, 1, input_bits::DOWN, 0);
         run_frames(&mut gs_l2, 1, input_bits::LEFT, 0);
         run_frames(&mut gs_l2, 1, input_bits::DOWN, 0);
         let snap_l2 = run_frames(&mut gs_l2, 1, input_bits::LEFT | input_bits::MP, 0);
-        assert_eq!(snap_l2.fighters[0].penance_millistocks, 0);
+        assert_eq!(snap_l2.fighters[0].override_millistocks, 0);
         assert!(
             snap_l2.sfx_events[..snap_l2.sfx_event_count as usize]
                 .iter()
@@ -736,13 +736,13 @@ mod tests {
     // Rekka/Phase Drift, and L1-L3 Super Freeze Camera Hooks
     // -----------------------------------------------------------------------
 
-    fn input_qcf_p(gs: &mut GameState, p1_btn: u16) -> penance_contracts::FrameSnapshot {
+    fn input_qcf_p(gs: &mut GameState, p1_btn: u16) -> exoshell_contracts::FrameSnapshot {
         run_frames(gs, 1, input_bits::DOWN, 0);
         run_frames(gs, 1, input_bits::DOWN | input_bits::RIGHT, 0);
         run_frames(gs, 1, input_bits::RIGHT | p1_btn, 0)
     }
 
-    fn input_qcb_p(gs: &mut GameState, p1_btn: u16) -> penance_contracts::FrameSnapshot {
+    fn input_qcb_p(gs: &mut GameState, p1_btn: u16) -> exoshell_contracts::FrameSnapshot {
         run_frames(gs, 1, input_bits::DOWN, 0);
         run_frames(gs, 1, input_bits::DOWN | input_bits::LEFT, 0);
         run_frames(gs, 1, input_bits::LEFT | p1_btn, 0)
@@ -1048,7 +1048,7 @@ mod tests {
         // During startup frames, velocity is stalled at 0
         assert_eq!(
             gs_null.fighters[0].velocity,
-            penance_contracts::Vec2Fixed::ZERO
+            exoshell_contracts::Vec2Fixed::ZERO
         );
 
         // Advance past startup (11f) -> must dive at exact 45 degrees (vx == +DIVE_SPEED, vy == -DIVE_SPEED)
@@ -1099,7 +1099,7 @@ mod tests {
         );
         assert_eq!(
             gs_kane.fighters[0].velocity,
-            penance_contracts::Vec2Fixed::ZERO
+            exoshell_contracts::Vec2Fixed::ZERO
         );
 
         // During recovery frames (frame 21+), gravity resumes and Kane falls
@@ -1186,7 +1186,7 @@ mod tests {
     fn super_freeze_camera_hooks_cover_l1_l2_l3_and_critical_flatline_via_state_and_snapshot() {
         // Level 1: Flashpoint (16f freeze)
         let mut gs1 = GameState::new_match(1, 3);
-        gs1.fighters[0].penance_millistocks = 1_000;
+        gs1.fighters[0].override_millistocks = 1_000;
         run_frames(&mut gs1, 1, input_bits::DOWN, 0);
         run_frames(&mut gs1, 1, input_bits::RIGHT, 0);
         run_frames(&mut gs1, 1, input_bits::DOWN, 0);
@@ -1218,7 +1218,7 @@ mod tests {
 
         // Level 2: Root Override (20f freeze)
         let mut gs2 = GameState::new_match(1, 3);
-        gs2.fighters[0].penance_millistocks = 2_000;
+        gs2.fighters[0].override_millistocks = 2_000;
         run_frames(&mut gs2, 1, input_bits::DOWN, 0);
         run_frames(&mut gs2, 1, input_bits::LEFT, 0);
         run_frames(&mut gs2, 1, input_bits::DOWN, 0);
@@ -1234,7 +1234,7 @@ mod tests {
 
         // Level 3: Flatline (>25% HP -> 26f freeze)
         let mut gs3 = GameState::new_match(1, 3);
-        gs3.fighters[0].penance_millistocks = PENANCE_MAX_MILLISTOCKS;
+        gs3.fighters[0].override_millistocks = OVERRIDE_MAX_MILLISTOCKS;
         run_frames(&mut gs3, 1, input_bits::DOWN, 0);
         run_frames(&mut gs3, 1, input_bits::LEFT, 0);
         run_frames(&mut gs3, 1, input_bits::DOWN, 0);
@@ -1254,7 +1254,7 @@ mod tests {
 
         // Level 3 Critical Flatline (<=25% HP -> 30f freeze + Critical Flatline escalation)
         let mut gs_crit = GameState::new_match(1, 3);
-        gs_crit.fighters[0].penance_millistocks = PENANCE_MAX_MILLISTOCKS;
+        gs_crit.fighters[0].override_millistocks = OVERRIDE_MAX_MILLISTOCKS;
         gs_crit.fighters[0].hp = 2_000;
         run_frames(&mut gs_crit, 1, input_bits::DOWN, 0);
         run_frames(&mut gs_crit, 1, input_bits::LEFT, 0);
@@ -1400,9 +1400,9 @@ mod tests {
         // 1. NULL-0 jumping into OPTIC KANE Scanline Beam falls under gravity during hitstun
         //    instead of hanging frozen in midair.
         let mut gs = GameState::new_match(2, 4);
-        gs.fighters[0].position = penance_contracts::Vec2Fixed::from_raw(-2 * FIXED_ONE, 90_000);
-        gs.fighters[0].velocity = penance_contracts::Vec2Fixed::from_raw(0, 6_000);
-        gs.fighters[1].position = penance_contracts::Vec2Fixed::from_raw(2 * FIXED_ONE, 0);
+        gs.fighters[0].position = exoshell_contracts::Vec2Fixed::from_raw(-2 * FIXED_ONE, 90_000);
+        gs.fighters[0].velocity = exoshell_contracts::Vec2Fixed::from_raw(0, 6_000);
+        gs.fighters[1].position = exoshell_contracts::Vec2Fixed::from_raw(2 * FIXED_ONE, 0);
 
         // Kane fires Scanline Beam (236P facing left -> DOWN, DOWN+LEFT, LEFT+LP)
         run_frames(&mut gs, 1, 0, input_bits::DOWN);
@@ -1463,7 +1463,7 @@ mod tests {
         // 2. Airborne System Lockout (82f) falls cleanly to the ground during lockout.
         let mut gs_lock = GameState::new_match(2, 4);
         gs_lock.fighters[0].position =
-            penance_contracts::Vec2Fixed::from_raw(-STAGE_HALF_WIDTH_FIXED, 140_000);
+            exoshell_contracts::Vec2Fixed::from_raw(-STAGE_HALF_WIDTH_FIXED, 140_000);
         gs_lock.fighters[0].action_id = universal_action::SYSTEM_LOCKOUT;
         gs_lock.fighters[0].stun_remaining = SYSTEM_LOCKOUT_FRAMES;
         run_frames(&mut gs_lock, 20, 0, 0);
@@ -1478,7 +1478,7 @@ mod tests {
 
         // 3. Airborne KO falls cleanly to the floor instead of staying frozen permanently in midair.
         let mut gs_ko = GameState::new_match(2, 4);
-        gs_ko.fighters[0].position = penance_contracts::Vec2Fixed::from_raw(-FIXED_ONE, 150_000);
+        gs_ko.fighters[0].position = exoshell_contracts::Vec2Fixed::from_raw(-FIXED_ONE, 150_000);
         gs_ko.fighters[0].hp = 0;
         gs_ko.fighters[0].action_id = sim_action::KO;
         gs_ko.fighters[0].stun_remaining = 120;

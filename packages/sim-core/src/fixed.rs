@@ -1,6 +1,6 @@
 //! Q16.16 signed fixed-point arithmetic primitives (zero floats).
 
-use penance_contracts::{BASIS_POINTS_ONE, FIXED_FRAC_BITS, FIXED_ONE, Vec2Fixed};
+use exoshell_contracts::{BASIS_POINTS_ONE, FIXED_FRAC_BITS, FIXED_ONE, Vec2Fixed};
 
 /// Signed Q16.16 fixed-point scalar (`1.0 == 65_536`).
 #[repr(transparent)]

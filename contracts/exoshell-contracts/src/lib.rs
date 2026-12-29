@@ -4,7 +4,7 @@
 #![deny(clippy::float_cmp)]
 #![deny(missing_docs)]
 
-//! Frozen Phase 0 data contracts for **PENANCE**.
+//! Frozen Phase 0 data contracts for **EXOSHELL**.
 //!
 //! Every type exported from this crate is a zero-float, zero-allocation,
 //! `#[repr(C)]` Plain Old Data (POD) value suitable for C-ABI / GDExtension
@@ -41,11 +41,11 @@ pub const KINETIC_GUARD_BASE_DRAIN_PER_FRAME: u16 = 8;
 /// Perfect Deflect restore in milli-cells (`1.5` cells).
 pub const PERFECT_DEFLECT_RESTORE_MILLICELLS: u16 = 1_500;
 
-/// Maximum Penance Super Gauge capacity in milli-stocks (`3.0` stocks).
-pub const PENANCE_MAX_MILLISTOCKS: u16 = 3_000;
+/// Maximum Override Super Gauge capacity in milli-stocks (`3.0` stocks).
+pub const OVERRIDE_MAX_MILLISTOCKS: u16 = 3_000;
 
-/// Single Penance Super stock in milli-stocks (`1.0` stock).
-pub const PENANCE_STOCK_MILLI: u16 = 1_000;
+/// Single Override Super stock in milli-stocks (`1.0` stock).
+pub const OVERRIDE_STOCK_MILLI: u16 = 1_000;
 
 /// Mandatory Thermal Meltdown duration in frames (`10` seconds at 60 FPS).
 pub const MELTDOWN_DURATION_FRAMES: u16 = 600;
@@ -291,7 +291,7 @@ pub enum VfxEffectId {
     BreachImpactArc = 8,
     /// Thermal Meltdown continuous exhaust vent.
     MeltdownSteamVent = 9,
-    /// Penance Super freeze dramatic flare.
+    /// Override Super freeze dramatic flare.
     SuperFreezeFlare = 10,
     /// Directional hydraulic fluid / ichor splatter.
     HydraulicIchorSplatter = 11,
@@ -358,11 +358,11 @@ pub enum SfxCueId {
     MeltdownAlarm = 17,
     /// Thermal Meltdown continuous steam hiss.
     MeltdownSteamLoop = 18,
-    /// Level 1 Redline Protocol activation.
+    /// Level 1 Flashpoint activation.
     SuperActivateL1 = 19,
-    /// Level 2 Augment Override activation.
+    /// Level 2 Root Override activation.
     SuperActivateL2 = 20,
-    /// Level 3 Execution Rite activation.
+    /// Level 3 Flatline activation.
     SuperActivateL3 = 21,
     /// Metallic industrial footstep.
     FootstepMetal = 22,
@@ -481,7 +481,7 @@ pub enum AssetTier {
 #[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 pub struct FighterSnapshot {
-    /// Stable numeric fighter ID (`1` = Vex-09, `2` = Sister Null, `3` = Kiln-4, `4` = Archivist Kane).
+    /// Stable numeric fighter ID (`1` = Vex-09, `2` = NULL-0, `3` = Kiln-4, `4` = Optic Kane).
     pub fighter_id: u32,
     /// World-space Q16.16 anchor position.
     pub position: Vec2Fixed,
@@ -503,8 +503,8 @@ pub struct FighterSnapshot {
     pub hitstop_remaining: u16,
     /// Overclock Thermal Core in milli-cells (`0..=6_000`, `1_000 == 1 cell`).
     pub overclock_millicells: u16,
-    /// Penance Super Gauge in milli-stocks (`0..=3_000`, `1_000 == 1 stock`).
-    pub penance_millistocks: u16,
+    /// Override Super Gauge in milli-stocks (`0..=3_000`, `1_000 == 1 stock`).
+    pub override_millistocks: u16,
     /// Remaining Thermal Meltdown frames (`0..=600`).
     pub meltdown_timer: u16,
     /// Current health points.

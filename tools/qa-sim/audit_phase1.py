@@ -4,7 +4,7 @@ EXOSHELL — Phase 1 Rules & Determinism Auditor (WS7)
 
 Audits repository invariants from `/.agents/rules.md`:
 1. Zero float leakage and zero banned non-deterministic APIs in
-   `contracts/penance-contracts/` and `packages/sim-core/` (+ no HashMap/HashSet in `packages/netcode/`).
+   `contracts/exoshell-contracts/` and `packages/sim-core/` (+ no HashMap/HashSet in `packages/netcode/`).
 2. Zero Node.js/npm tooling introduced in the monorepo.
 3. Day-1 Console Readiness in `client/rendering/` and `client/ui/`:
    - No raw mouse polling or hardcoded keyboard scancodes in GDScript.
@@ -32,19 +32,19 @@ def strip_gd_comments(text: str) -> str:
 
 
 def extract_sfx_cues() -> list[str]:
-    contracts_lib = (REPO_ROOT / "contracts" / "penance-contracts" / "src" / "lib.rs").read_text(
+    contracts_lib = (REPO_ROOT / "contracts" / "exoshell-contracts" / "src" / "lib.rs").read_text(
         encoding="utf-8"
     )
     m = re.search(r"pub enum SfxCueId\s*\{(.*?)\}", contracts_lib, flags=re.S)
     if not m:
-        raise RuntimeError("Could not locate `pub enum SfxCueId` in penance-contracts")
+        raise RuntimeError("Could not locate `pub enum SfxCueId` in exoshell-contracts")
     body = strip_rust_comments(m.group(1))
     return re.findall(r"\b([A-Z][A-Za-z0-9_]*)\s*=\s*\d+", body)
 
 
 def audit_determinism_crates(errors: list[str]) -> None:
     zero_float_crates = [
-        REPO_ROOT / "contracts" / "penance-contracts",
+        REPO_ROOT / "contracts" / "exoshell-contracts",
         REPO_ROOT / "packages" / "sim-core",
     ]
     banned_tokens = [
