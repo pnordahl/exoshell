@@ -25,8 +25,23 @@ const DEFAULT_SAMPLE_RATE := 22050.0
 const VOICE_POOL_SIZE := 26
 
 const MASTER_BUS_NAME := "Master"
+const MUSIC_BUS_NAME := "Music"
 const DEFAULT_BUS_LAYOUT_PATH := "res://audio/buses/exoshell_bus_layout.tres"
-const DEFAULT_MANIFEST_PATH := "res://audio/manifests/audio_manifest_l0.json"
+const DEFAULT_MANIFEST_PATH := "res://audio/manifests/audio_manifest_l2.json"
+const FALLBACK_L0_MANIFEST_PATH := "res://audio/manifests/audio_manifest_l0.json"
+
+const HEAVY_HITSTOP_DUCK_FRAMES := 14
+const MUSIC_BASE_VOLUME_DB := -6.0
+const MUSIC_DUCK_DELTA_DB := -4.0
+const PERFECT_DEFLECT_DUCK_FRAMES := 16
+const OVERCLOCK_TENSION_THRESHOLD_MILLICELLS := 3000
+
+const ADAPTIVE_STEM_ORDER := [
+	"ambient_rain_turbine",
+	"neutral_pulse",
+	"overclock_tension",
+	"thermal_lock_alarm",
+]
 
 const PRIORITY_LOW := 1
 const PRIORITY_NORMAL := 2
@@ -38,6 +53,7 @@ const BUS_TOPOLOGY := {
 	"System": {"send": "Master", "volume_db": -1.0, "max_polyphony": 8},
 	"Ambience": {"send": "Master", "volume_db": -8.0, "max_polyphony": 4},
 	"Voice": {"send": "Master", "volume_db": 1.0, "max_polyphony": 2},
+	"Music": {"send": "Master", "volume_db": MUSIC_BASE_VOLUME_DB, "max_polyphony": 4},
 }
 
 ## Exhaustive numeric `SfxCueId` -> canonical variant name mapping (`0..=23`).
@@ -428,23 +444,48 @@ const CUE_PROFILES := {
 
 var active_tier: String = "L0_GREYBOX"
 var manifest_cues: Dictionary = {}
+var manifest_stems: Dictionary = {}
 var last_hitstop_frames: int = 0
+var music_duck_active: bool = false
+var music_duck_db_offset: float = 0.0
 
 var _voice_pool: Array[AudioStreamPlayer] = []
 var _active_voices: Array[Dictionary] = []
 var _last_trigger_frame: Dictionary = {}
 var _next_voice_id: int = 1
 var _initialized: bool = false
+var _stem_players: Dictionary = {}
+var _stem_target_gains: Dictionary = {
+	"ambient_rain_turbine": 1.0,
+	"neutral_pulse": 1.0,
+	"overclock_tension": 0.0,
+	"thermal_lock_alarm": 0.0,
+}
+var _stem_current_gains: Dictionary = {
+	"ambient_rain_turbine": 1.0,
+	"neutral_pulse": 1.0,
+	"overclock_tension": 0.0,
+	"thermal_lock_alarm": 0.0,
+}
+var _deflect_duck_remaining: int = 0
+var _wav_cache: Dictionary = {}
 
 func _ready() -> void:
 	initialize_adapter()
+
+func _process(delta: float) -> void:
+	if not _initialized:
+		return
+	_step_adaptive_stem_fades(delta)
 
 func initialize_adapter() -> void:
 	if _initialized:
 		return
 	ensure_bus_topology()
-	load_audio_manifest(audio_manifest_path)
+	if not load_audio_manifest(audio_manifest_path):
+		load_audio_manifest(FALLBACK_L0_MANIFEST_PATH)
 	_ensure_voice_pool()
+	_ensure_adaptive_stem_players()
 	_initialized = true
 
 func get_backend_id() -> String:
@@ -524,6 +565,7 @@ func set_asset_tier(tier_name: String) -> void:
 ## Load declarative `AssetManifest` audio cue entries (never hardcode audio paths in combat code).
 func load_audio_manifest(manifest_path: String) -> bool:
 	manifest_cues.clear()
+	manifest_stems.clear()
 	if manifest_path.is_empty() or not FileAccess.file_exists(manifest_path):
 		active_tier = "L0_GREYBOX"
 		return false
@@ -537,6 +579,9 @@ func load_audio_manifest(manifest_path: String) -> bool:
 	var cues: Variant = doc.get("cues", {})
 	if cues is Dictionary:
 		manifest_cues = cues.duplicate(true)
+	var stems: Variant = doc.get("adaptive_stems", {})
+	if stems is Dictionary:
+		manifest_stems = stems.duplicate(true)
 	return true
 
 ## Register a higher-tier (`L1`..`L4`) logical asset URI for a `manifest_key`.
@@ -560,7 +605,7 @@ func resolve_cue_asset(cue_name: String) -> Dictionary:
 			var uri_val: Variant = entry.get("asset_uri", null)
 			if uri_val is String and not String(uri_val).is_empty():
 				var uri := String(uri_val)
-				if ResourceLoader.exists(uri):
+				if ResourceLoader.exists(uri) or FileAccess.file_exists(uri):
 					return {
 						"mode": "manifest_stream",
 						"tier": active_tier,
@@ -640,15 +685,37 @@ func dispatch_snapshot_sfx(snapshot: Dictionary) -> int:
 
 	var frame_number := int(snapshot.get("frame_number", 0))
 	var hitstop_remaining := 0
+	var min_overclock_millicells := 6000
+	var any_thermal_lock := false
 	var fighters: Variant = snapshot.get("fighters", [])
 	if fighters is Array:
 		for fighter in fighters:
 			if fighter is Dictionary:
 				hitstop_remaining = maxi(hitstop_remaining, int(fighter.get("hitstop_remaining", 0)))
+				min_overclock_millicells = mini(
+					min_overclock_millicells,
+					int(fighter.get("overclock_millicells", 6000))
+				)
+				if int(fighter.get("in_meltdown", 0)) != 0 or int(fighter.get("meltdown_timer", 0)) > 0:
+					any_thermal_lock = true
+
+	update_adaptive_music_state(min_overclock_millicells, any_thermal_lock)
+
+	var events: Variant = snapshot.get("sfx_events", [])
+	var saw_perfect_deflect := false
+	if events is Array:
+		for evt in events:
+			if evt is Dictionary and normalize_cue_name(evt.get("sound_cue_id", "None")) == "PerfectDeflectClang":
+				saw_perfect_deflect = true
+				break
+
+	if saw_perfect_deflect:
+		_deflect_duck_remaining = PERFECT_DEFLECT_DUCK_FRAMES
+	elif _deflect_duck_remaining > 0:
+		_deflect_duck_remaining -= 1
 
 	set_hitstop_state(hitstop_remaining)
 
-	var events: Variant = snapshot.get("sfx_events", [])
 	if not (events is Array):
 		return 0
 
@@ -745,10 +812,9 @@ func dispatch_sfx_event(evt: Dictionary, frame_number: int = 0, hitstop_remainin
 		"synth_frames": synth_frame_count,
 	}
 
-## Modulate active hitstop-sensitive voices' pitch during logical hit-stop freezes.
+## Modulate active hitstop-sensitive voices' pitch during logical hit-stop freezes
+## and duck the Music bus by -4 dB during heavy hit-stop (>= 14f) or Perfect Deflect.
 func set_hitstop_state(hitstop_remaining: int) -> void:
-	if hitstop_remaining == last_hitstop_frames:
-		return
 	last_hitstop_frames = hitstop_remaining
 	var factor := float(HITSTOP_PITCH_SCALE_BPS) / float(BASIS_POINTS_ONE) if hitstop_remaining > 0 else 1.0
 	for voice in _active_voices:
@@ -757,12 +823,105 @@ func set_hitstop_state(hitstop_remaining: int) -> void:
 			var nominal := float(voice["base_pitch_scale"])
 			player.pitch_scale = clampf(nominal * factor, 0.5, 2.0)
 
+	var should_duck := (hitstop_remaining >= HEAVY_HITSTOP_DUCK_FRAMES) or (_deflect_duck_remaining > 0)
+	_apply_music_bus_duck(should_duck)
+
+## Update target stem levels for the 4-layer 128 BPM adaptive industrial mixer:
+## - `ambient_rain_turbine`: always on (1.0)
+## - `neutral_pulse`: always on (1.0)
+## - `overclock_tension`: fades in when either fighter drops <= 3 Thermal Cells
+## - `thermal_lock_alarm`: fades in during Thermal Lock / Meltdown
+func update_adaptive_music_state(min_overclock_millicells: int, any_thermal_lock: bool) -> Dictionary:
+	_stem_target_gains["ambient_rain_turbine"] = 1.0
+	_stem_target_gains["neutral_pulse"] = 1.0
+	_stem_target_gains["overclock_tension"] = 1.0 if (min_overclock_millicells <= OVERCLOCK_TENSION_THRESHOLD_MILLICELLS or any_thermal_lock) else 0.0
+	_stem_target_gains["thermal_lock_alarm"] = 1.0 if any_thermal_lock else 0.0
+	return get_adaptive_mixer_state()
+
+func get_adaptive_mixer_state() -> Dictionary:
+	var music_idx := AudioServer.get_bus_index(MUSIC_BUS_NAME)
+	var bus_db := AudioServer.get_bus_volume_db(music_idx) if music_idx != -1 else MUSIC_BASE_VOLUME_DB
+	return {
+		"bpm": 128,
+		"stems_loaded": _stem_players.size(),
+		"target_gains": _stem_target_gains.duplicate(true),
+		"current_gains": _stem_current_gains.duplicate(true),
+		"music_duck_active": music_duck_active,
+		"music_duck_db_offset": music_duck_db_offset,
+		"music_bus_volume_db": bus_db,
+	}
+
+func _apply_music_bus_duck(duck: bool) -> void:
+	music_duck_active = duck
+	music_duck_db_offset = MUSIC_DUCK_DELTA_DB if duck else 0.0
+	var music_idx := AudioServer.get_bus_index(MUSIC_BUS_NAME)
+	if music_idx != -1:
+		AudioServer.set_bus_volume_db(music_idx, MUSIC_BASE_VOLUME_DB + music_duck_db_offset)
+		if AudioServer.get_bus_effect_count(music_idx) > 0:
+			var fx := AudioServer.get_bus_effect(music_idx, 0)
+			if fx is AudioEffectLowPassFilter:
+				(fx as AudioEffectLowPassFilter).cutoff_hz = 2200.0 if duck else 18000.0
+
+func _ensure_adaptive_stem_players() -> void:
+	for stem_name in ADAPTIVE_STEM_ORDER:
+		if _stem_players.has(stem_name):
+			continue
+		var p := AudioStreamPlayer.new()
+		p.name = "AdaptiveStem_%s" % stem_name
+		p.bus = StringName(MUSIC_BUS_NAME)
+		var g := float(_stem_current_gains.get(stem_name, 0.0))
+		p.volume_db = _linear_gain_to_db(g)
+		if manifest_stems.has(stem_name):
+			var uri := String(manifest_stems[stem_name].get("asset_uri", ""))
+			var stream := _load_audio_stream_safe(uri, true)
+			if stream != null:
+				p.stream = stream
+		add_child(p)
+		_stem_players[stem_name] = p
+
+func _step_adaptive_stem_fades(delta: float) -> void:
+	var rate := 1.0 - exp(-5.0 * maxf(delta, 0.0))
+	for stem_name in ADAPTIVE_STEM_ORDER:
+		var cur := float(_stem_current_gains.get(stem_name, 0.0))
+		var tgt := float(_stem_target_gains.get(stem_name, 0.0))
+		var nxt := lerpf(cur, tgt, rate)
+		_stem_current_gains[stem_name] = nxt
+		if _stem_players.has(stem_name):
+			var p: AudioStreamPlayer = _stem_players[stem_name]
+			p.volume_db = _linear_gain_to_db(nxt)
+
+func _load_audio_stream_safe(uri: String, loop_wav: bool = false) -> AudioStream:
+	if uri.is_empty():
+		return null
+	var cache_key := "%s|%s" % [uri, str(loop_wav)]
+	if _wav_cache.has(cache_key):
+		return _wav_cache[cache_key]
+	var loaded: AudioStream = null
+	if ResourceLoader.exists(uri):
+		var res := ResourceLoader.load(uri)
+		if res is AudioStream:
+			loaded = res
+	if loaded == null and uri.ends_with(".wav") and FileAccess.file_exists(uri):
+		var wav := AudioStreamWAV.load_from_file(uri)
+		if wav != null:
+			loaded = wav
+	if loaded is AudioStreamWAV and loop_wav:
+		var wav_stream: AudioStreamWAV = loaded
+		wav_stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
+		wav_stream.loop_begin = 0
+		wav_stream.loop_end = wav_stream.data.size() / 4
+	if loaded != null:
+		_wav_cache[cache_key] = loaded
+	return loaded
+
 func stop_all() -> void:
 	for player in _voice_pool:
 		player.stop()
 	_active_voices.clear()
 	_last_trigger_frame.clear()
 	last_hitstop_frames = 0
+	_deflect_duck_remaining = 0
+	_apply_music_bus_duck(false)
 
 func get_active_voice_count(bus_name: String = "") -> int:
 	if bus_name.is_empty():
@@ -886,7 +1045,7 @@ func _play_on_player(
 	player.pitch_scale = float(playback["pitch_scale"])
 
 	if String(asset["mode"]) == "manifest_stream":
-		var loaded := ResourceLoader.load(String(asset["asset_uri"]))
+		var loaded := _load_audio_stream_safe(String(asset["asset_uri"]), bool(profile["synth"].get("looping", false)))
 		if loaded is AudioStream:
 			player.stream = loaded
 			if player.is_inside_tree():

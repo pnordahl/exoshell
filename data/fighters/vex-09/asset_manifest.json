@@ -1,10 +1,10 @@
 {
   "contract_version": 1,
   "fighter_id": "vex-09",
-  "tier": "L0_GREYBOX",
+  "tier": "L3_AAA_RIG",
   "primary_format": "glTF 2.0",
   "fallback_tier": "L0_GREYBOX",
-  "rig_mesh_path": "assets/fighters/vex-09/l0_greybox.glb",
+  "rig_mesh_path": "client/rendering/assets/fighters/vex-09/vex_09_l3.glb",
   "required_sockets": [
     "head_socket",
     "l_hand_socket",
@@ -23,277 +23,277 @@
   },
   "actions": {
     "idle": {
-      "asset_path": "assets/fighters/vex-09/anims/idle.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/idle.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "walk_forward": {
-      "asset_path": "assets/fighters/vex-09/anims/walk_forward.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/walk_forward.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "walk_back": {
-      "asset_path": "assets/fighters/vex-09/anims/walk_back.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/walk_back.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "crouch": {
-      "asset_path": "assets/fighters/vex-09/anims/crouch.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/crouch.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "jump_neutral": {
-      "asset_path": "assets/fighters/vex-09/anims/jump_neutral.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/jump_neutral.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "jump_forward": {
-      "asset_path": "assets/fighters/vex-09/anims/jump_forward.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/jump_forward.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "jump_back": {
-      "asset_path": "assets/fighters/vex-09/anims/jump_back.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/jump_back.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "block_high": {
-      "asset_path": "assets/fighters/vex-09/anims/block_high.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/block_high.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "block_low": {
-      "asset_path": "assets/fighters/vex-09/anims/block_low.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/block_low.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "hitstun": {
-      "asset_path": "assets/fighters/vex-09/anims/hitstun.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/hitstun.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "knockdown": {
-      "asset_path": "assets/fighters/vex-09/anims/knockdown.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/knockdown.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "system_lockout": {
-      "asset_path": "assets/fighters/vex-09/anims/system_lockout.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/system_lockout.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "5_lp": {
-      "asset_path": "assets/fighters/vex-09/anims/5_lp.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/5_lp.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "5_mp": {
-      "asset_path": "assets/fighters/vex-09/anims/5_mp.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/5_mp.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "5_hp": {
-      "asset_path": "assets/fighters/vex-09/anims/5_hp.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/5_hp.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "5_lk": {
-      "asset_path": "assets/fighters/vex-09/anims/5_lk.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/5_lk.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "5_mk": {
-      "asset_path": "assets/fighters/vex-09/anims/5_mk.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/5_mk.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "5_hk": {
-      "asset_path": "assets/fighters/vex-09/anims/5_hk.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/5_hk.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "2_lp": {
-      "asset_path": "assets/fighters/vex-09/anims/2_lp.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/2_lp.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "2_mp": {
-      "asset_path": "assets/fighters/vex-09/anims/2_mp.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/2_mp.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "2_hp": {
-      "asset_path": "assets/fighters/vex-09/anims/2_hp.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/2_hp.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "2_lk": {
-      "asset_path": "assets/fighters/vex-09/anims/2_lk.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/2_lk.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "2_mk": {
-      "asset_path": "assets/fighters/vex-09/anims/2_mk.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/2_mk.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "2_hk": {
-      "asset_path": "assets/fighters/vex-09/anims/2_hk.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/2_hk.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "j_lp": {
-      "asset_path": "assets/fighters/vex-09/anims/j_lp.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/j_lp.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "j_mp": {
-      "asset_path": "assets/fighters/vex-09/anims/j_mp.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/j_mp.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "j_hp": {
-      "asset_path": "assets/fighters/vex-09/anims/j_hp.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/j_hp.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "j_lk": {
-      "asset_path": "assets/fighters/vex-09/anims/j_lk.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/j_lk.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "j_mk": {
-      "asset_path": "assets/fighters/vex-09/anims/j_mk.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/j_mk.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "j_hk": {
-      "asset_path": "assets/fighters/vex-09/anims/j_hk.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/j_hk.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "universal_throw": {
-      "asset_path": "assets/fighters/vex-09/anims/universal_throw.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/universal_throw.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "throw_tech": {
-      "asset_path": "assets/fighters/vex-09/anims/throw_tech.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/throw_tech.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "kinetic_guard": {
-      "asset_path": "assets/fighters/vex-09/anims/kinetic_guard.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/kinetic_guard.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "perfect_deflect": {
-      "asset_path": "assets/fighters/vex-09/anims/perfect_deflect.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/perfect_deflect.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "surge_dash_raw": {
-      "asset_path": "assets/fighters/vex-09/anims/surge_dash_raw.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/surge_dash_raw.glb",
       "blend_time": 0.0,
       "root_motion": true,
       "stepped_fps": 60
     },
     "surge_dash_cancel": {
-      "asset_path": "assets/fighters/vex-09/anims/surge_dash_cancel.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/surge_dash_cancel.glb",
       "blend_time": 0.0,
       "root_motion": true,
       "stepped_fps": 60
     },
     "breach_impact": {
-      "asset_path": "assets/fighters/vex-09/anims/breach_impact.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/breach_impact.glb",
       "blend_time": 0.0,
       "root_motion": true,
       "stepped_fps": 60
     },
     "arc_bolt": {
-      "asset_path": "assets/fighters/vex-09/anims/arc_bolt.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/arc_bolt.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "arc_bolt_ex": {
-      "asset_path": "assets/fighters/vex-09/anims/arc_bolt_ex.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/arc_bolt_ex.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "piston_upper": {
-      "asset_path": "assets/fighters/vex-09/anims/piston_upper.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/piston_upper.glb",
       "blend_time": 0.0,
       "root_motion": true,
       "stepped_fps": 60
     },
     "piston_upper_ex": {
-      "asset_path": "assets/fighters/vex-09/anims/piston_upper_ex.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/piston_upper_ex.glb",
       "blend_time": 0.0,
       "root_motion": true,
       "stepped_fps": 60
     },
     "rail_slide": {
-      "asset_path": "assets/fighters/vex-09/anims/rail_slide.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/rail_slide.glb",
       "blend_time": 0.0,
       "root_motion": true,
       "stepped_fps": 60
     },
     "rail_slide_ex": {
-      "asset_path": "assets/fighters/vex-09/anims/rail_slide_ex.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/rail_slide_ex.glb",
       "blend_time": 0.0,
       "root_motion": true,
       "stepped_fps": 60
     },
     "override_l1_flashpoint": {
-      "asset_path": "assets/fighters/vex-09/anims/override_l1_flashpoint.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/override_l1_flashpoint.glb",
       "blend_time": 0.0,
       "root_motion": true,
       "stepped_fps": 60
     },
     "override_l2_root_override": {
-      "asset_path": "assets/fighters/vex-09/anims/override_l2_root_override.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/override_l2_root_override.glb",
       "blend_time": 0.0,
       "root_motion": true,
       "stepped_fps": 60
     },
     "override_l3_flatline": {
-      "asset_path": "assets/fighters/vex-09/anims/override_l3_flatline.glb",
+      "asset_path": "client/rendering/assets/fighters/vex-09/anims/override_l3_flatline.glb",
       "blend_time": 0.0,
       "root_motion": true,
       "stepped_fps": 60

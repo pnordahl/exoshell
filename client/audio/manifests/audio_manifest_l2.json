@@ -1,0 +1,155 @@
+{
+  "contract_version": 1,
+  "manifest_id": "exoshell-audio-l2-clinical-industrial",
+  "tier": "L2_3D_BLOCKOUT",
+  "fallback_tier": "L0_GREYBOX",
+  "backend_hint": "godot-native-bus",
+  "bus_layout_resource": "res://audio/buses/exoshell_bus_layout.tres",
+  "cues": {
+    "sfx.combat.whoosh_light": {
+      "bus": "Combat",
+      "asset_uri": "res://audio/sfx/whoosh_light.wav",
+      "fallback": "procedural_pcm"
+    },
+    "sfx.combat.whoosh_medium": {
+      "bus": "Combat",
+      "asset_uri": "res://audio/sfx/whoosh_medium.wav",
+      "fallback": "procedural_pcm"
+    },
+    "sfx.combat.whoosh_heavy": {
+      "bus": "Combat",
+      "asset_uri": "res://audio/sfx/whoosh_heavy.wav",
+      "fallback": "procedural_pcm"
+    },
+    "sfx.combat.hit_light": {
+      "bus": "Combat",
+      "asset_uri": "res://audio/sfx/hit_light.wav",
+      "fallback": "procedural_pcm"
+    },
+    "sfx.combat.hit_medium": {
+      "bus": "Combat",
+      "asset_uri": "res://audio/sfx/hit_medium.wav",
+      "fallback": "procedural_pcm"
+    },
+    "sfx.combat.hit_heavy": {
+      "bus": "Combat",
+      "asset_uri": "res://audio/sfx/hit_heavy.wav",
+      "fallback": "procedural_pcm"
+    },
+    "sfx.system.counter_hit": {
+      "bus": "System",
+      "asset_uri": "res://audio/sfx/counter_hit.wav",
+      "fallback": "procedural_pcm"
+    },
+    "sfx.combat.block_light": {
+      "bus": "Combat",
+      "asset_uri": "res://audio/sfx/block_light.wav",
+      "fallback": "procedural_pcm"
+    },
+    "sfx.combat.block_heavy": {
+      "bus": "Combat",
+      "asset_uri": "res://audio/sfx/block_heavy.wav",
+      "fallback": "procedural_pcm"
+    },
+    "sfx.combat.throw_connect": {
+      "bus": "Combat",
+      "asset_uri": "res://audio/sfx/throw_connect.wav",
+      "fallback": "procedural_pcm"
+    },
+    "sfx.system.throw_tech": {
+      "bus": "System",
+      "asset_uri": "res://audio/sfx/throw_tech.wav",
+      "fallback": "procedural_pcm"
+    },
+    "sfx.system.kinetic_guard_hum": {
+      "bus": "System",
+      "asset_uri": "res://audio/sfx/kinetic_guard_hum.wav",
+      "fallback": "procedural_pcm"
+    },
+    "sfx.system.perfect_deflect_clang": {
+      "bus": "System",
+      "asset_uri": "res://audio/sfx/perfect_deflect_clang.wav",
+      "fallback": "procedural_pcm"
+    },
+    "sfx.combat.surge_dash_burst": {
+      "bus": "Combat",
+      "asset_uri": "res://audio/sfx/surge_dash_burst.wav",
+      "fallback": "procedural_pcm"
+    },
+    "sfx.system.breach_impact_charge": {
+      "bus": "System",
+      "asset_uri": "res://audio/sfx/breach_impact_charge.wav",
+      "fallback": "procedural_pcm"
+    },
+    "sfx.system.breach_impact_connect": {
+      "bus": "System",
+      "asset_uri": "res://audio/sfx/breach_impact_connect.wav",
+      "fallback": "procedural_pcm"
+    },
+    "sfx.system.meltdown_alarm": {
+      "bus": "System",
+      "asset_uri": "res://audio/sfx/meltdown_alarm.wav",
+      "fallback": "procedural_pcm"
+    },
+    "sfx.ambience.meltdown_steam_loop": {
+      "bus": "Ambience",
+      "asset_uri": "res://audio/sfx/meltdown_steam_loop.wav",
+      "fallback": "procedural_pcm"
+    },
+    "sfx.system.super_l1": {
+      "bus": "System",
+      "asset_uri": "res://audio/sfx/super_activate_l1.wav",
+      "fallback": "procedural_pcm"
+    },
+    "sfx.system.super_l2": {
+      "bus": "System",
+      "asset_uri": "res://audio/sfx/super_activate_l2.wav",
+      "fallback": "procedural_pcm"
+    },
+    "sfx.system.super_l3": {
+      "bus": "System",
+      "asset_uri": "res://audio/sfx/super_activate_l3.wav",
+      "fallback": "procedural_pcm"
+    },
+    "sfx.foley.footstep_metal": {
+      "bus": "Combat",
+      "asset_uri": "res://audio/sfx/footstep_metal.wav",
+      "fallback": "procedural_pcm"
+    },
+    "sfx.voice.round_announce": {
+      "bus": "Voice",
+      "asset_uri": "res://audio/sfx/round_announce.wav",
+      "fallback": "procedural_pcm"
+    }
+  },
+  "adaptive_stems": {
+    "ambient_rain_turbine": {
+      "bus": "Music",
+      "asset_uri": "res://audio/music/ambient_rain_turbine.wav",
+      "bpm": 128,
+      "bars": 4,
+      "always_on": true
+    },
+    "neutral_pulse": {
+      "bus": "Music",
+      "asset_uri": "res://audio/music/neutral_pulse.wav",
+      "bpm": 128,
+      "bars": 4,
+      "always_on": true
+    },
+    "overclock_tension": {
+      "bus": "Music",
+      "asset_uri": "res://audio/music/overclock_tension.wav",
+      "bpm": 128,
+      "bars": 4,
+      "trigger": "thermal_cells_lte_3"
+    },
+    "thermal_lock_alarm": {
+      "bus": "Music",
+      "asset_uri": "res://audio/music/thermal_lock_alarm.wav",
+      "bpm": 128,
+      "bars": 4,
+      "trigger": "thermal_lock_active"
+    }
+  }
+}

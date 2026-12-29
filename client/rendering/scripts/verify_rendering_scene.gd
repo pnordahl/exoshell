@@ -46,12 +46,16 @@ func _run_assertions() -> void:
 	var rig2: Dictionary = _arena.resolved_rigs[1]
 	_assert_true(rig1.get("fighter_slug", "") == "vex-09", "P1 resolved slug must be vex-09")
 	_assert_true(rig2.get("fighter_slug", "") == "kiln-4", "P2 resolved slug must be kiln-4")
-	_assert_true(rig1.get("resolved_tier", "") == "L0_GREYBOX", "P1 must resolve to L0_GREYBOX fallback")
-	_assert_true(rig2.get("resolved_tier", "") == "L0_GREYBOX", "P2 must resolve to L0_GREYBOX fallback")
+	_assert_true(rig1.get("resolved_tier", "") in ["L2_3D_BLOCKOUT", "L3_AAA_RIG"], "P1 (VEX-09) must resolve to L2_3D_BLOCKOUT or L3_AAA_RIG benchmark rig")
+	_assert_true(rig2.get("resolved_tier", "") in ["L2_3D_BLOCKOUT", "L3_AAA_RIG"], "P2 (KILN-4) must resolve to L2_3D_BLOCKOUT or L3_AAA_RIG rig")
 	_assert_true(bool(rig1.get("manifest_loaded", false)), "P1 asset_manifest.json must be loaded")
 	_assert_true(bool(rig2.get("manifest_loaded", false)), "P2 asset_manifest.json must be loaded")
-	var action_res: Dictionary = _arena.asset_manifest.resolve("fighter:vex-09/action:5_mp")
-	_assert_true(action_res.get("resolved_tier", "") == "L0_GREYBOX", "Action resolution must fall back cleanly to L0_GREYBOX")
+	var action_res: Dictionary = _arena.asset_manifest.resolve("fighter:vex-09/action:5_hp")
+	_assert_true(action_res.get("resolved_tier", "") in ["L2_3D_BLOCKOUT", "L3_AAA_RIG"], "VEX-09 5_hp clip must resolve to L2_3D_BLOCKOUT or L3_AAA_RIG")
+	var kiln_action_res: Dictionary = _arena.asset_manifest.resolve("fighter:kiln-4/action:5_mp")
+	_assert_true(kiln_action_res.get("resolved_tier", "") in ["L2_3D_BLOCKOUT", "L3_AAA_RIG"], "KILN-4 5_mp clip must resolve to L2_3D_BLOCKOUT or L3_AAA_RIG")
+	var fallback_action_res: Dictionary = _arena.asset_manifest.resolve("fighter:kiln-4/action:nonexistent_action_xyz")
+	_assert_true(fallback_action_res.get("resolved_tier", "") == "L0_GREYBOX", "Missing fighter action resolution must fall back cleanly to L0_GREYBOX")
 
 	# 3. Verify live ExoshellSimBridge stepping & full FrameSnapshot telemetry
 	_assert_true(_arena.is_live_sim_active(), "GreyboxArena must bind live ExoshellSimBridge")

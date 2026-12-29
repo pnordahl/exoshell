@@ -1,8 +1,15 @@
 extends SceneTree
 
 ## Headless Godot 4.8+ verification script for WS5 (`client/audio`).
+## Verifies:
+## 1. Bus topology (`Master` -> `Combat`, `System`, `Ambience`, `Voice`, `Music`)
+## 2. 100% `SfxCueId` coverage (0..=23) with L2 clinical-industrial WAVs AND L0_GREYBOX fallback
+## 3. Adaptive 4-stem 128 BPM mixer transitions (neutral, <=3 Thermal Cells, Thermal Lock)
+## 4. -4 dB Music bus ducking during heavy hit-stop (>= 14f) and Perfect Deflect
+## 5. Cooldown gating, rollback reconciliation, and mock FrameSnapshot JSON dispatch
+##
 ## Run via:
-##   godot --headless --path client --script res://audio/scripts/verify_audio_adapter.gd
+##   Godot --headless --path client --script res://audio/scripts/verify_audio_adapter.gd
 
 const SfxBusAdapterScript := preload("res://audio/scripts/sfx_bus_adapter.gd")
 const MOCK_REL_PATH := "../contracts/mocks/sample_frame_snapshot.json"
@@ -30,7 +37,7 @@ func _process(_delta: float) -> bool:
 	# 1. Verify bus topology loaded from exoshell_bus_layout.tres and verified programmatically.
 	var topo: Dictionary = adapter.verify_bus_topology()
 	_assert(bool(topo["ok"]), "Bus topology verification failed: %s" % str(topo["errors"]))
-	for expected_bus in ["Combat", "System", "Ambience", "Voice"]:
+	for expected_bus in ["Combat", "System", "Ambience", "Voice", "Music"]:
 		_assert(topo["buses"].has(expected_bus), "Missing bus %s in topology" % expected_bus)
 		if topo["buses"].has(expected_bus):
 			_assert(
@@ -44,8 +51,7 @@ func _process(_delta: float) -> bool:
 	var repaired: Dictionary = adapter.ensure_bus_topology()
 	_assert(bool(repaired["ok"]), "Programmatic bus topology setup failed: %s" % str(repaired["errors"]))
 
-	# 3. Verify 100% SfxCueId coverage (0..=23) by both numeric ID and string name,
-	#    basis-point scaling, AssetManifest L0_GREYBOX fallback, and non-silent bounded PCM.
+	# 3. Verify 100% SfxCueId coverage (0..=23) in L2 clinical-industrial WAV pack mode.
 	_assert(SfxBusAdapterScript.CUE_ID_TO_NAME.size() == 24, "Expected 24 SfxCueId variants (0..=23)")
 	var frame := 100
 	var bus_counts := {"Combat": 0, "System": 0, "Ambience": 0, "Voice": 0}
@@ -76,8 +82,8 @@ func _process(_delta: float) -> bool:
 				bus_counts[bus_name] += 1
 			var asset: Dictionary = res["asset"]
 			_assert(
-				String(asset["mode"]) == "procedural_fallback",
-				"L0_GREYBOX must resolve to procedural_fallback for %s" % cue_name
+				String(asset["mode"]) == "manifest_stream",
+				"L2 clinical-industrial manifest must resolve WAV stream for %s (got %s)" % [cue_name, str(asset)]
 			)
 
 			var pcm: PackedVector2Array = adapter.synthesize_procedural_frames(cue_name, 8000, -131072, false, 22050.0)
@@ -93,7 +99,44 @@ func _process(_delta: float) -> bool:
 	for bus_name in bus_counts.keys():
 		_assert(bus_counts[bus_name] > 0, "Bus %s has zero mapped cues" % bus_name)
 
-	# 4. Verify cooldown gating and rollback reconciliation.
+	# 4. Verify adaptive 4-stem mixer (128 BPM) + heavy hit-stop & Perfect Deflect -4 dB ducking.
+	var mix_neutral: Dictionary = adapter.update_adaptive_music_state(6000, false)
+	_assert(int(mix_neutral["stems_loaded"]) == 4, "Expected 4 adaptive music stems loaded")
+	_assert(float(mix_neutral["target_gains"]["ambient_rain_turbine"]) == 1.0, "ambient_rain_turbine must stay active")
+	_assert(float(mix_neutral["target_gains"]["neutral_pulse"]) == 1.0, "neutral_pulse must stay active")
+	_assert(float(mix_neutral["target_gains"]["overclock_tension"]) == 0.0, "overclock_tension must be 0 at 6 cells")
+	_assert(float(mix_neutral["target_gains"]["thermal_lock_alarm"]) == 0.0, "thermal_lock_alarm must be 0 outside Thermal Lock")
+
+	var mix_tension: Dictionary = adapter.update_adaptive_music_state(3000, false)
+	_assert(float(mix_tension["target_gains"]["overclock_tension"]) == 1.0, "overclock_tension must fade in at <= 3 Thermal Cells")
+	_assert(float(mix_tension["target_gains"]["thermal_lock_alarm"]) == 0.0, "thermal_lock_alarm must stay off outside Thermal Lock")
+
+	var mix_lock: Dictionary = adapter.update_adaptive_music_state(0, true)
+	_assert(float(mix_lock["target_gains"]["overclock_tension"]) == 1.0, "overclock_tension must stay active during Thermal Lock")
+	_assert(float(mix_lock["target_gains"]["thermal_lock_alarm"]) == 1.0, "thermal_lock_alarm must fade in during Thermal Lock")
+
+	adapter.set_hitstop_state(15)
+	var duck_state: Dictionary = adapter.get_adaptive_mixer_state()
+	_assert(bool(duck_state["music_duck_active"]), "Heavy hit-stop (>= 14f) must duck Music bus")
+	_assert(absf(float(duck_state["music_duck_db_offset"]) - (-4.0)) < 0.01, "Heavy hit-stop duck must be -4.0 dB")
+	adapter.set_hitstop_state(0)
+	_assert(not bool(adapter.get_adaptive_mixer_state()["music_duck_active"]), "Music bus must un-duck when hit-stop ends")
+
+	# Perfect Deflect triggers -4 dB ducking on Music bus via snapshot dispatch
+	adapter.stop_all()
+	adapter.dispatch_snapshot_sfx({
+		"frame_number": 900,
+		"fighters": [
+			{"overclock_millicells": 4500, "in_meltdown": 0, "hitstop_remaining": 11},
+			{"overclock_millicells": 4000, "in_meltdown": 0, "hitstop_remaining": 11},
+		],
+		"sfx_events": [
+			{"sound_cue_id": "PerfectDeflectClang", "intensity_bps": 10000, "location": {"x": 0, "y": 0}},
+		],
+	})
+	_assert(bool(adapter.get_adaptive_mixer_state()["music_duck_active"]), "Perfect Deflect must duck Music bus by -4 dB")
+
+	# 5. Verify cooldown gating and rollback reconciliation.
 	adapter.stop_all()
 	var alarm_evt := {"sound_cue_id": "MeltdownAlarm", "intensity_bps": 9000, "location": {"x": 0, "y": 0}}
 	var a1: Dictionary = adapter.dispatch_sfx_event(alarm_evt, 500, 0)
@@ -105,13 +148,13 @@ func _process(_delta: float) -> bool:
 	_assert(bool(a3["triggered"]), "MeltdownAlarm post-cooldown failed")
 	_assert(bool(a4["triggered"]), "MeltdownAlarm rollback reconciliation failed")
 
-	# 5. Verify AssetManifest indirection respects L0_GREYBOX fallback even with registered URI.
+	# 6. Verify AssetManifest indirection respects L0_GREYBOX fallback even with registered URI.
 	adapter.set_asset_tier("L0_GREYBOX")
-	adapter.register_manifest_cue("sfx.combat.hit_heavy", "res://audio/buses/exoshell_bus_layout.tres")
+	adapter.register_manifest_cue("sfx.combat.hit_heavy", "res://audio/sfx/hit_heavy.wav")
 	var l0_res: Dictionary = adapter.resolve_cue_asset("HitHeavy")
 	_assert(String(l0_res["mode"]) == "procedural_fallback", "L0_GREYBOX must force procedural fallback")
 
-	# 6. Verify mock FrameSnapshot JSON dispatch.
+	# 7. Verify mock FrameSnapshot JSON dispatch.
 	var mock_path := ProjectSettings.globalize_path("res://").path_join(MOCK_REL_PATH).simplify_path()
 	_assert(FileAccess.file_exists(mock_path), "Missing sample_frame_snapshot.json at %s" % mock_path)
 	if FileAccess.file_exists(mock_path):
@@ -127,7 +170,7 @@ func _process(_delta: float) -> bool:
 	_adapter = null
 
 	if _failures.is_empty():
-		print("[PASS] WS5 Godot 4.8+ audio adapter verification succeeded (24/24 SfxCueId, 4/4 buses, PCM synthesis, L0_GREYBOX manifest, cooldown/rollback, snapshot dispatch).")
+		print("[PASS] WS5 Godot 4.8+ audio adapter verification succeeded (24/24 SfxCueId WAVs + L0 fallback, 5/5 buses, 4-stem 128 BPM adaptive mixer, -4 dB hitstop/deflect ducking, cooldown/rollback, snapshot dispatch).")
 		quit(0)
 	else:
 		printerr("[FAIL] WS5 verification failed with %d errors." % _failures.size())

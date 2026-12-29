@@ -23,13 +23,13 @@ const SUPER_L2_DURATION := 0.65
 const SUPER_L1_DURATION := 0.45
 
 @export var stage_half_width: float = 8.0
-@export var stage_visual_margin: float = 1.8
-@export var horizontal_framing_padding: float = 2.4
-@export var vertical_framing_padding: float = 1.6
+@export var stage_visual_margin: float = 1.1
+@export var horizontal_framing_padding: float = 1.55
+@export var vertical_framing_padding: float = 1.25
 
-@export var min_zoom_z: float = 7.4
-@export var max_zoom_z: float = 12.2
-@export var base_height_y: float = 1.60
+@export var min_zoom_z: float = 5.6
+@export var max_zoom_z: float = 11.2
+@export var base_height_y: float = 1.38
 @export var jump_follow_factor: float = 0.42
 @export var max_jump_lift_y: float = 1.65
 @export var pitch_tilt_deg: float = -4.0
@@ -66,6 +66,7 @@ var _cinematic_defender_world: Vector2 = Vector2(2.0, 0.0)
 var _cinematic_facing_sign: float = 1.0
 var _cinematic_is_critical: bool = false
 var _cinematic_climax_triggered: bool = false
+var _cinematic_preview_locked: bool = false
 
 func _ready() -> void:
 	_base_pos = position
@@ -154,6 +155,7 @@ func trigger_super_freeze(
 ) -> void:
 	var clamped_level := clampi(super_level, 1, 3)
 	_cinematic_active = true
+	_cinematic_preview_locked = false
 	_cinematic_super_level = clamped_level
 	_cinematic_attacker_slot = clampi(attacker_slot, 0, 1)
 	_cinematic_attacker_world = attacker_world
@@ -201,6 +203,7 @@ func cancel_cinematic() -> void:
 	var was_active := _cinematic_active
 	var finished_seq := _cinematic_sequence
 	_cinematic_active = false
+	_cinematic_preview_locked = false
 	_cinematic_sequence = ""
 	_cinematic_phase = "gameplay"
 	_cinematic_elapsed = 0.0
@@ -223,6 +226,7 @@ func set_cinematic_preview_t(
 	is_critical_flatline: bool = false
 ) -> Dictionary:
 	_cinematic_active = true
+	_cinematic_preview_locked = true
 	_cinematic_super_level = 3
 	_cinematic_attacker_slot = clampi(attacker_slot, 0, 1)
 	_cinematic_attacker_world = attacker_world
@@ -490,6 +494,8 @@ func step_camera(delta: float) -> void:
 	_directional_kick = _directional_kick.lerp(Vector2.ZERO, 1.0 - exp(-18.0 * dt))
 
 	if _cinematic_active:
+		if _cinematic_preview_locked:
+			return
 		_cinematic_elapsed += dt
 		var norm_t := clampf(_cinematic_elapsed / maxf(_cinematic_duration, 0.01), 0.0, 1.0)
 		var pose := _apply_cinematic_sample(norm_t)

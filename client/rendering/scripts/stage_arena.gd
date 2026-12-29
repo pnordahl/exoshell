@@ -231,10 +231,25 @@ func set_flatline_preview(
 	var pose := combat_camera.set_cinematic_preview_t(normalized_t, slot, att_pos, def_pos, f_sign, is_critical_flatline)
 	_super_dim_factor = 1.0 if normalized_t < 0.85 else (1.0 - (normalized_t - 0.85) / 0.15)
 	_apply_super_dim_lighting()
+	_update_fighter_separation_light()
 	return pose
 
 func _update_fighter_separation_light() -> void:
 	if fighter_key_light == null or fighter_p1_root == null or fighter_p2_root == null:
+		return
+	if combat_camera != null and combat_camera.is_cinematic_active():
+		var state := combat_camera.get_cinematic_state()
+		var slot := clampi(int(state.get("attacker_slot", 0)), 0, 1)
+		var att_root := fighter_p1_root if slot == 0 else fighter_p2_root
+		var att_anchor := att_root.position + Vector3(0.0, 1.25, 0.0)
+		var to_cam := combat_camera.position - att_anchor
+		var dir_to_cam := to_cam.normalized() if to_cam.length_squared() > 0.001 else Vector3(0.0, 0.2, 1.0).normalized()
+		var side := Vector3.UP.cross(dir_to_cam)
+		if side.length_squared() > 0.001:
+			side = side.normalized()
+		else:
+			side = Vector3.RIGHT
+		fighter_key_light.position = att_anchor + dir_to_cam * 2.05 + Vector3(0.0, 0.55, 0.0) + side * 0.45
 		return
 	var mid_x := (fighter_p1_root.position.x + fighter_p2_root.position.x) * 0.5
 	var max_y := maxf(fighter_p1_root.position.y, fighter_p2_root.position.y)
@@ -258,9 +273,10 @@ func _step_super_dim(delta: float) -> void:
 
 func _apply_super_dim_lighting() -> void:
 	if world_env != null and world_env.environment != null:
-		world_env.environment.ambient_light_energy = lerpf(_base_ambient_energy, _base_ambient_energy * 0.42, _super_dim_factor)
+		world_env.environment.ambient_light_energy = lerpf(_base_ambient_energy, _base_ambient_energy * 0.24, _super_dim_factor)
 	if fighter_key_light != null:
-		fighter_key_light.light_energy = lerpf(3.4, 5.2, _super_dim_factor)
+		# Keep foreground fighter crisply separated without blowing out ceramic/obsidian albedo during L3 Flatline
+		fighter_key_light.light_energy = lerpf(3.0, 2.75, _super_dim_factor)
 
 # Virtual hooks overridden by concrete L2 stage scripts.
 func _apply_stage_round_state(_round_num: int, _final_round: bool) -> void:

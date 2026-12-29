@@ -14,6 +14,7 @@ signal quit_match_requested()
 
 const MOCK_REL_PATH := "../contracts/mocks/sample_frame_snapshot.json"
 const FrameMeterStripScript = preload("res://ui/scripts/frame_meter_strip.gd")
+const SwissChevronTrimScript = preload("res://ui/scripts/swiss_chevron_trim.gd")
 
 # Frozen Phase 0 contract constants (/contracts/exoshell-contracts/src/lib.rs)
 const CONTRACT_VERSION := 1
@@ -101,20 +102,28 @@ const DUMMY_GUARD_MODES := [
 	"PERFECT DEFLECT",
 ]
 
-const COLOR_PIP_OFF := Color(0.22, 0.24, 0.29, 1.0)
-const COLOR_PIP_P1_WON := Color(0.98, 0.72, 0.18, 1.0)
-const COLOR_PIP_P2_WON := Color(0.24, 0.84, 0.94, 1.0)
-const COLOR_ADV_PLUS := Color(0.28, 0.92, 0.54, 1.0)
-const COLOR_ADV_MINUS := Color(0.95, 0.34, 0.34, 1.0)
-const COLOR_ADV_EVEN := Color(0.88, 0.90, 0.94, 1.0)
-const COLOR_READY_OFF := Color(0.40, 0.44, 0.50, 0.85)
-const COLOR_READY_LV1 := Color(0.24, 0.86, 0.96, 1.0)
-const COLOR_READY_LV2 := Color(0.98, 0.72, 0.18, 1.0)
-const COLOR_READY_LV3 := Color(1.0, 0.34, 0.28, 1.0)
-const COLOR_CRITICAL_FLATLINE := Color(1.0, 0.86, 0.32, 1.0)
-const COLOR_OC_NORMAL := Color(0.98, 0.80, 0.36, 1.0)
-const COLOR_OC_MELTDOWN := Color(1.0, 0.26, 0.32, 1.0)
-const COLOR_OC_LOCKOUT := Color(1.0, 0.92, 0.44, 1.0)
+const FIGHTER_ACCENT_COLORS := {
+	1: Color(1.0, 0.231, 0.0, 1.0),   # VEX-09: Signal Orange (#FF3B00)
+	2: Color(0.831, 1.0, 0.0, 1.0),   # NULL-0: Acid Volt (#D4FF00)
+	3: Color(1.0, 0.72, 0.0, 1.0),    # KILN-4: Safety Yellow
+	4: Color(0.0, 0.941, 1.0, 1.0),   # OPTIC KANE: Hyper Cyan (#00F0FF)
+}
+
+const COLOR_BONE_WHITE := Color(0.949, 0.949, 0.941, 1.0)
+const COLOR_PIP_OFF := Color(0.18, 0.20, 0.24, 1.0)
+const COLOR_PIP_P1_WON := Color(1.0, 0.231, 0.0, 1.0)
+const COLOR_PIP_P2_WON := Color(0.831, 1.0, 0.0, 1.0)
+const COLOR_ADV_PLUS := Color(0.831, 1.0, 0.0, 1.0)
+const COLOR_ADV_MINUS := Color(1.0, 0.231, 0.0, 1.0)
+const COLOR_ADV_EVEN := Color(0.949, 0.949, 0.941, 1.0)
+const COLOR_READY_OFF := Color(0.45, 0.49, 0.55, 0.88)
+const COLOR_READY_LV1 := Color(0.0, 0.941, 1.0, 1.0)
+const COLOR_READY_LV2 := Color(0.831, 1.0, 0.0, 1.0)
+const COLOR_READY_LV3 := Color(1.0, 0.231, 0.0, 1.0)
+const COLOR_CRITICAL_FLATLINE := Color(1.0, 0.231, 0.0, 1.0)
+const COLOR_OC_NORMAL := Color(1.0, 0.231, 0.0, 1.0)
+const COLOR_OC_MELTDOWN := Color(1.0, 0.09, 0.14, 1.0)
+const COLOR_OC_LOCKOUT := Color(1.0, 0.231, 0.0, 1.0)
 
 const TRAIL_HOLD_SECONDS := 0.42
 const TRAIL_DRAIN_PER_SEC := 2800.0
@@ -126,6 +135,7 @@ const CALLOUT_DURATION_SECONDS := 1.6
 @export var release_focus_during_combat: bool = false
 
 # Top bar: P1
+@onready var p1_accent_bar: ColorRect = $TopBar/P1Panel/P1HeaderRow/P1AccentBar
 @onready var p1_name: Label = $TopBar/P1Panel/P1HeaderRow/P1Name
 @onready var p1_hp_value: Label = $TopBar/P1Panel/P1HeaderRow/P1HPValue
 @onready var p1_round_pip_1: ColorRect = $TopBar/P1Panel/P1HeaderRow/P1RoundPips/P1RoundPip1
@@ -134,6 +144,7 @@ const CALLOUT_DURATION_SECONDS := 1.6
 @onready var p1_hp_bar: ProgressBar = $TopBar/P1Panel/P1HealthStack/P1HealthBar
 @onready var p1_oc_state_label: Label = $TopBar/P1Panel/P1OverclockSection/P1OverclockHeader/P1OverclockStateLabel
 @onready var p1_oc_cells_box: HBoxContainer = $TopBar/P1Panel/P1OverclockSection/P1OverclockCells
+@onready var p1_hazard_chevron: Control = $TopBar/P1Panel/P1OverclockSection/P1HazardChevronTrim
 @onready var p1_meltdown_bar: ProgressBar = $TopBar/P1Panel/P1OverclockSection/P1MeltdownBar
 
 # Top bar: Center clock
@@ -142,6 +153,7 @@ const CALLOUT_DURATION_SECONDS := 1.6
 @onready var source_badge_label: Label = $TopBar/CenterClockPanel/ClockVBox/SourceBadgeLabel
 
 # Top bar: P2
+@onready var p2_accent_bar: ColorRect = $TopBar/P2Panel/P2HeaderRow/P2AccentBar
 @onready var p2_name: Label = $TopBar/P2Panel/P2HeaderRow/P2Name
 @onready var p2_hp_value: Label = $TopBar/P2Panel/P2HeaderRow/P2HPValue
 @onready var p2_round_pip_1: ColorRect = $TopBar/P2Panel/P2HeaderRow/P2RoundPips/P2RoundPip1
@@ -150,6 +162,7 @@ const CALLOUT_DURATION_SECONDS := 1.6
 @onready var p2_hp_bar: ProgressBar = $TopBar/P2Panel/P2HealthStack/P2HealthBar
 @onready var p2_oc_state_label: Label = $TopBar/P2Panel/P2OverclockSection/P2OverclockHeader/P2OverclockStateLabel
 @onready var p2_oc_cells_box: HBoxContainer = $TopBar/P2Panel/P2OverclockSection/P2OverclockCells
+@onready var p2_hazard_chevron: Control = $TopBar/P2Panel/P2OverclockSection/P2HazardChevronTrim
 @onready var p2_meltdown_bar: ProgressBar = $TopBar/P2Panel/P2OverclockSection/P2MeltdownBar
 
 # Combat telemetry & callouts
@@ -164,6 +177,7 @@ const CALLOUT_DURATION_SECONDS := 1.6
 @onready var match_status_subtitle: Label = $CalloutsLayer/MatchStatusBanner/StatusVBox/MatchStatusSubtitle
 
 # Bottom Override 3-stock gauges
+@onready var p1_override_stock_num: Label = $BottomOverrideRow/P1OverridePanel/P1OverrideVBox/P1OverrideHeader/P1OverrideStockNum
 @onready var p1_override_value_label: Label = $BottomOverrideRow/P1OverridePanel/P1OverrideVBox/P1OverrideHeader/P1OverrideValueLabel
 @onready var p1_override_stocks_box: HBoxContainer = $BottomOverrideRow/P1OverridePanel/P1OverrideVBox/P1OverrideStocks
 @onready var p1_override_partial_bar: ProgressBar = $BottomOverrideRow/P1OverridePanel/P1OverrideVBox/P1OverridePartialBar
@@ -171,6 +185,7 @@ const CALLOUT_DURATION_SECONDS := 1.6
 @onready var p1_lv2_label: Label = $BottomOverrideRow/P1OverridePanel/P1OverrideVBox/P1OverrideLevelRow/Lv2ReadyLabel
 @onready var p1_lv3_label: Label = $BottomOverrideRow/P1OverridePanel/P1OverrideVBox/P1OverrideLevelRow/Lv3ReadyLabel
 
+@onready var p2_override_stock_num: Label = $BottomOverrideRow/P2OverridePanel/P2OverrideVBox/P2OverrideHeader/P2OverrideStockNum
 @onready var p2_override_value_label: Label = $BottomOverrideRow/P2OverridePanel/P2OverrideVBox/P2OverrideHeader/P2OverrideValueLabel
 @onready var p2_override_stocks_box: HBoxContainer = $BottomOverrideRow/P2OverridePanel/P2OverrideVBox/P2OverrideStocks
 @onready var p2_override_partial_bar: ProgressBar = $BottomOverrideRow/P2OverridePanel/P2OverrideVBox/P2OverridePartialBar
@@ -563,7 +578,7 @@ func apply_snapshot(snapshot: Dictionary, skip_meter_record: bool = false) -> vo
 	if round_number != _last_round_number:
 		_last_round_number = round_number
 		_round_ko_recorded = false
-	round_number_label.text = "ROUND %d" % round_number
+	round_number_label.text = "ROUND %02d" % round_number
 
 	var timer_frames := maxi(0, int(snapshot.get("round_timer_frames", 99 * TICK_RATE_HZ)))
 	var timer_sec := clampi(timer_frames / TICK_RATE_HZ, 0, 99)
@@ -573,7 +588,10 @@ func apply_snapshot(snapshot: Dictionary, skip_meter_record: bool = false) -> vo
 	elif timer_sec <= 15:
 		timer_label.add_theme_color_override("font_color", COLOR_OC_NORMAL)
 	else:
-		timer_label.add_theme_color_override("font_color", Color(0.98, 0.94, 0.84, 1.0))
+		timer_label.add_theme_color_override("font_color", COLOR_BONE_WHITE)
+
+	_apply_fighter_theme_accent(0, f1)
+	_apply_fighter_theme_accent(1, f2)
 
 	_apply_fighter_vitals(0, f1, p1_name, p1_hp_value, p1_hp_bar, p1_trail_bar)
 	_apply_fighter_vitals(1, f2, p2_name, p2_hp_value, p2_hp_bar, p2_trail_bar)
@@ -653,6 +671,24 @@ func _apply_fighter_vitals(
 		COLOR_CRITICAL_FLATLINE if critical_flatline else Color(0.86, 0.88, 0.92, 0.92)
 	)
 
+func _fighter_accent_for(fighter: Dictionary, slot_idx: int) -> Color:
+	var fid := int(fighter.get("fighter_id", 1 if slot_idx == 0 else 2))
+	return FIGHTER_ACCENT_COLORS.get(fid, Color(1.0, 0.231, 0.0, 1.0) if slot_idx == 0 else Color(0.831, 1.0, 0.0, 1.0))
+
+func _apply_fighter_theme_accent(idx: int, fighter: Dictionary) -> void:
+	var accent := _fighter_accent_for(fighter, idx)
+	var accent_bar := p1_accent_bar if idx == 0 else p2_accent_bar
+	if accent_bar != null:
+		accent_bar.color = accent
+	var chevron := p1_hazard_chevron if idx == 0 else p2_hazard_chevron
+	if chevron != null and chevron.has_method("set_accent_color"):
+		chevron.call("set_accent_color", accent)
+	var cells := _p1_oc_cells if idx == 0 else _p2_oc_cells
+	for cell in cells:
+		var fill_style := cell.get_theme_stylebox("fill")
+		if fill_style is StyleBoxFlat:
+			(fill_style as StyleBoxFlat).bg_color = accent
+
 func _apply_overclock_gauge(
 	idx: int,
 	fighter: Dictionary,
@@ -670,6 +706,14 @@ func _apply_overclock_gauge(
 	_in_meltdown[idx] = in_meltdown
 	_in_lockout[idx] = in_lockout
 
+	# Compute live diegetic Thermal Core °C readout (38°C idle -> 118°C near depletion -> 142-148°C Thermal Lock)
+	var heat_ratio := 1.0 - (float(millicells) / float(OVERCLOCK_MAX_MILLICELLS))
+	var temp_c := int(round(38.0 + heat_ratio * 80.0))
+	if in_lockout:
+		temp_c = 148
+	elif in_meltdown:
+		temp_c = 136 + int(round(8.0 * (float(meltdown_timer) / float(MELTDOWN_DURATION_FRAMES))))
+
 	var cell_count := cells.size()
 	for cell_idx in range(cell_count):
 		var cell_bar := cells[cell_idx]
@@ -682,24 +726,28 @@ func _apply_overclock_gauge(
 			var cell_fill := clampi(millicells - logical_idx * OVERCLOCK_CELL_MILLI, 0, OVERCLOCK_CELL_MILLI)
 			cell_bar.value = float(cell_fill)
 
+	var chevron := p1_hazard_chevron if idx == 0 else p2_hazard_chevron
+	if chevron != null and chevron.has_method("set_alert_flashing"):
+		chevron.call("set_alert_flashing", in_meltdown or in_lockout, _pulse_clock)
+
 	if in_lockout:
 		var remaining_lockout := maxi(0, SYSTEM_LOCKOUT_DURATION_FRAMES - action_frame)
-		state_label.text = "SYSTEM LOCKOUT! %df UNTECHABLE" % remaining_lockout
+		state_label.text = "SYSTEM LOCKOUT! %d°C | %df UNTECHABLE" % [temp_c, remaining_lockout]
 		state_label.add_theme_color_override("font_color", COLOR_OC_LOCKOUT)
 		meltdown_bar.visible = true
 		meltdown_bar.max_value = float(SYSTEM_LOCKOUT_DURATION_FRAMES)
 		meltdown_bar.value = float(remaining_lockout)
 	elif in_meltdown:
 		var secs := float(meltdown_timer) / float(TICK_RATE_HZ)
-		state_label.text = "THERMAL MELTDOWN %.1fs (%df) | +4f BLK | CHIP" % [secs, meltdown_timer]
+		state_label.text = "THERMAL LOCK %d°C | %.1fs (%df) | +4f BLK" % [temp_c, secs, meltdown_timer]
 		state_label.add_theme_color_override("font_color", COLOR_OC_MELTDOWN)
 		meltdown_bar.visible = true
 		meltdown_bar.max_value = float(MELTDOWN_DURATION_FRAMES)
 		meltdown_bar.value = float(MELTDOWN_DURATION_FRAMES - meltdown_timer)
 	else:
 		var whole_cells := float(millicells) / float(OVERCLOCK_CELL_MILLI)
-		state_label.text = "%.2f / %d CELLS" % [whole_cells, OVERCLOCK_CELL_COUNT]
-		state_label.add_theme_color_override("font_color", COLOR_OC_NORMAL)
+		state_label.text = "%.2f / %d CELLS | %d°C" % [whole_cells, OVERCLOCK_CELL_COUNT, temp_c]
+		state_label.add_theme_color_override("font_color", _fighter_accent_for(fighter, idx))
 		meltdown_bar.visible = false
 
 func _apply_override_gauge(
@@ -731,6 +779,13 @@ func _apply_override_gauge(
 
 	var stocks_float := float(millistocks) / float(OVERRIDE_STOCK_MILLI)
 	value_label.text = "%.2f / %d.00  [LV.%d]" % [stocks_float, OVERRIDE_STOCK_COUNT, full_stocks]
+	var stock_num_label := p1_override_stock_num if idx == 0 else p2_override_stock_num
+	if stock_num_label != null:
+		stock_num_label.text = "%d" % full_stocks
+		stock_num_label.add_theme_color_override(
+			"font_color",
+			COLOR_READY_LV3 if full_stocks >= 3 else (COLOR_READY_LV1 if full_stocks >= 1 else COLOR_BONE_WHITE)
+		)
 
 	var max_hp := maxi(1, int(fighter.get("max_hp", 10000)))
 	var hp := clampi(int(fighter.get("hp", max_hp)), 0, max_hp)
@@ -959,11 +1014,16 @@ func _update_callout_timers(delta: float) -> void:
 func _update_warning_pulses() -> void:
 	var pulse := 0.55 + 0.45 * absf(sin(_pulse_clock * 7.5))
 	var state_labels: Array[Label] = [p1_oc_state_label, p2_oc_state_label]
+	var chevrons: Array[Control] = [p1_hazard_chevron, p2_hazard_chevron]
 	for idx in range(2):
 		if _in_meltdown[idx] or _in_lockout[idx]:
 			state_labels[idx].modulate.a = pulse
+			if chevrons[idx] != null and chevrons[idx].has_method("set_alert_flashing"):
+				chevrons[idx].call("set_alert_flashing", true, _pulse_clock)
 		else:
 			state_labels[idx].modulate.a = 1.0
+			if chevrons[idx] != null and chevrons[idx].has_method("set_alert_flashing"):
+				chevrons[idx].call("set_alert_flashing", false, 0.0)
 
 func open_pause_menu() -> void:
 	if _is_paused:

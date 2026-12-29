@@ -1,151 +1,163 @@
-[gd_scene load_steps=20 format=3]
+[gd_scene load_steps=23 format=3]
 
 [ext_resource type="Script" path="res://ui/scripts/match_hud.gd" id="1_hud"]
 [ext_resource type="Script" path="res://ui/scripts/frame_meter_strip.gd" id="2_meter"]
+[ext_resource type="Script" path="res://ui/scripts/swiss_chevron_trim.gd" id="3_chevron"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_PanelDark"]
-content_margin_left = 14.0
-content_margin_top = 10.0
-content_margin_right = 14.0
-content_margin_bottom = 10.0
-bg_color = Color(0.065, 0.075, 0.095, 0.90)
+content_margin_left = 12.0
+content_margin_top = 8.0
+content_margin_right = 12.0
+content_margin_bottom = 8.0
+bg_color = Color(0.039, 0.043, 0.051, 0.88)
 border_width_left = 2
-border_width_top = 2
+border_width_top = 1
 border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.48, 0.39, 0.22, 0.92)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
+border_width_bottom = 1
+border_color = Color(0.949, 0.949, 0.941, 0.65)
+corner_radius_top_left = 0
+corner_radius_top_right = 0
+corner_radius_bottom_right = 0
+corner_radius_bottom_left = 0
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_PanelClock"]
-content_margin_left = 12.0
+content_margin_left = 14.0
 content_margin_top = 6.0
-content_margin_right = 12.0
+content_margin_right = 14.0
 content_margin_bottom = 6.0
-bg_color = Color(0.05, 0.055, 0.075, 0.94)
+bg_color = Color(0.039, 0.043, 0.051, 0.86)
 border_width_left = 2
-border_width_top = 2
+border_width_top = 0
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.86, 0.62, 0.19, 0.95)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
+border_color = Color(0.949, 0.949, 0.941, 0.85)
+corner_radius_top_left = 0
+corner_radius_top_right = 0
+corner_radius_bottom_right = 0
+corner_radius_bottom_left = 0
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_PanelAlert"]
 content_margin_left = 24.0
 content_margin_top = 12.0
 content_margin_right = 24.0
 content_margin_bottom = 12.0
-bg_color = Color(0.14, 0.03, 0.05, 0.94)
+bg_color = Color(0.055, 0.015, 0.02, 0.94)
 border_width_left = 3
-border_width_top = 3
+border_width_top = 2
 border_width_right = 3
-border_width_bottom = 3
-border_color = Color(0.95, 0.22, 0.25, 1.0)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
+border_width_bottom = 2
+border_color = Color(1.0, 0.231, 0.0, 1.0)
+corner_radius_top_left = 0
+corner_radius_top_right = 0
+corner_radius_bottom_right = 0
+corner_radius_bottom_left = 0
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_BarBg"]
-bg_color = Color(0.09, 0.10, 0.13, 0.95)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.38, 0.32, 0.21, 0.90)
+bg_color = Color(0.039, 0.043, 0.051, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.949, 0.949, 0.941, 0.82)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_BarTransparentBg"]
 bg_color = Color(0.0, 0.0, 0.0, 0.0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.949, 0.949, 0.941, 0.92)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_HealthTrailFill"]
-bg_color = Color(0.84, 0.16, 0.18, 0.96)
+bg_color = Color(1.0, 0.231, 0.0, 0.95)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_P1HealthFill"]
-bg_color = Color(0.95, 0.95, 0.94, 1.0)
+bg_color = Color(0.949, 0.949, 0.941, 1.0)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_P2HealthFill"]
-bg_color = Color(0.95, 0.95, 0.94, 1.0)
+bg_color = Color(0.949, 0.949, 0.941, 1.0)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_OverclockBg"]
-bg_color = Color(0.10, 0.11, 0.14, 0.96)
+bg_color = Color(0.039, 0.043, 0.051, 0.92)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.54, 0.41, 0.18, 0.92)
+border_color = Color(0.949, 0.949, 0.941, 0.78)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_OverclockFill"]
-bg_color = Color(1.0, 0.23, 0.04, 1.0)
+bg_color = Color(1.0, 0.231, 0.0, 1.0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_OverclockFillP2"]
+bg_color = Color(0.831, 1.0, 0.0, 1.0)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_MeltdownFill"]
-bg_color = Color(0.90, 0.14, 0.22, 1.0)
+bg_color = Color(1.0, 0.10, 0.14, 1.0)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_OverrideBg"]
-bg_color = Color(0.08, 0.11, 0.15, 0.96)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.19, 0.56, 0.68, 0.92)
+bg_color = Color(0.039, 0.043, 0.051, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.949, 0.949, 0.941, 0.85)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_OverrideStockFill"]
-bg_color = Color(0.0, 0.94, 1.0, 1.0)
+bg_color = Color(0.949, 0.949, 0.941, 1.0)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_OverridePartialFill"]
-bg_color = Color(0.45, 0.92, 0.98, 0.92)
+bg_color = Color(0.0, 0.941, 1.0, 0.95)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_ButtonNormal"]
 content_margin_left = 14.0
 content_margin_top = 7.0
 content_margin_right = 14.0
 content_margin_bottom = 7.0
-bg_color = Color(0.11, 0.13, 0.17, 0.96)
+bg_color = Color(0.055, 0.065, 0.082, 0.96)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.42, 0.36, 0.24, 0.90)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
+border_color = Color(0.949, 0.949, 0.941, 0.55)
+corner_radius_top_left = 0
+corner_radius_top_right = 0
+corner_radius_bottom_right = 0
+corner_radius_bottom_left = 0
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_ButtonFocus"]
 content_margin_left = 14.0
 content_margin_top = 7.0
 content_margin_right = 14.0
 content_margin_bottom = 7.0
-bg_color = Color(0.22, 0.17, 0.08, 0.98)
+bg_color = Color(0.14, 0.06, 0.04, 0.98)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.98, 0.72, 0.18, 1.0)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
+border_color = Color(1.0, 0.231, 0.0, 1.0)
+corner_radius_top_left = 0
+corner_radius_top_right = 0
+corner_radius_bottom_right = 0
+corner_radius_bottom_left = 0
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_ButtonPressed"]
 content_margin_left = 14.0
 content_margin_top = 7.0
 content_margin_right = 14.0
 content_margin_bottom = 7.0
-bg_color = Color(0.32, 0.22, 0.07, 1.0)
+bg_color = Color(1.0, 0.231, 0.0, 0.92)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(1.0, 0.84, 0.36, 1.0)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
+border_color = Color(0.949, 0.949, 0.941, 1.0)
+corner_radius_top_left = 0
+corner_radius_top_right = 0
+corner_radius_bottom_right = 0
+corner_radius_bottom_left = 0
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_P2TrailFill"]
+bg_color = Color(0.831, 1.0, 0.0, 0.92)
 
 [node name="MatchHUD" type="Control"]
 layout_mode = 3
@@ -160,10 +172,10 @@ script = ExtResource("1_hud")
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_left = 32.0
-offset_top = 20.0
-offset_right = -32.0
-offset_bottom = 176.0
+offset_left = 36.0
+offset_top = 18.0
+offset_right = -36.0
+offset_bottom = 184.0
 grow_horizontal = 2
 mouse_filter = 2
 theme_override_constants/separation = 20
@@ -172,24 +184,30 @@ theme_override_constants/separation = 20
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 5
 
 [node name="P1HeaderRow" type="HBoxContainer" parent="TopBar/P1Panel"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 12
 
+[node name="P1AccentBar" type="ColorRect" parent="TopBar/P1Panel/P1HeaderRow"]
+custom_minimum_size = Vector2(5, 24)
+layout_mode = 2
+mouse_filter = 2
+color = Color(1.0, 0.231, 0.0, 1.0)
+
 [node name="P1Name" type="Label" parent="TopBar/P1Panel/P1HeaderRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.96, 0.89, 0.72, 1.0)
-theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.949, 0.949, 0.941, 1.0)
+theme_override_font_sizes/font_size = 24
 text = "VEX-09"
 
 [node name="P1HPValue" type="Label" parent="TopBar/P1Panel/P1HeaderRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.86, 0.88, 0.92, 0.92)
-theme_override_font_sizes/font_size = 16
+theme_override_colors/font_color = Color(0.86, 0.89, 0.92, 0.92)
+theme_override_font_sizes/font_size = 14
 text = "10000 / 10000"
 vertical_alignment = 1
 
@@ -200,19 +218,19 @@ theme_override_constants/separation = 6
 alignment = 2
 
 [node name="P1RoundPip1" type="ColorRect" parent="TopBar/P1Panel/P1HeaderRow/P1RoundPips"]
-custom_minimum_size = Vector2(18, 18)
+custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.22, 0.24, 0.29, 1.0)
+color = Color(0.18, 0.20, 0.24, 1.0)
 
 [node name="P1RoundPip2" type="ColorRect" parent="TopBar/P1Panel/P1HeaderRow/P1RoundPips"]
-custom_minimum_size = Vector2(18, 18)
+custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.22, 0.24, 0.29, 1.0)
+color = Color(0.18, 0.20, 0.24, 1.0)
 
 [node name="P1HealthStack" type="Control" parent="TopBar/P1Panel"]
-custom_minimum_size = Vector2(0, 30)
+custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 mouse_filter = 2
 
@@ -249,28 +267,10 @@ show_percentage = false
 [node name="P1OverclockSection" type="VBoxContainer" parent="TopBar/P1Panel"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 4
-
-[node name="P1OverclockHeader" type="HBoxContainer" parent="TopBar/P1Panel/P1OverclockSection"]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="P1OverclockLabel" type="Label" parent="TopBar/P1Panel/P1OverclockSection/P1OverclockHeader"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.95, 0.67, 0.22, 1.0)
-theme_override_font_sizes/font_size = 13
-text = "THERMAL CORE"
-
-[node name="P1OverclockStateLabel" type="Label" parent="TopBar/P1Panel/P1OverclockSection/P1OverclockHeader"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.80, 0.36, 1.0)
-theme_override_font_sizes/font_size = 13
-text = "6.00 / 6 CELLS"
-horizontal_alignment = 2
+theme_override_constants/separation = 3
 
 [node name="P1OverclockCells" type="HBoxContainer" parent="TopBar/P1Panel/P1OverclockSection"]
-custom_minimum_size = Vector2(0, 16)
+custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 5
@@ -347,9 +347,33 @@ value = 1000.0
 fill_mode = 1
 show_percentage = false
 
+[node name="P1HazardChevronTrim" type="Control" parent="TopBar/P1Panel/P1OverclockSection"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_chevron")
+
+[node name="P1OverclockHeader" type="HBoxContainer" parent="TopBar/P1Panel/P1OverclockSection"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="P1OverclockLabel" type="Label" parent="TopBar/P1Panel/P1OverclockSection/P1OverclockHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.949, 0.949, 0.941, 0.92)
+theme_override_font_sizes/font_size = 12
+text = "THERMAL CORE"
+
+[node name="P1OverclockStateLabel" type="Label" parent="TopBar/P1Panel/P1OverclockSection/P1OverclockHeader"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1.0, 0.231, 0.0, 1.0)
+theme_override_font_sizes/font_size = 12
+text = "6.00 / 6 CELLS | 38°C"
+horizontal_alignment = 2
+
 [node name="P1MeltdownBar" type="ProgressBar" parent="TopBar/P1Panel/P1OverclockSection"]
 visible = false
-custom_minimum_size = Vector2(0, 10)
+custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/background = SubResource("StyleBox_BarBg")
@@ -359,7 +383,7 @@ value = 0.0
 show_percentage = false
 
 [node name="CenterClockPanel" type="PanelContainer" parent="TopBar"]
-custom_minimum_size = Vector2(148, 0)
+custom_minimum_size = Vector2(142, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBox_PanelClock")
@@ -368,35 +392,35 @@ theme_override_styles/panel = SubResource("StyleBox_PanelClock")
 layout_mode = 2
 mouse_filter = 2
 alignment = 1
-theme_override_constants/separation = 2
-
-[node name="RoundNumberLabel" type="Label" parent="TopBar/CenterClockPanel/ClockVBox"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.85, 0.72, 0.44, 1.0)
-theme_override_font_sizes/font_size = 13
-text = "ROUND 1"
-horizontal_alignment = 1
+theme_override_constants/separation = 0
 
 [node name="RoundTimerLabel" type="Label" parent="TopBar/CenterClockPanel/ClockVBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.94, 0.84, 1.0)
-theme_override_font_sizes/font_size = 44
+theme_override_colors/font_color = Color(0.949, 0.949, 0.941, 1.0)
+theme_override_font_sizes/font_size = 48
 text = "99"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="RoundNumberLabel" type="Label" parent="TopBar/CenterClockPanel/ClockVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.84, 0.88, 0.92, 0.95)
+theme_override_font_sizes/font_size = 13
+text = "ROUND 01"
+horizontal_alignment = 1
+
 [node name="SourceBadgeLabel" type="Label" parent="TopBar/CenterClockPanel/ClockVBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.54, 0.78, 0.84, 0.92)
-theme_override_font_sizes/font_size = 11
-text = "MOCK PREVIEW"
+theme_override_colors/font_color = Color(0.0, 0.941, 1.0, 0.90)
+theme_override_font_sizes/font_size = 10
+text = "LIVE 60FPS"
 horizontal_alignment = 1
 
 [node name="P2Panel" type="VBoxContainer" parent="TopBar"]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 5
 
 [node name="P2HeaderRow" type="HBoxContainer" parent="TopBar/P2Panel"]
 layout_mode = 2
@@ -409,34 +433,40 @@ mouse_filter = 2
 theme_override_constants/separation = 6
 
 [node name="P2RoundPip1" type="ColorRect" parent="TopBar/P2Panel/P2HeaderRow/P2RoundPips"]
-custom_minimum_size = Vector2(18, 18)
+custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.22, 0.24, 0.29, 1.0)
+color = Color(0.18, 0.20, 0.24, 1.0)
 
 [node name="P2RoundPip2" type="ColorRect" parent="TopBar/P2Panel/P2HeaderRow/P2RoundPips"]
-custom_minimum_size = Vector2(18, 18)
+custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
 mouse_filter = 2
-color = Color(0.22, 0.24, 0.29, 1.0)
+color = Color(0.18, 0.20, 0.24, 1.0)
 
 [node name="P2HPValue" type="Label" parent="TopBar/P2Panel/P2HeaderRow"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.86, 0.88, 0.92, 0.92)
-theme_override_font_sizes/font_size = 16
-text = "11500 / 11500"
+theme_override_colors/font_color = Color(0.86, 0.89, 0.92, 0.92)
+theme_override_font_sizes/font_size = 14
+text = "9000 / 9000"
 vertical_alignment = 1
 
 [node name="P2Name" type="Label" parent="TopBar/P2Panel/P2HeaderRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.75, 0.92, 0.96, 1.0)
-theme_override_font_sizes/font_size = 22
-text = "KILN-4"
+theme_override_colors/font_color = Color(0.949, 0.949, 0.941, 1.0)
+theme_override_font_sizes/font_size = 24
+text = "NULL-0"
 horizontal_alignment = 2
 
+[node name="P2AccentBar" type="ColorRect" parent="TopBar/P2Panel/P2HeaderRow"]
+custom_minimum_size = Vector2(5, 24)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.831, 1.0, 0.0, 1.0)
+
 [node name="P2HealthStack" type="Control" parent="TopBar/P2Panel"]
-custom_minimum_size = Vector2(0, 30)
+custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 mouse_filter = 2
 
@@ -449,7 +479,7 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 theme_override_styles/background = SubResource("StyleBox_BarBg")
-theme_override_styles/fill = SubResource("StyleBox_HealthTrailFill")
+theme_override_styles/fill = SubResource("StyleBox_P2TrailFill")
 max_value = 11500.0
 value = 11500.0
 show_percentage = false
@@ -471,28 +501,10 @@ show_percentage = false
 [node name="P2OverclockSection" type="VBoxContainer" parent="TopBar/P2Panel"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 4
-
-[node name="P2OverclockHeader" type="HBoxContainer" parent="TopBar/P2Panel/P2OverclockSection"]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="P2OverclockStateLabel" type="Label" parent="TopBar/P2Panel/P2OverclockSection/P2OverclockHeader"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.80, 0.36, 1.0)
-theme_override_font_sizes/font_size = 13
-text = "6.00 / 6 CELLS"
-
-[node name="P2OverclockLabel" type="Label" parent="TopBar/P2Panel/P2OverclockSection/P2OverclockHeader"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.95, 0.67, 0.22, 1.0)
-theme_override_font_sizes/font_size = 13
-text = "THERMAL CORE"
-horizontal_alignment = 2
+theme_override_constants/separation = 3
 
 [node name="P2OverclockCells" type="HBoxContainer" parent="TopBar/P2Panel/P2OverclockSection"]
-custom_minimum_size = Vector2(0, 16)
+custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 5
@@ -503,7 +515,7 @@ size_flags_horizontal = 3
 size_flags_vertical = 1
 mouse_filter = 2
 theme_override_styles/background = SubResource("StyleBox_OverclockBg")
-theme_override_styles/fill = SubResource("StyleBox_OverclockFill")
+theme_override_styles/fill = SubResource("StyleBox_OverclockFillP2")
 max_value = 1000.0
 value = 1000.0
 show_percentage = false
@@ -514,7 +526,7 @@ size_flags_horizontal = 3
 size_flags_vertical = 1
 mouse_filter = 2
 theme_override_styles/background = SubResource("StyleBox_OverclockBg")
-theme_override_styles/fill = SubResource("StyleBox_OverclockFill")
+theme_override_styles/fill = SubResource("StyleBox_OverclockFillP2")
 max_value = 1000.0
 value = 1000.0
 show_percentage = false
@@ -525,7 +537,7 @@ size_flags_horizontal = 3
 size_flags_vertical = 1
 mouse_filter = 2
 theme_override_styles/background = SubResource("StyleBox_OverclockBg")
-theme_override_styles/fill = SubResource("StyleBox_OverclockFill")
+theme_override_styles/fill = SubResource("StyleBox_OverclockFillP2")
 max_value = 1000.0
 value = 1000.0
 show_percentage = false
@@ -536,7 +548,7 @@ size_flags_horizontal = 3
 size_flags_vertical = 1
 mouse_filter = 2
 theme_override_styles/background = SubResource("StyleBox_OverclockBg")
-theme_override_styles/fill = SubResource("StyleBox_OverclockFill")
+theme_override_styles/fill = SubResource("StyleBox_OverclockFillP2")
 max_value = 1000.0
 value = 1000.0
 show_percentage = false
@@ -547,7 +559,7 @@ size_flags_horizontal = 3
 size_flags_vertical = 1
 mouse_filter = 2
 theme_override_styles/background = SubResource("StyleBox_OverclockBg")
-theme_override_styles/fill = SubResource("StyleBox_OverclockFill")
+theme_override_styles/fill = SubResource("StyleBox_OverclockFillP2")
 max_value = 1000.0
 value = 1000.0
 show_percentage = false
@@ -558,14 +570,40 @@ size_flags_horizontal = 3
 size_flags_vertical = 1
 mouse_filter = 2
 theme_override_styles/background = SubResource("StyleBox_OverclockBg")
-theme_override_styles/fill = SubResource("StyleBox_OverclockFill")
+theme_override_styles/fill = SubResource("StyleBox_OverclockFillP2")
 max_value = 1000.0
 value = 1000.0
 show_percentage = false
 
+[node name="P2HazardChevronTrim" type="Control" parent="TopBar/P2Panel/P2OverclockSection"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_chevron")
+accent_color = Color(0.831, 1.0, 0.0, 1.0)
+mirror_direction = true
+
+[node name="P2OverclockHeader" type="HBoxContainer" parent="TopBar/P2Panel/P2OverclockSection"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="P2OverclockStateLabel" type="Label" parent="TopBar/P2Panel/P2OverclockSection/P2OverclockHeader"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.831, 1.0, 0.0, 1.0)
+theme_override_font_sizes/font_size = 12
+text = "6.00 / 6 CELLS | 38°C"
+
+[node name="P2OverclockLabel" type="Label" parent="TopBar/P2Panel/P2OverclockSection/P2OverclockHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.949, 0.949, 0.941, 0.92)
+theme_override_font_sizes/font_size = 12
+text = "THERMAL CORE"
+horizontal_alignment = 2
+
 [node name="P2MeltdownBar" type="ProgressBar" parent="TopBar/P2Panel/P2OverclockSection"]
 visible = false
-custom_minimum_size = Vector2(0, 10)
+custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/background = SubResource("StyleBox_BarBg")
@@ -595,21 +633,21 @@ theme_override_constants/separation = 4
 [node name="P1ComboLabel" type="Label" parent="CalloutsLayer/P1CombatTelemetry"]
 visible = false
 layout_mode = 2
-theme_override_colors/font_color = Color(0.99, 0.78, 0.20, 1.0)
+theme_override_colors/font_color = Color(1.0, 0.231, 0.0, 1.0)
 theme_override_font_sizes/font_size = 38
 text = "2 HITS"
 
 [node name="P1ComboDamageLabel" type="Label" parent="CalloutsLayer/P1CombatTelemetry"]
 visible = false
 layout_mode = 2
-theme_override_colors/font_color = Color(0.92, 0.88, 0.78, 0.92)
+theme_override_colors/font_color = Color(0.949, 0.949, 0.941, 0.92)
 theme_override_font_sizes/font_size = 16
 text = "DAMAGE: 0"
 
 [node name="P1CalloutLabel" type="Label" parent="CalloutsLayer/P1CombatTelemetry"]
 visible = false
 layout_mode = 2
-theme_override_colors/font_color = Color(0.24, 0.90, 0.96, 1.0)
+theme_override_colors/font_color = Color(0.0, 0.941, 1.0, 1.0)
 theme_override_font_sizes/font_size = 24
 text = "COUNTER HIT!"
 
@@ -629,7 +667,7 @@ theme_override_constants/separation = 4
 [node name="P2ComboLabel" type="Label" parent="CalloutsLayer/P2CombatTelemetry"]
 visible = false
 layout_mode = 2
-theme_override_colors/font_color = Color(0.26, 0.88, 0.96, 1.0)
+theme_override_colors/font_color = Color(0.831, 1.0, 0.0, 1.0)
 theme_override_font_sizes/font_size = 38
 text = "2 HITS"
 horizontal_alignment = 2
@@ -637,7 +675,7 @@ horizontal_alignment = 2
 [node name="P2ComboDamageLabel" type="Label" parent="CalloutsLayer/P2CombatTelemetry"]
 visible = false
 layout_mode = 2
-theme_override_colors/font_color = Color(0.92, 0.88, 0.78, 0.92)
+theme_override_colors/font_color = Color(0.949, 0.949, 0.941, 0.92)
 theme_override_font_sizes/font_size = 16
 text = "DAMAGE: 0"
 horizontal_alignment = 2
@@ -645,7 +683,7 @@ horizontal_alignment = 2
 [node name="P2CalloutLabel" type="Label" parent="CalloutsLayer/P2CombatTelemetry"]
 visible = false
 layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.68, 0.18, 1.0)
+theme_override_colors/font_color = Color(0.0, 0.941, 1.0, 1.0)
 theme_override_font_sizes/font_size = 24
 text = "PERFECT DEFLECT!"
 horizontal_alignment = 2
@@ -672,14 +710,14 @@ theme_override_constants/separation = 4
 
 [node name="MatchStatusTitle" type="Label" parent="CalloutsLayer/MatchStatusBanner/StatusVBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(1.0, 0.92, 0.80, 1.0)
+theme_override_colors/font_color = Color(0.949, 0.949, 0.941, 1.0)
 theme_override_font_sizes/font_size = 34
 text = "K.O."
 horizontal_alignment = 1
 
 [node name="MatchStatusSubtitle" type="Label" parent="CalloutsLayer/MatchStatusBanner/StatusVBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.62, 0.45, 1.0)
+theme_override_colors/font_color = Color(1.0, 0.231, 0.0, 1.0)
 theme_override_font_sizes/font_size = 15
 text = "ROUND DECIDED"
 horizontal_alignment = 1
@@ -690,8 +728,8 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -114.0
-offset_bottom = -18.0
+offset_top = -120.0
+offset_bottom = -16.0
 grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
@@ -701,9 +739,9 @@ layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 32.0
-offset_top = -96.0
-offset_right = 472.0
+offset_left = 36.0
+offset_top = -102.0
+offset_right = 492.0
 grow_vertical = 0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBox_PanelDark")
@@ -711,28 +749,37 @@ theme_override_styles/panel = SubResource("StyleBox_PanelDark")
 [node name="P1OverrideVBox" type="VBoxContainer" parent="BottomOverrideRow/P1OverridePanel"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 5
+theme_override_constants/separation = 4
 
 [node name="P1OverrideHeader" type="HBoxContainer" parent="BottomOverrideRow/P1OverridePanel/P1OverrideVBox"]
 layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="P1OverrideStockNum" type="Label" parent="BottomOverrideRow/P1OverridePanel/P1OverrideVBox/P1OverrideHeader"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.949, 0.949, 0.941, 1.0)
+theme_override_font_sizes/font_size = 26
+text = "0"
 
 [node name="P1OverrideTitle" type="Label" parent="BottomOverrideRow/P1OverridePanel/P1OverrideVBox/P1OverrideHeader"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.28, 0.85, 0.94, 1.0)
+theme_override_colors/font_color = Color(0.949, 0.949, 0.941, 0.92)
 theme_override_font_sizes/font_size = 13
-text = "OVERRIDE GAUGE"
+text = "OVERRIDE"
+vertical_alignment = 1
 
 [node name="P1OverrideValueLabel" type="Label" parent="BottomOverrideRow/P1OverridePanel/P1OverrideVBox/P1OverrideHeader"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.82, 0.95, 0.98, 1.0)
-theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.0, 0.941, 1.0, 1.0)
+theme_override_font_sizes/font_size = 12
 text = "0.00 / 3.00"
 horizontal_alignment = 2
+vertical_alignment = 1
 
 [node name="P1OverrideStocks" type="HBoxContainer" parent="BottomOverrideRow/P1OverridePanel/P1OverrideVBox"]
-custom_minimum_size = Vector2(0, 14)
+custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
@@ -771,7 +818,7 @@ value = 0.0
 show_percentage = false
 
 [node name="P1OverridePartialBar" type="ProgressBar" parent="BottomOverrideRow/P1OverridePanel/P1OverrideVBox"]
-custom_minimum_size = Vector2(0, 8)
+custom_minimum_size = Vector2(0, 6)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/background = SubResource("StyleBox_OverrideBg")
@@ -779,6 +826,15 @@ theme_override_styles/fill = SubResource("StyleBox_OverridePartialFill")
 max_value = 1000.0
 value = 0.0
 show_percentage = false
+
+[node name="P1OverrideWireframe" type="Control" parent="BottomOverrideRow/P1OverridePanel/P1OverrideVBox"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_chevron")
+accent_color = Color(0.949, 0.949, 0.941, 0.55)
+stripe_width = 5.0
+stripe_gap = 5.0
 
 [node name="P1OverrideLevelRow" type="HBoxContainer" parent="BottomOverrideRow/P1OverridePanel/P1OverrideVBox"]
 layout_mode = 2
@@ -788,23 +844,23 @@ theme_override_constants/separation = 10
 [node name="Lv1ReadyLabel" type="Label" parent="BottomOverrideRow/P1OverridePanel/P1OverrideVBox/P1OverrideLevelRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.40, 0.44, 0.50, 0.85)
-theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.45, 0.49, 0.55, 0.88)
+theme_override_font_sizes/font_size = 10
 text = "LV1 FLASHPOINT"
 
 [node name="Lv2ReadyLabel" type="Label" parent="BottomOverrideRow/P1OverridePanel/P1OverrideVBox/P1OverrideLevelRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.40, 0.44, 0.50, 0.85)
-theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.45, 0.49, 0.55, 0.88)
+theme_override_font_sizes/font_size = 10
 text = "LV2 ROOT OVERRIDE"
 horizontal_alignment = 1
 
 [node name="Lv3ReadyLabel" type="Label" parent="BottomOverrideRow/P1OverridePanel/P1OverrideVBox/P1OverrideLevelRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.40, 0.44, 0.50, 0.85)
-theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.45, 0.49, 0.55, 0.88)
+theme_override_font_sizes/font_size = 10
 text = "LV3 FLATLINE"
 horizontal_alignment = 2
 
@@ -815,9 +871,9 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -472.0
-offset_top = -96.0
-offset_right = -32.0
+offset_left = -492.0
+offset_top = -102.0
+offset_right = -36.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
@@ -826,28 +882,38 @@ theme_override_styles/panel = SubResource("StyleBox_PanelDark")
 [node name="P2OverrideVBox" type="VBoxContainer" parent="BottomOverrideRow/P2OverridePanel"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 5
+theme_override_constants/separation = 4
 
 [node name="P2OverrideHeader" type="HBoxContainer" parent="BottomOverrideRow/P2OverridePanel/P2OverrideVBox"]
 layout_mode = 2
 mouse_filter = 2
+theme_override_constants/separation = 10
 
 [node name="P2OverrideValueLabel" type="Label" parent="BottomOverrideRow/P2OverridePanel/P2OverrideVBox/P2OverrideHeader"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.82, 0.95, 0.98, 1.0)
-theme_override_font_sizes/font_size = 13
+theme_override_colors/font_color = Color(0.0, 0.941, 1.0, 1.0)
+theme_override_font_sizes/font_size = 12
 text = "0.00 / 3.00"
+vertical_alignment = 1
 
 [node name="P2OverrideTitle" type="Label" parent="BottomOverrideRow/P2OverridePanel/P2OverrideVBox/P2OverrideHeader"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.28, 0.85, 0.94, 1.0)
+theme_override_colors/font_color = Color(0.949, 0.949, 0.941, 0.92)
 theme_override_font_sizes/font_size = 13
-text = "OVERRIDE GAUGE"
+text = "OVERRIDE"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="P2OverrideStockNum" type="Label" parent="BottomOverrideRow/P2OverridePanel/P2OverrideVBox/P2OverrideHeader"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.949, 0.949, 0.941, 1.0)
+theme_override_font_sizes/font_size = 26
+text = "0"
 horizontal_alignment = 2
 
 [node name="P2OverrideStocks" type="HBoxContainer" parent="BottomOverrideRow/P2OverridePanel/P2OverrideVBox"]
-custom_minimum_size = Vector2(0, 14)
+custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
@@ -889,7 +955,7 @@ fill_mode = 1
 show_percentage = false
 
 [node name="P2OverridePartialBar" type="ProgressBar" parent="BottomOverrideRow/P2OverridePanel/P2OverrideVBox"]
-custom_minimum_size = Vector2(0, 8)
+custom_minimum_size = Vector2(0, 6)
 layout_mode = 2
 mouse_filter = 2
 theme_override_styles/background = SubResource("StyleBox_OverrideBg")
@@ -899,6 +965,16 @@ value = 0.0
 fill_mode = 1
 show_percentage = false
 
+[node name="P2OverrideWireframe" type="Control" parent="BottomOverrideRow/P2OverridePanel/P2OverrideVBox"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("3_chevron")
+accent_color = Color(0.949, 0.949, 0.941, 0.55)
+mirror_direction = true
+stripe_width = 5.0
+stripe_gap = 5.0
+
 [node name="P2OverrideLevelRow" type="HBoxContainer" parent="BottomOverrideRow/P2OverridePanel/P2OverrideVBox"]
 layout_mode = 2
 mouse_filter = 2
@@ -907,23 +983,23 @@ theme_override_constants/separation = 10
 [node name="Lv1ReadyLabel" type="Label" parent="BottomOverrideRow/P2OverridePanel/P2OverrideVBox/P2OverrideLevelRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.40, 0.44, 0.50, 0.85)
-theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.45, 0.49, 0.55, 0.88)
+theme_override_font_sizes/font_size = 10
 text = "LV1 FLASHPOINT"
 
 [node name="Lv2ReadyLabel" type="Label" parent="BottomOverrideRow/P2OverridePanel/P2OverrideVBox/P2OverrideLevelRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.40, 0.44, 0.50, 0.85)
-theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.45, 0.49, 0.55, 0.88)
+theme_override_font_sizes/font_size = 10
 text = "LV2 ROOT OVERRIDE"
 horizontal_alignment = 1
 
 [node name="Lv3ReadyLabel" type="Label" parent="BottomOverrideRow/P2OverridePanel/P2OverrideVBox/P2OverrideLevelRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.40, 0.44, 0.50, 0.85)
-theme_override_font_sizes/font_size = 11
+theme_override_colors/font_color = Color(0.45, 0.49, 0.55, 0.88)
+theme_override_font_sizes/font_size = 10
 text = "LV3 FLATLINE"
 horizontal_alignment = 2
 
@@ -934,9 +1010,9 @@ anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
 offset_left = 140.0
-offset_top = -308.0
+offset_top = -314.0
 offset_right = -140.0
-offset_bottom = -124.0
+offset_bottom = -128.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_styles/panel = SubResource("StyleBox_PanelDark")
@@ -953,14 +1029,14 @@ theme_override_constants/separation = 12
 [node name="P1AdvantageBadge" type="Label" parent="TrainingFrameMeter/MeterVBox/MeterHeaderRow"]
 custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.28, 0.92, 0.54, 1.0)
+theme_override_colors/font_color = Color(0.831, 1.0, 0.0, 1.0)
 theme_override_font_sizes/font_size = 16
 text = "P1 ADV: +0f"
 
 [node name="FrameAdvantageLabel" type="Label" parent="TrainingFrameMeter/MeterVBox/MeterHeaderRow"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_colors/font_color = Color(0.92, 0.89, 0.80, 1.0)
+theme_override_colors/font_color = Color(0.949, 0.949, 0.941, 1.0)
 theme_override_font_sizes/font_size = 14
 text = "FRAME METER | P1 ADV: +0f | P2 ADV: +0f | TICK: 0"
 horizontal_alignment = 1
@@ -968,16 +1044,16 @@ horizontal_alignment = 1
 [node name="P2AdvantageBadge" type="Label" parent="TrainingFrameMeter/MeterVBox/MeterHeaderRow"]
 custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
-theme_override_colors/font_color = Color(0.95, 0.34, 0.34, 1.0)
+theme_override_colors/font_color = Color(1.0, 0.231, 0.0, 1.0)
 theme_override_font_sizes/font_size = 16
 text = "P2 ADV: +0f"
 horizontal_alignment = 2
 
 [node name="FrameMeterLegend" type="Label" parent="TrainingFrameMeter/MeterVBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.72, 0.75, 0.80, 0.92)
+theme_override_colors/font_color = Color(0.74, 0.78, 0.84, 0.92)
 theme_override_font_sizes/font_size = 11
-text = "KEY: [CYAN] STARTUP  |  [RED] ACTIVE  |  [BLUE] RECOVERY  |  [AMBER] HITSTUN  |  [ORANGE] BLOCKSTUN  |  [GOLD] INVULN  |  [VIOLET] ARMOR  |  [CRIMSON] LOCKOUT"
+text = "KEY: [CYAN] STARTUP  |  [RED] ACTIVE  |  [BLUE] RECOVERY  |  [ORANGE] HITSTUN  |  [VOLT] BLOCKSTUN  |  [WHITE] INVULN  |  [VIOLET] ARMOR  |  [CRIMSON] LOCKOUT"
 horizontal_alignment = 1
 
 [node name="FrameMeterStrip" type="Control" parent="TrainingFrameMeter/MeterVBox"]
@@ -1064,7 +1140,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-color = Color(0.03, 0.035, 0.055, 0.80)
+color = Color(0.03, 0.035, 0.045, 0.84)
 
 [node name="PauseMenuCenter" type="CenterContainer" parent="PauseMenuOverlay"]
 layout_mode = 1
@@ -1086,14 +1162,14 @@ alignment = 1
 
 [node name="PauseTitleLabel" type="Label" parent="PauseMenuOverlay/PauseMenuCenter/PauseMenuPanel/PauseVBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.98, 0.78, 0.30, 1.0)
+theme_override_colors/font_color = Color(0.949, 0.949, 0.941, 1.0)
 theme_override_font_sizes/font_size = 26
 text = "PAUSE / TRAINING OPTIONS"
 horizontal_alignment = 1
 
 [node name="PauseHintLabel" type="Label" parent="PauseMenuOverlay/PauseMenuCenter/PauseMenuPanel/PauseVBox"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.68, 0.74, 0.82, 0.90)
+theme_override_colors/font_color = Color(0.72, 0.76, 0.82, 0.92)
 theme_override_font_sizes/font_size = 12
 text = "D-PAD / STICK: NAVIGATE  |  A / CROSS / L-R: TOGGLE  |  B / CIRCLE / START: RESUME"
 horizontal_alignment = 1

@@ -20,11 +20,15 @@ const CombatCameraScript := preload("res://rendering/scripts/combat_camera.gd")
 const DebugBoxOverlayScript := preload("res://rendering/scripts/debug_box_overlay.gd")
 const KineticVfxScript := preload("res://rendering/scripts/kinetic_vfx_controller.gd")
 const GraphicRedlineFighterShader: Shader = preload("res://rendering/shaders/graphic_redline_fighter.gdshader")
+const GraphicRedlineOutlineShader: Shader = preload("res://rendering/shaders/graphic_redline_outline.gdshader")
 
 const FIXED_ONE := 65536.0
 const MOCK_REL_PATH := "../contracts/mocks/sample_frame_snapshot.json"
 
-## Action IDs matching `exoshell_contracts::universal_action`.
+## Action IDs matching `exoshell_contracts::universal_action` and VEX-09 moves.
+const ACT_IDLE := 0
+const ACT_WALK_FORWARD := 1
+const ACT_WALK_BACK := 2
 const ACT_CROUCH := 3
 const ACT_SURGE_DASH := 11
 const ACT_KINETIC_GUARD := 12
@@ -32,6 +36,23 @@ const ACT_PERFECT_DEFLECT := 13
 const ACT_BREACH_IMPACT := 14
 const ACT_THROW_STARTUP := 15
 const ACT_SYSTEM_LOCKOUT := 16
+
+const ACTION_ID_TO_CLIP := {
+	0: "idle",
+	1: "walk_forward",
+	2: "walk_forward",
+	3: "crouch",
+	1001: "5_lp",
+	1003: "5_hp",
+	1020: "arc_bolt",
+	1021: "piston_upper",
+	1022: "rail_slide",
+	1023: "arc_bolt",
+	1024: "piston_upper",
+	1025: "rail_slide",
+	1035: "2_mk",
+	1053: "override_l3_flatline",
+}
 
 @export var p1_fighter_id: int = 1
 @export var p2_fighter_id: int = 3
@@ -258,7 +279,185 @@ func _rebuild_fighter_rigs_from_snapshot(snapshot: Dictionary) -> void:
 			slug = AssetManifestScript.slug_for_fighter_id(int(f.get("fighter_id", 1)))
 		var resolved := asset_manifest.resolve("fighter:%s" % slug)
 		resolved_rigs[idx] = resolved
+		if not bool(resolved.get("use_parametric_fallback", true)):
+			if _build_gltf_articulated_rig(idx, roots[idx], resolved):
+				continue
 		_build_l0_parametric_rig(idx, roots[idx], resolved)
+
+func _build_gltf_articulated_rig(slot_index: int, root: Node3D, resolved: Dictionary) -> bool:
+	if root == null:
+		return false
+	var abs_path := str(resolved.get("resolved_asset_path", ""))
+	if abs_path.is_empty() or not FileAccess.file_exists(abs_path):
+		return false
+
+	var gltf_doc := GLTFDocument.new()
+	var gltf_state := GLTFState.new()
+	var err := gltf_doc.append_from_file(abs_path, gltf_state)
+	if err != OK:
+		push_warning("Failed to parse glTF rig '%s' (err=%d); falling back to L0_GREYBOX." % [abs_path, err])
+		return false
+
+	var rig_scene: Node = gltf_doc.generate_scene(gltf_state)
+	if not (rig_scene is Node3D):
+		if rig_scene != null:
+			rig_scene.queue_free()
+		return false
+
+	for child in root.get_children():
+		child.queue_free()
+
+	var profile: Dictionary = resolved.get("parametric", {})
+	var radius := float(profile.get("capsule_radius", 0.36))
+	var height := float(profile.get("capsule_height", 1.82))
+	var base_color: Color = profile.get("base_color", Color(0.84, 0.85, 0.84, 1.0))
+	var accent_color: Color = profile.get("accent_color", Color(1.0, 0.23, 0.04, 1.0))
+	var rim_color: Color = profile.get("rim_color", Color(0.0, 0.94, 1.0, 1.0))
+
+	var rig_pivot := Node3D.new()
+	rig_pivot.name = "RigPivot"
+	root.add_child(rig_pivot)
+
+	rig_scene.name = "ArticulatedGltfRig"
+	rig_pivot.add_child(rig_scene)
+
+	# Bind Master Graphic Redline Cel/PBR Shader across all opaque glTF mesh surfaces
+	# while preserving translucent smoked-polymer casings and neon smear meshes.
+	var shader_mats: Array[ShaderMaterial] = []
+	var mesh_nodes: Array[MeshInstance3D] = []
+	var smear_nodes: Dictionary = {}
+	_bind_graphic_redline_to_gltf(rig_scene, accent_color, rim_color, shader_mats, mesh_nodes, smear_nodes)
+
+	var anim_player := _find_animation_player(rig_scene)
+	if anim_player != null and anim_player.has_animation("idle"):
+		anim_player.play("idle")
+		anim_player.seek(0.0, true)
+		anim_player.pause()
+
+	if kinetic_vfx != null:
+		kinetic_vfx.bind_fighter_rig(slot_index, rig_pivot, radius, height, accent_color, rim_color)
+
+	var primary_body_mat: ShaderMaterial = shader_mats[0] if not shader_mats.is_empty() else null
+	var accent_mat := StandardMaterial3D.new()
+	accent_mat.albedo_color = accent_color
+	accent_mat.emission_enabled = true
+	accent_mat.emission = accent_color
+	accent_mat.emission_energy_multiplier = 2.0
+
+	_fighter_visuals[slot_index] = {
+		"pivot": rig_pivot,
+		"gltf_root": rig_scene,
+		"is_articulated": true,
+		"anim_player": anim_player,
+		"shader_mats": shader_mats,
+		"mesh_nodes": mesh_nodes,
+		"smear_nodes": smear_nodes,
+		"body_mat": primary_body_mat,
+		"accent_mat": accent_mat,
+		"base_color": base_color,
+		"base_accent": accent_color,
+		"base_rim": rim_color,
+		"height": height,
+		"radius": radius,
+	}
+	return true
+
+func _bind_graphic_redline_to_gltf(
+	node: Node,
+	accent_color: Color,
+	rim_color: Color,
+	out_shader_mats: Array[ShaderMaterial],
+	out_mesh_nodes: Array[MeshInstance3D],
+	out_smear_nodes: Dictionary
+) -> void:
+	if node is MeshInstance3D:
+		var mi := node as MeshInstance3D
+		out_mesh_nodes.append(mi)
+		var lower_name := mi.name.to_lower()
+		if lower_name.contains("smearmesh_5hp"):
+			out_smear_nodes["5_hp"] = mi
+		elif lower_name.contains("smearmesh_pistonupper"):
+			out_smear_nodes["piston_upper"] = mi
+
+		if mi.mesh != null:
+			for surf_idx in range(mi.mesh.get_surface_count()):
+				var orig_mat: Material = mi.get_active_material(surf_idx)
+				# Preserve translucent smoked-polymer forearm casing & velocity smear meshes
+				if lower_name.contains("polymer") or lower_name.contains("smear"):
+					continue
+				var std_mat := orig_mat as StandardMaterial3D
+				if std_mat != null and std_mat.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED:
+					continue
+
+				var sm := ShaderMaterial.new()
+				sm.shader = GraphicRedlineFighterShader
+				var col := std_mat.albedo_color if std_mat != null else Color(0.84, 0.85, 0.84, 1.0)
+				var has_albedo_tex := (std_mat != null and std_mat.albedo_texture != null)
+				# glTF sets scalar metallic=1.0 & roughness=1.0 as multipliers when packed textures are present;
+				# clamp textured L3 meshes to matte techwear/ceramic so baked obsidian & white plates never wash out.
+				var met := (0.12 if has_albedo_tex else (0.18 if (std_mat != null and std_mat.metallic_texture != null) else (std_mat.metallic if std_mat != null else 0.22)))
+				var rough := (0.56 if has_albedo_tex else (0.48 if (std_mat != null and std_mat.roughness_texture != null) else (std_mat.roughness if std_mat != null else 0.42)))
+				sm.set_shader_parameter("albedo_color", col)
+				if has_albedo_tex:
+					sm.set_shader_parameter("albedo_texture", std_mat.albedo_texture)
+					sm.set_shader_parameter("use_albedo_texture", true)
+				else:
+					sm.set_shader_parameter("use_albedo_texture", false)
+				sm.set_shader_parameter("accent_color", accent_color)
+				if std_mat != null and std_mat.emission_enabled:
+					sm.set_shader_parameter("base_emission_color", std_mat.emission)
+					sm.set_shader_parameter("base_emission_energy", maxf(std_mat.emission_energy_multiplier, 1.8))
+				else:
+					sm.set_shader_parameter("base_emission_color", Color(0.0, 0.0, 0.0, 1.0))
+					sm.set_shader_parameter("base_emission_energy", 0.0)
+				sm.set_shader_parameter("metallic_value", met)
+				sm.set_shader_parameter("roughness_value", rough)
+				# Keep obsidian techwear deep & ceramic plates crisp (tight outer Fresnel rim instead of
+				# interior cyan washout) while guaranteeing >= 3.0:1 silhouette contrast + anime ink edges.
+				var luma := col.r * 0.2126 + col.g * 0.7152 + col.b * 0.0722
+				sm.set_shader_parameter("emissive_base_boost", 0.22 if has_albedo_tex else (0.22 if luma > 0.35 else 0.16))
+				sm.set_shader_parameter("fresnel_rim_color", Vector3(rim_color.r, rim_color.g, rim_color.b))
+				sm.set_shader_parameter("fresnel_rim_power", 2.75 if has_albedo_tex else 2.15)
+				sm.set_shader_parameter("fresnel_rim_strength", 1.95 if has_albedo_tex else 1.95)
+				sm.set_shader_parameter("edge_ink_strength", 0.44)
+				sm.set_shader_parameter("wetness", stage_surface_wetness * 0.45 if has_albedo_tex else stage_surface_wetness)
+				sm.set_shader_parameter("tell_overclock", 0.0)
+				sm.set_shader_parameter("tell_breach_arc", 0.0)
+				sm.set_shader_parameter("tell_meltdown", 0.0)
+				sm.set_shader_parameter("tell_unblockable", 0.0)
+
+				# Use inverted-hull outline on welded untextured blockout cages; on split-UV high-poly
+				# sculpted/AI L3 meshes, rely on the shader's Fresnel ink band so UV seams never crack.
+				if not has_albedo_tex:
+					var outline_mat := ShaderMaterial.new()
+					outline_mat.shader = GraphicRedlineOutlineShader
+					outline_mat.set_shader_parameter("outline_color", Color(0.022, 0.028, 0.040, 1.0))
+					outline_mat.set_shader_parameter("outline_width", 0.0065)
+					sm.next_pass = outline_mat
+
+				mi.set_surface_override_material(surf_idx, sm)
+				out_shader_mats.append(sm)
+
+	for child in node.get_children():
+		_bind_graphic_redline_to_gltf(child, accent_color, rim_color, out_shader_mats, out_mesh_nodes, out_smear_nodes)
+
+func _find_animation_player(node: Node) -> AnimationPlayer:
+	if node is AnimationPlayer:
+		return node as AnimationPlayer
+	for child in node.get_children():
+		var found := _find_animation_player(child)
+		if found != null:
+			return found
+	return null
+
+func _resolve_clip_name_for_fighter(fighter: Dictionary) -> String:
+	var explicit := str(fighter.get("action_name", "")).strip_edges().to_lower()
+	if not explicit.is_empty():
+		if explicit == "walk_f":
+			return "walk_forward"
+		return explicit
+	var action_id := int(fighter.get("action_id", 0))
+	return str(ACTION_ID_TO_CLIP.get(action_id, "idle"))
 
 func _build_l0_parametric_rig(slot_index: int, root: Node3D, resolved: Dictionary) -> void:
 	if root == null:
@@ -284,15 +483,21 @@ func _build_l0_parametric_rig(slot_index: int, root: Node3D, resolved: Dictionar
 	body_mat.set_shader_parameter("accent_color", accent_color)
 	body_mat.set_shader_parameter("metallic_value", 0.34)
 	body_mat.set_shader_parameter("roughness_value", 0.36)
-	body_mat.set_shader_parameter("emissive_base_boost", 0.28)
+	body_mat.set_shader_parameter("emissive_base_boost", 0.20)
 	body_mat.set_shader_parameter("fresnel_rim_color", Vector3(rim_color.r, rim_color.g, rim_color.b))
 	body_mat.set_shader_parameter("fresnel_rim_power", 2.35)
-	body_mat.set_shader_parameter("fresnel_rim_strength", 1.75)
+	body_mat.set_shader_parameter("fresnel_rim_strength", 1.70)
+	body_mat.set_shader_parameter("edge_ink_strength", 0.44)
 	body_mat.set_shader_parameter("wetness", stage_surface_wetness)
 	body_mat.set_shader_parameter("tell_overclock", 0.0)
 	body_mat.set_shader_parameter("tell_breach_arc", 0.0)
 	body_mat.set_shader_parameter("tell_meltdown", 0.0)
 	body_mat.set_shader_parameter("tell_unblockable", 0.0)
+	var l0_outline := ShaderMaterial.new()
+	l0_outline.shader = GraphicRedlineOutlineShader
+	l0_outline.set_shader_parameter("outline_color", Color(0.022, 0.028, 0.040, 1.0))
+	l0_outline.set_shader_parameter("outline_width", 0.008)
+	body_mat.next_pass = l0_outline
 
 	var accent_mat := StandardMaterial3D.new()
 	accent_mat.albedo_color = accent_color
@@ -421,18 +626,38 @@ func _apply_fighter_visual(slot_index: int, root: Node3D, fighter: Dictionary, w
 		return
 
 	var pivot: Node3D = vis["pivot"]
-	var crouch_scale_y := 0.68 if action_id == ACT_CROUCH else 1.0
-	pivot.scale = Vector3(facing_sign, crouch_scale_y, 1.0)
+	var is_articulated := bool(vis.get("is_articulated", false))
+	if is_articulated:
+		# Rotate Y cleanly for facing without inverting triangle winding on hard-surface armor
+		pivot.scale = Vector3.ONE
+		pivot.rotation_degrees = Vector3(0.0, 0.0 if facing_sign >= 0.0 else 180.0, 0.0)
+		var anim_player: AnimationPlayer = vis.get("anim_player", null)
+		if anim_player != null:
+			var clip_name := _resolve_clip_name_for_fighter(fighter)
+			if not anim_player.has_animation(clip_name):
+				clip_name = "idle"
+			if anim_player.has_animation(clip_name):
+				var anim_len := anim_player.get_animation(clip_name).length
+				var action_frame := maxi(0, int(fighter.get("action_frame", 0)))
+				var t_sec := fmod(float(action_frame) / 60.0, maxf(anim_len, 0.016)) if clip_name in ["idle", "walk_forward", "crouch"] else clampf(float(action_frame) / 60.0, 0.0, anim_len)
+				anim_player.play(clip_name)
+				anim_player.seek(t_sec, true)
+				anim_player.pause()
+	else:
+		var crouch_scale_y := 0.68 if action_id == ACT_CROUCH else 1.0
+		pivot.scale = Vector3(facing_sign, crouch_scale_y, 1.0)
 
 	# Emissive Cyber-Tells per docs/04-aaa-art-pipeline.md Rule 2 driven on Master Fighter Shader.
 	var accent_mat: StandardMaterial3D = vis["accent_mat"]
 	var body_mat: ShaderMaterial = vis["body_mat"]
+	var shader_mats: Array = vis.get("shader_mats", [])
 	var base_accent: Color = vis["base_accent"]
 
 	var tell_overclock := 0.0
 	var tell_breach_arc := 0.0
 	var tell_meltdown := 0.0
 	var tell_unblockable := 0.0
+	var action_name_lower := str(fighter.get("action_name", "")).to_lower()
 
 	if in_lockout or in_meltdown:
 		tell_meltdown = 1.0
@@ -447,7 +672,7 @@ func _apply_fighter_visual(slot_index: int, root: Node3D, fighter: Dictionary, w
 		accent_mat.albedo_color = white_gold
 		accent_mat.emission = white_gold
 		accent_mat.emission_energy_multiplier = 3.2
-	elif action_id == ACT_SURGE_DASH:
+	elif action_id == ACT_SURGE_DASH or action_id == 1021 or action_id == 1024 or action_name_lower.contains("piston_upper") or bool(fighter.get("force_overclock_tell", false)):
 		tell_overclock = 1.0
 		var sodium := Color(1.0, 0.42, 0.04, 1.0)
 		accent_mat.albedo_color = sodium
@@ -464,7 +689,16 @@ func _apply_fighter_visual(slot_index: int, root: Node3D, fighter: Dictionary, w
 		accent_mat.emission = base_accent
 		accent_mat.emission_energy_multiplier = 2.0
 
-	if body_mat != null:
+	if not shader_mats.is_empty():
+		for sm_var in shader_mats:
+			if sm_var is ShaderMaterial:
+				var sm := sm_var as ShaderMaterial
+				sm.set_shader_parameter("wetness", stage_surface_wetness)
+				sm.set_shader_parameter("tell_overclock", tell_overclock)
+				sm.set_shader_parameter("tell_breach_arc", tell_breach_arc)
+				sm.set_shader_parameter("tell_meltdown", tell_meltdown)
+				sm.set_shader_parameter("tell_unblockable", tell_unblockable)
+	elif body_mat != null:
 		body_mat.set_shader_parameter("wetness", stage_surface_wetness)
 		body_mat.set_shader_parameter("tell_overclock", tell_overclock)
 		body_mat.set_shader_parameter("tell_breach_arc", tell_breach_arc)
@@ -490,6 +724,7 @@ func _apply_fighter_visual(slot_index: int, root: Node3D, fighter: Dictionary, w
 func _spawn_vfx_events(vfx_events: Array) -> void:
 	if kinetic_vfx != null:
 		kinetic_vfx.dispatch_vfx_events(vfx_events)
+		return
 	if vfx_layer == null:
 		return
 	for evt_var in vfx_events:
