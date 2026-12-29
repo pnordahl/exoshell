@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/sfx_bus_adapter.gd" id="1_sfx_adapter"]
+
+[node name="AudioSandbox" type="Node"]
+
+[node name="PenanceSfxBusAdapter" type="Node" parent="."]
+script = ExtResource("1_sfx_adapter")

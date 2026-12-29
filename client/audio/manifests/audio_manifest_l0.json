@@ -1,0 +1,33 @@
+{
+  "contract_version": 1,
+  "manifest_id": "penance-audio-l0-greybox",
+  "tier": "L0_GREYBOX",
+  "fallback_tier": "L0_GREYBOX",
+  "backend_hint": "godot-native-bus",
+  "bus_layout_resource": "res://buses/penance_bus_layout.tres",
+  "cues": {
+    "sfx.combat.whoosh_light": { "bus": "Combat", "asset_uri": null, "fallback": "procedural_pcm" },
+    "sfx.combat.whoosh_medium": { "bus": "Combat", "asset_uri": null, "fallback": "procedural_pcm" },
+    "sfx.combat.whoosh_heavy": { "bus": "Combat", "asset_uri": null, "fallback": "procedural_pcm" },
+    "sfx.combat.hit_light": { "bus": "Combat", "asset_uri": null, "fallback": "procedural_pcm" },
+    "sfx.combat.hit_medium": { "bus": "Combat", "asset_uri": null, "fallback": "procedural_pcm" },
+    "sfx.combat.hit_heavy": { "bus": "Combat", "asset_uri": null, "fallback": "procedural_pcm" },
+    "sfx.system.counter_hit": { "bus": "System", "asset_uri": null, "fallback": "procedural_pcm" },
+    "sfx.combat.block_light": { "bus": "Combat", "asset_uri": null, "fallback": "procedural_pcm" },
+    "sfx.combat.block_heavy": { "bus": "Combat", "asset_uri": null, "fallback": "procedural_pcm" },
+    "sfx.combat.throw_connect": { "bus": "Combat", "asset_uri": null, "fallback": "procedural_pcm" },
+    "sfx.system.throw_tech": { "bus": "System", "asset_uri": null, "fallback": "procedural_pcm" },
+    "sfx.system.kinetic_guard_hum": { "bus": "System", "asset_uri": null, "fallback": "procedural_pcm" },
+    "sfx.system.perfect_deflect_clang": { "bus": "System", "asset_uri": null, "fallback": "procedural_pcm" },
+    "sfx.combat.surge_dash_burst": { "bus": "Combat", "asset_uri": null, "fallback": "procedural_pcm" },
+    "sfx.system.breach_impact_charge": { "bus": "System", "asset_uri": null, "fallback": "procedural_pcm" },
+    "sfx.system.breach_impact_connect": { "bus": "System", "asset_uri": null, "fallback": "procedural_pcm" },
+    "sfx.system.meltdown_alarm": { "bus": "System", "asset_uri": null, "fallback": "procedural_pcm" },
+    "sfx.ambience.meltdown_steam_loop": { "bus": "Ambience", "asset_uri": null, "fallback": "procedural_pcm" },
+    "sfx.system.super_l1": { "bus": "System", "asset_uri": null, "fallback": "procedural_pcm" },
+    "sfx.system.super_l2": { "bus": "System", "asset_uri": null, "fallback": "procedural_pcm" },
+    "sfx.system.super_l3": { "bus": "System", "asset_uri": null, "fallback": "procedural_pcm" },
+    "sfx.foley.footstep_metal": { "bus": "Combat", "asset_uri": null, "fallback": "procedural_pcm" },
+    "sfx.voice.round_announce": { "bus": "Voice", "asset_uri": null, "fallback": "procedural_pcm" }
+  }
+}
