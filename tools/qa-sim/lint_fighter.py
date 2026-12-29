@@ -332,18 +332,30 @@ def validate_fighter(path: Path, fighter_schema: dict[str, Any], move_schema: di
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="PENANCE Fighter YAML & Frame-Data Linter")
-    group = parser.add_mutually_exclusive_group(required=True)
+    group = parser.add_mutually_exclusive_group(required=False)
     group.add_argument("--all", action="store_true", help="Validate every fighter in data/fighters/*")
     group.add_argument("--fighter", type=str, help="Validate a single fighter slug")
+    parser.add_argument(
+        "file",
+        nargs="?",
+        type=Path,
+        help="Optional direct path to a fighter.yaml file",
+    )
     args = parser.parse_args()
+
+    if not args.all and not args.fighter and args.file is None:
+        parser.error("one of --all, --fighter, or a fighter.yaml path is required")
 
     fighter_schema = json.loads(FIGHTER_SCHEMA_PATH.read_text(encoding="utf-8"))
     move_schema = json.loads(MOVE_SCHEMA_PATH.read_text(encoding="utf-8"))
 
     if args.all:
         targets = sorted((REPO_ROOT / "data" / "fighters").glob("*/fighter.yaml"))
-    else:
+    elif args.fighter:
         targets = [REPO_ROOT / "data" / "fighters" / args.fighter / "fighter.yaml"]
+    else:
+        target = args.file if args.file.is_absolute() else (Path.cwd() / args.file)
+        targets = [target.resolve()]
 
     if not targets:
         print("No fighter.yaml files found.", file=sys.stderr)
