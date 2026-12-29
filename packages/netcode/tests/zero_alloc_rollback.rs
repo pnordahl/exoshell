@@ -11,7 +11,7 @@
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 
-use penance_netcode::{
+use exoshell_netcode::{
     ForcedRollbackHarness, P2PSyncTestConfig, P2PSyncTestHarness, RollbackSession,
     deterministic_test_inputs,
 };
@@ -86,7 +86,7 @@ fn zero_heap_allocations_during_steady_state_rollback_and_p2p_10000_frames() {
         for f in 1..=10_000u64 {
             forced.step_frame(deterministic_test_inputs(f))?;
         }
-        Ok::<_, penance_netcode::RollbackError>(forced.report())
+        Ok::<_, exoshell_netcode::RollbackError>(forced.report())
     });
     let forced_report = forced_res.expect("forced 10k must succeed");
     assert_eq!(forced_report.desync_count, 0);

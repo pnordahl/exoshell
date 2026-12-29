@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-PENANCE — Pure-Python Silhouette Value Separation & PNG Contrast Analyzer (WS8)
+EXOSHELL — Pure-Python Silhouette Value Separation & PNG Contrast Analyzer (WS8)
 
 Implements automated 3:1 foreground/background silhouette contrast verification
 per `docs/04-aaa-art-pipeline.md` (Rule 1: 30/60/10 Value Separation & Section 5:
@@ -803,7 +803,7 @@ def run_self_test() -> int:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="PENANCE 3:1 Silhouette Value Separation Analyzer")
+    parser = argparse.ArgumentParser(description="EXOSHELL 3:1 Silhouette Value Separation Analyzer")
     parser.add_argument("--self-test", action="store_true", help="Run built-in unit self-tests")
     parser.add_argument("--composite", type=Path, help="Full-window stage+fighters PNG")
     parser.add_argument("--mask", type=Path, help="P1(R)/P2(B) silhouette mask PNG")

@@ -1,6 +1,6 @@
 //! Deterministic infinite-combo and frame-trap fuzz assertions (`WS7`).
 //!
-//! Strictly adheres to PENANCE determinism rules (zero floats, zero OS entropy,
+//! Strictly adheres to EXOSHELL determinism rules (zero floats, zero OS entropy,
 //! zero wall-clock access, reproducible SplitMix64 seeds).
 //!
 //! Verifies:

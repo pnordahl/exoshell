@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-PENANCE — Fighter Schema & Frame-Data Invariant Linter (WS7 / frame-data-auditor)
+EXOSHELL — Fighter Schema & Frame-Data Invariant Linter (WS7 / frame-data-auditor)
 
 Zero-dependency Python 3 stdlib validator that parses `data/fighters/<id>/fighter.yaml`
 and enforces:
@@ -8,7 +8,7 @@ and enforces:
   2. All competitive `frame-data-auditor` invariants:
      - startup_frames + active_frames + recovery_frames == total_frames
      - startup_frames >= 3 for standard NORMAL moves
-     - Invulnerable windows require explicit Overclock (>=2000) or Penance (>=1000) cost
+     - Invulnerable windows require explicit Overclock (>=2000) or EXOSHELL (>=1000) cost
      - THROW hitboxes must be ground_only and not air_only
      - hitstun_decay_bps >= 1200 (>= 12% combo decay)
      - jump_arc_frames in [42, 45]
@@ -331,7 +331,7 @@ def validate_fighter(path: Path, fighter_schema: dict[str, Any], move_schema: di
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="PENANCE Fighter YAML & Frame-Data Linter")
+    parser = argparse.ArgumentParser(description="EXOSHELL Fighter YAML & Frame-Data Linter")
     group = parser.add_mutually_exclusive_group(required=False)
     group.add_argument("--all", action="store_true", help="Validate every fighter in data/fighters/*")
     group.add_argument("--fighter", type=str, help="Validate a single fighter slug")

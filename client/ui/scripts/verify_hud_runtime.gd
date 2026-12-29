@@ -29,7 +29,7 @@ func _process(_delta: float) -> bool:
 	_ran = true
 	_run_assertions()
 	if _failures.is_empty():
-		print("GODOT_HUD_RUNTIME_VERIFICATION_PASS: 11/11 buttons focus-verified, mock+live snapshots+Meltdown+SystemLockout+CriticalRite+FrameMeter OK")
+		print("GODOT_HUD_RUNTIME_VERIFICATION_PASS: 11/11 buttons focus-verified, mock+live snapshots+Meltdown+SystemLockout+CriticalFlatline+FrameMeter OK")
 		quit(0)
 	else:
 		print("GODOT_HUD_RUNTIME_VERIFICATION_FAIL (%d errors)" % _failures.size())
@@ -119,7 +119,7 @@ func _run_assertions() -> void:
 	})
 	_assert(hud.p1_oc_state_label.text.contains("SYSTEM LOCKOUT"), "Expected SYSTEM LOCKOUT readout on P1")
 	_assert(hud.match_status_banner.visible and hud.match_status_title.text == "SYSTEM LOCKOUT", "Expected SYSTEM LOCKOUT banner")
-	_assert(hud.p1_lv3_label.text.contains("CRITICAL RITE"), "Expected CRITICAL RITE at <25% HP + 3 stocks")
+	_assert(hud.p1_lv3_label.text.contains("CRITICAL FLATLINE"), "Expected CRITICAL FLATLINE at <25% HP + 3 stocks")
 	_assert(hud.frame_meter_strip.get_latest_phase_name(0) == "LOCKOUT", "Expected LOCKOUT phase on FrameMeterStrip P1")
 	_assert(hud.frame_meter_strip.get_latest_phase_name(1) == "INVULN", "Expected INVULN phase on FrameMeterStrip P2")
 

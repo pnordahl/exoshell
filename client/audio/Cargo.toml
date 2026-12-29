@@ -1,5 +1,5 @@
 [package]
-name = "penance-audio"
+name = "exoshell-audio"
 version.workspace = true
 edition.workspace = true
 license.workspace = true

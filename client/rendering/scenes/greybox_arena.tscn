@@ -4,7 +4,7 @@
 [ext_resource type="Script" path="res://rendering/scripts/combat_camera.gd" id="2_camera"]
 [ext_resource type="Script" path="res://rendering/scripts/debug_box_overlay.gd" id="3_overlay"]
 
-[sub_resource type="Environment" id="Environment_grimdark"]
+[sub_resource type="Environment" id="Environment_redline"]
 background_mode = 1
 background_color = Color(0.045, 0.055, 0.075, 1)
 ambient_light_source = 2
@@ -47,7 +47,7 @@ size = Vector3(24.0, 9.0, 0.5)
 script = ExtResource("1_arena")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
-environment = SubResource("Environment_grimdark")
+environment = SubResource("Environment_redline")
 
 [node name="CombatCamera" type="Camera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.996917, 0.0784591, 0, -0.0784591, 0.996917, 0, 1.85, 7.6)
@@ -55,7 +55,7 @@ current = true
 fov = 38.0
 script = ExtResource("2_camera")
 
-[node name="SodiumKeyLight" type="DirectionalLight3D" parent="."]
+[node name="KeyLight" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 6.5, 4.5)
 light_color = Color(1, 0.74, 0.42, 1)
 light_energy = 1.75

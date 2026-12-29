@@ -690,7 +690,7 @@ fn start_move(state: &mut GameState, idx: usize, moveset: &FighterMoveset, move_
         return false;
     }
 
-    // Spend Penance super stocks.
+    // Spend Override super stocks.
     if mv.penance_cost_millistocks > 0 {
         state.fighters[idx].penance_millistocks = state.fighters[idx]
             .penance_millistocks
@@ -724,7 +724,7 @@ fn start_move(state: &mut GameState, idx: usize, moveset: &FighterMoveset, move_
         mv.air_behavior,
         AirMoveBehavior::MomentumHalt | AirMoveBehavior::DiveDescent
     ) {
-        // Halt airborne momentum immediately on startup frame 1 (Condemnation hover / Synapse Shredder windup).
+        // Halt airborne momentum immediately on startup frame 1 (Vector Drop hover / Synapse Shredder windup).
         state.fighters[idx].velocity = Vec2Fixed::ZERO;
     }
 
@@ -749,7 +749,7 @@ fn start_move(state: &mut GameState, idx: usize, moveset: &FighterMoveset, move_
         mv.category,
         MoveCategory::SuperL1 | MoveCategory::SuperL2 | MoveCategory::SuperL3
     ) {
-        let is_critical_rite = mv.category == MoveCategory::SuperL3
+        let is_critical_flatline = mv.category == MoveCategory::SuperL3
             && state.fighters[idx].hp.saturating_mul(4) <= state.fighters[idx].max_hp;
         let (tier, sfx, freeze, severity, trauma, dir_scale_num) = match mv.category {
             MoveCategory::SuperL1 => (
@@ -768,8 +768,8 @@ fn start_move(state: &mut GameState, idx: usize, moveset: &FighterMoveset, move_
                 7_000u16,
                 3i32,
             ),
-            _ if is_critical_rite => (
-                SuperFreezeTier::Level3CriticalRite,
+            _ if is_critical_flatline => (
+                SuperFreezeTier::Level3CriticalFlatline,
                 SfxCueId::SuperActivateL3,
                 SUPER_FREEZE_CRITICAL_RITE_FRAMES,
                 SUPER_FREEZE_SEVERITY_CRITICAL,
@@ -777,7 +777,7 @@ fn start_move(state: &mut GameState, idx: usize, moveset: &FighterMoveset, move_
                 4i32,
             ),
             _ => (
-                SuperFreezeTier::Level3ExecutionRite,
+                SuperFreezeTier::Level3Flatline,
                 SfxCueId::SuperActivateL3,
                 SUPER_FREEZE_L3_FRAMES,
                 SUPER_FREEZE_SEVERITY_L3,
@@ -796,7 +796,7 @@ fn start_move(state: &mut GameState, idx: usize, moveset: &FighterMoveset, move_
         state.super_freeze = SuperFreezeCameraHook {
             tier,
             caster_slot: idx as u8,
-            is_critical_rite: u8::from(is_critical_rite),
+            is_critical_flatline: u8::from(is_critical_flatline),
             just_triggered: 1,
             caster_fighter_id: state.fighters[idx].fighter_id,
             move_action_id: state.fighters[idx].action_id,

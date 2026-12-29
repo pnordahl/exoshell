@@ -1,7 +1,7 @@
 #![forbid(unsafe_code)]
 #![deny(missing_docs)]
 
-//! **PENANCE** event-driven audio router (`WS5`).
+//! **EXOSHELL** event-driven audio router (`WS5`).
 //!
 //! Phase 1 routes 100% of frozen [`SfxCueId`] events through Godot 4.8+'s native
 //! `AudioServer` bus topology (`Master` -> `Combat`, `System`, `Ambience`, `Voice`)
@@ -71,7 +71,7 @@ impl AudioBus {
         MASTER_BUS_NAME
     }
 
-    /// Default bus fader level in decibels matching `buses/penance_bus_layout.tres`.
+    /// Default bus fader level in decibels matching `buses/exoshell_bus_layout.tres`.
     #[inline]
     #[must_use]
     pub const fn default_volume_db(self) -> f32 {
@@ -1540,7 +1540,7 @@ mod tests {
 
     #[test]
     fn godot_bus_layout_manifest_and_gdscript_parity() {
-        let bus_layout = include_str!("../buses/penance_bus_layout.tres");
+        let bus_layout = include_str!("../buses/exoshell_bus_layout.tres");
         let manifest_l0 = include_str!("../manifests/audio_manifest_l0.json");
         let gdscript = include_str!("../scripts/sfx_bus_adapter.gd");
 

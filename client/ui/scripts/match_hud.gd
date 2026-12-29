@@ -1,7 +1,7 @@
 extends Control
 
 ## WS6 Phase 1 Diegetic Match HUD & Training Mode Frame Meter.
-## Consumes live immutable `FrameSnapshot` telemetry from `PenanceSimBridge` (or host arena),
+## Consumes live immutable `FrameSnapshot` telemetry from `ExoshellSimBridge` (or host arena),
 ## with automatic standalone fallback/preview against `contracts/mocks/sample_frame_snapshot.json`.
 ## Enforces 100% Day-1 Console Readiness: unified InputMap routing + explicit gamepad focus navigation.
 
@@ -21,9 +21,9 @@ const TICK_RATE_HZ := 60
 const OVERCLOCK_MAX_MILLICELLS := 6000
 const OVERCLOCK_CELL_MILLI := 1000
 const OVERCLOCK_CELL_COUNT := 6
-const PENANCE_MAX_MILLISTOCKS := 3000
-const PENANCE_STOCK_MILLI := 1000
-const PENANCE_STOCK_COUNT := 3
+const OVERRIDE_MAX_MILLISTOCKS := 3000
+const OVERRIDE_STOCK_MILLI := 1000
+const OVERRIDE_STOCK_COUNT := 3
 const MELTDOWN_DURATION_FRAMES := 600
 const SYSTEM_LOCKOUT_DURATION_FRAMES := 82
 const ROUNDS_TO_WIN := 2
@@ -62,9 +62,9 @@ const SFX_SUPER_L3 := 21
 
 const FIGHTER_NAMES := {
 	1: "VEX-09",
-	2: "SISTER NULL",
+	2: "NULL-0",
 	3: "KILN-4",
-	4: "ARCHIVIST KANE",
+	4: "OPTIC KANE",
 }
 
 const UNIVERSAL_ACTION_NAMES := {
@@ -111,7 +111,7 @@ const COLOR_READY_OFF := Color(0.40, 0.44, 0.50, 0.85)
 const COLOR_READY_LV1 := Color(0.24, 0.86, 0.96, 1.0)
 const COLOR_READY_LV2 := Color(0.98, 0.72, 0.18, 1.0)
 const COLOR_READY_LV3 := Color(1.0, 0.34, 0.28, 1.0)
-const COLOR_CRITICAL_RITE := Color(1.0, 0.86, 0.32, 1.0)
+const COLOR_CRITICAL_FLATLINE := Color(1.0, 0.86, 0.32, 1.0)
 const COLOR_OC_NORMAL := Color(0.98, 0.80, 0.36, 1.0)
 const COLOR_OC_MELTDOWN := Color(1.0, 0.26, 0.32, 1.0)
 const COLOR_OC_LOCKOUT := Color(1.0, 0.92, 0.44, 1.0)
@@ -163,20 +163,20 @@ const CALLOUT_DURATION_SECONDS := 1.6
 @onready var match_status_title: Label = $CalloutsLayer/MatchStatusBanner/StatusVBox/MatchStatusTitle
 @onready var match_status_subtitle: Label = $CalloutsLayer/MatchStatusBanner/StatusVBox/MatchStatusSubtitle
 
-# Bottom Penance 3-stock gauges
-@onready var p1_penance_value_label: Label = $BottomPenanceRow/P1PenancePanel/P1PenanceVBox/P1PenanceHeader/P1PenanceValueLabel
-@onready var p1_penance_stocks_box: HBoxContainer = $BottomPenanceRow/P1PenancePanel/P1PenanceVBox/P1PenanceStocks
-@onready var p1_penance_partial_bar: ProgressBar = $BottomPenanceRow/P1PenancePanel/P1PenanceVBox/P1PenancePartialBar
-@onready var p1_lv1_label: Label = $BottomPenanceRow/P1PenancePanel/P1PenanceVBox/P1PenanceLevelRow/Lv1ReadyLabel
-@onready var p1_lv2_label: Label = $BottomPenanceRow/P1PenancePanel/P1PenanceVBox/P1PenanceLevelRow/Lv2ReadyLabel
-@onready var p1_lv3_label: Label = $BottomPenanceRow/P1PenancePanel/P1PenanceVBox/P1PenanceLevelRow/Lv3ReadyLabel
+# Bottom Override 3-stock gauges
+@onready var p1_override_value_label: Label = $BottomOverrideRow/P1OverridePanel/P1OverrideVBox/P1OverrideHeader/P1OverrideValueLabel
+@onready var p1_override_stocks_box: HBoxContainer = $BottomOverrideRow/P1OverridePanel/P1OverrideVBox/P1OverrideStocks
+@onready var p1_override_partial_bar: ProgressBar = $BottomOverrideRow/P1OverridePanel/P1OverrideVBox/P1OverridePartialBar
+@onready var p1_lv1_label: Label = $BottomOverrideRow/P1OverridePanel/P1OverrideVBox/P1OverrideLevelRow/Lv1ReadyLabel
+@onready var p1_lv2_label: Label = $BottomOverrideRow/P1OverridePanel/P1OverrideVBox/P1OverrideLevelRow/Lv2ReadyLabel
+@onready var p1_lv3_label: Label = $BottomOverrideRow/P1OverridePanel/P1OverrideVBox/P1OverrideLevelRow/Lv3ReadyLabel
 
-@onready var p2_penance_value_label: Label = $BottomPenanceRow/P2PenancePanel/P2PenanceVBox/P2PenanceHeader/P2PenanceValueLabel
-@onready var p2_penance_stocks_box: HBoxContainer = $BottomPenanceRow/P2PenancePanel/P2PenanceVBox/P2PenanceStocks
-@onready var p2_penance_partial_bar: ProgressBar = $BottomPenanceRow/P2PenancePanel/P2PenanceVBox/P2PenancePartialBar
-@onready var p2_lv1_label: Label = $BottomPenanceRow/P2PenancePanel/P2PenanceVBox/P2PenanceLevelRow/Lv1ReadyLabel
-@onready var p2_lv2_label: Label = $BottomPenanceRow/P2PenancePanel/P2PenanceVBox/P2PenanceLevelRow/Lv2ReadyLabel
-@onready var p2_lv3_label: Label = $BottomPenanceRow/P2PenancePanel/P2PenanceVBox/P2PenanceLevelRow/Lv3ReadyLabel
+@onready var p2_override_value_label: Label = $BottomOverrideRow/P2OverridePanel/P2OverrideVBox/P2OverrideHeader/P2OverrideValueLabel
+@onready var p2_override_stocks_box: HBoxContainer = $BottomOverrideRow/P2OverridePanel/P2OverrideVBox/P2OverrideStocks
+@onready var p2_override_partial_bar: ProgressBar = $BottomOverrideRow/P2OverridePanel/P2OverrideVBox/P2OverridePartialBar
+@onready var p2_lv1_label: Label = $BottomOverrideRow/P2OverridePanel/P2OverrideVBox/P2OverrideLevelRow/Lv1ReadyLabel
+@onready var p2_lv2_label: Label = $BottomOverrideRow/P2OverridePanel/P2OverrideVBox/P2OverrideLevelRow/Lv2ReadyLabel
+@onready var p2_lv3_label: Label = $BottomOverrideRow/P2OverridePanel/P2OverrideVBox/P2OverrideLevelRow/Lv3ReadyLabel
 
 # Training Frame Meter & Quick Bar
 @onready var training_frame_meter: PanelContainer = $TrainingFrameMeter
@@ -212,8 +212,8 @@ var _pulse_clock: float = 0.0
 
 var _p1_oc_cells: Array[ProgressBar] = []
 var _p2_oc_cells: Array[ProgressBar] = []
-var _p1_penance_stocks: Array[ProgressBar] = []
-var _p2_penance_stocks: Array[ProgressBar] = []
+var _p1_override_stocks: Array[ProgressBar] = []
+var _p2_override_stocks: Array[ProgressBar] = []
 
 var _hp_prev: Array[int] = [-1, -1]
 var _trail_hp: Array[float] = [10000.0, 11500.0]
@@ -260,14 +260,14 @@ func _cache_segmented_bars() -> void:
 		if child is ProgressBar:
 			_p2_oc_cells.append(child)
 
-	_p1_penance_stocks.clear()
-	_p2_penance_stocks.clear()
-	for child in p1_penance_stocks_box.get_children():
+	_p1_override_stocks.clear()
+	_p2_override_stocks.clear()
+	for child in p1_override_stocks_box.get_children():
 		if child is ProgressBar:
-			_p1_penance_stocks.append(child)
-	for child in p2_penance_stocks_box.get_children():
+			_p1_override_stocks.append(child)
+	for child in p2_override_stocks_box.get_children():
 		if child is ProgressBar:
-			_p2_penance_stocks.append(child)
+			_p2_override_stocks.append(child)
 
 func _connect_button_signals() -> void:
 	pause_menu_button.pressed.connect(open_pause_menu)
@@ -364,7 +364,7 @@ func _release_gui_focus() -> void:
 		owner.release_focus()
 
 func bind_sim_bridge(bridge: Node) -> void:
-	## Bind an active `PenanceSimBridge` node for live 60 FPS telemetry reads.
+	## Bind an active `ExoshellSimBridge` node for live 60 FPS telemetry reads.
 	_sim_bridge = bridge
 	_using_live_bridge = bridge != null
 	if is_node_ready():
@@ -392,7 +392,7 @@ func _try_bind_sim_bridge() -> void:
 
 	var root_scene := get_tree().current_scene
 	if root_scene != null:
-		var candidate := root_scene.find_child("PenanceSimBridge", true, false)
+		var candidate := root_scene.find_child("ExoshellSimBridge", true, false)
 		if candidate != null:
 			_sim_bridge = candidate
 			_using_live_bridge = true
@@ -427,7 +427,7 @@ func _build_snapshot_from_bridge_getters(bridge: Node) -> Dictionary:
 		var max_hp := int(bridge.call("get_fighter_max_hp", idx)) if bridge.has_method("get_fighter_max_hp") else default_max_hp
 		var hp := int(bridge.call("get_fighter_hp", idx)) if bridge.has_method("get_fighter_hp") else max_hp
 		var oc := int(bridge.call("get_fighter_overclock_millicells", idx)) if bridge.has_method("get_fighter_overclock_millicells") else OVERCLOCK_MAX_MILLICELLS
-		var pen := int(bridge.call("get_fighter_penance_millistocks", idx)) if bridge.has_method("get_fighter_penance_millistocks") else 0
+		var pen := int(bridge.call("get_fighter_override_millistocks", idx)) if bridge.has_method("get_fighter_override_millistocks") else 0
 		var meltdown_timer := int(bridge.call("get_fighter_meltdown_timer", idx)) if bridge.has_method("get_fighter_meltdown_timer") else 0
 		var in_meltdown := int(bridge.call("get_fighter_in_meltdown", idx)) if bridge.has_method("get_fighter_in_meltdown") else (1 if meltdown_timer > 0 else 0)
 		var action_id := int(bridge.call("get_fighter_action_id", idx)) if bridge.has_method("get_fighter_action_id") else ACTION_IDLE
@@ -579,8 +579,8 @@ func apply_snapshot(snapshot: Dictionary, skip_meter_record: bool = false) -> vo
 	_apply_overclock_gauge(0, f1, _p1_oc_cells, p1_oc_state_label, p1_meltdown_bar)
 	_apply_overclock_gauge(1, f2, _p2_oc_cells, p2_oc_state_label, p2_meltdown_bar)
 
-	_apply_penance_gauge(0, f1, _p1_penance_stocks, p1_penance_partial_bar, p1_penance_value_label, p1_lv1_label, p1_lv2_label, p1_lv3_label)
-	_apply_penance_gauge(1, f2, _p2_penance_stocks, p2_penance_partial_bar, p2_penance_value_label, p2_lv1_label, p2_lv2_label, p2_lv3_label)
+	_apply_override_gauge(0, f1, _p1_override_stocks, p1_override_partial_bar, p1_override_value_label, p1_lv1_label, p1_lv2_label, p1_lv3_label)
+	_apply_override_gauge(1, f2, _p2_override_stocks, p2_override_partial_bar, p2_override_value_label, p2_lv1_label, p2_lv2_label, p2_lv3_label)
 
 	_update_rounds_and_ko(snapshot, f1, f2, timer_frames)
 	_update_combos_and_callouts(snapshot, f1, f2)
@@ -644,11 +644,11 @@ func _apply_fighter_vitals(
 	_hp_prev[idx] = hp
 	trail_bar.value = clampf(_trail_hp[idx], float(hp), float(max_hp))
 
-	var critical_rite := hp > 0 and (hp * 4 < max_hp)
-	hp_text_label.text = "%d / %d%s" % [hp, max_hp, "  [CRITICAL]" if critical_rite else ""]
+	var critical_flatline := hp > 0 and (hp * 4 < max_hp)
+	hp_text_label.text = "%d / %d%s" % [hp, max_hp, "  [CRITICAL]" if critical_flatline else ""]
 	hp_text_label.add_theme_color_override(
 		"font_color",
-		COLOR_CRITICAL_RITE if critical_rite else Color(0.86, 0.88, 0.92, 0.92)
+		COLOR_CRITICAL_FLATLINE if critical_flatline else Color(0.86, 0.88, 0.92, 0.92)
 	)
 
 func _apply_overclock_gauge(
@@ -700,7 +700,7 @@ func _apply_overclock_gauge(
 		state_label.add_theme_color_override("font_color", COLOR_OC_NORMAL)
 		meltdown_bar.visible = false
 
-func _apply_penance_gauge(
+func _apply_override_gauge(
 	idx: int,
 	fighter: Dictionary,
 	stock_bars: Array[ProgressBar],
@@ -710,44 +710,44 @@ func _apply_penance_gauge(
 	lv2_label: Label,
 	lv3_label: Label
 ) -> void:
-	var millistocks := clampi(int(fighter.get("penance_millistocks", 0)), 0, PENANCE_MAX_MILLISTOCKS)
-	var full_stocks := millistocks / PENANCE_STOCK_MILLI
-	var partial_milli := millistocks % PENANCE_STOCK_MILLI
-	if full_stocks >= PENANCE_STOCK_COUNT:
-		partial_milli = PENANCE_STOCK_MILLI
+	var millistocks := clampi(int(fighter.get("override_millistocks", fighter.get("penance_millistocks", 0))), 0, OVERRIDE_MAX_MILLISTOCKS)
+	var full_stocks := millistocks / OVERRIDE_STOCK_MILLI
+	var partial_milli := millistocks % OVERRIDE_STOCK_MILLI
+	if full_stocks >= OVERRIDE_STOCK_COUNT:
+		partial_milli = OVERRIDE_STOCK_MILLI
 
 	var stock_count := stock_bars.size()
 	for stock_idx in range(stock_count):
 		var bar := stock_bars[stock_idx]
-		bar.max_value = float(PENANCE_STOCK_MILLI)
+		bar.max_value = float(OVERRIDE_STOCK_MILLI)
 		var logical_idx := stock_idx if idx == 0 else (stock_count - 1 - stock_idx)
-		var fill := clampi(millistocks - logical_idx * PENANCE_STOCK_MILLI, 0, PENANCE_STOCK_MILLI)
+		var fill := clampi(millistocks - logical_idx * OVERRIDE_STOCK_MILLI, 0, OVERRIDE_STOCK_MILLI)
 		bar.value = float(fill)
 
-	partial_bar.max_value = float(PENANCE_STOCK_MILLI)
+	partial_bar.max_value = float(OVERRIDE_STOCK_MILLI)
 	partial_bar.value = float(partial_milli)
 
-	var stocks_float := float(millistocks) / float(PENANCE_STOCK_MILLI)
-	value_label.text = "%.2f / %d.00  [LV.%d]" % [stocks_float, PENANCE_STOCK_COUNT, full_stocks]
+	var stocks_float := float(millistocks) / float(OVERRIDE_STOCK_MILLI)
+	value_label.text = "%.2f / %d.00  [LV.%d]" % [stocks_float, OVERRIDE_STOCK_COUNT, full_stocks]
 
 	var max_hp := maxi(1, int(fighter.get("max_hp", 10000)))
 	var hp := clampi(int(fighter.get("hp", max_hp)), 0, max_hp)
 	var is_critical := hp > 0 and (hp * 4 < max_hp)
 
-	lv1_label.text = "LV1 REDLINE [RDY]" if full_stocks >= 1 else "LV1 REDLINE"
+	lv1_label.text = "LV1 FLASHPOINT [RDY]" if full_stocks >= 1 else "LV1 FLASHPOINT"
 	lv1_label.add_theme_color_override("font_color", COLOR_READY_LV1 if full_stocks >= 1 else COLOR_READY_OFF)
 
-	lv2_label.text = "LV2 OVERRIDE [RDY]" if full_stocks >= 2 else "LV2 OVERRIDE"
+	lv2_label.text = "LV2 ROOT OVERRIDE [RDY]" if full_stocks >= 2 else "LV2 ROOT OVERRIDE"
 	lv2_label.add_theme_color_override("font_color", COLOR_READY_LV2 if full_stocks >= 2 else COLOR_READY_OFF)
 
 	if full_stocks >= 3 and is_critical:
-		lv3_label.text = "CRITICAL RITE [RDY]"
-		lv3_label.add_theme_color_override("font_color", COLOR_CRITICAL_RITE)
+		lv3_label.text = "CRITICAL FLATLINE [RDY]"
+		lv3_label.add_theme_color_override("font_color", COLOR_CRITICAL_FLATLINE)
 	elif full_stocks >= 3:
-		lv3_label.text = "LV3 EXECUTION [RDY]"
+		lv3_label.text = "LV3 FLATLINE [RDY]"
 		lv3_label.add_theme_color_override("font_color", COLOR_READY_LV3)
 	else:
-		lv3_label.text = "LV3 EXECUTION"
+		lv3_label.text = "LV3 FLATLINE"
 		lv3_label.add_theme_color_override("font_color", COLOR_READY_OFF)
 
 func _update_rounds_and_ko(snapshot: Dictionary, f1: Dictionary, f2: Dictionary, timer_frames: int) -> void:
@@ -764,7 +764,7 @@ func _update_rounds_and_ko(snapshot: Dictionary, f1: Dictionary, f2: Dictionary,
 	if hp1 <= 0 and hp2 <= 0:
 		match_status_banner.visible = true
 		match_status_title.text = "DOUBLE K.O."
-		match_status_subtitle.text = "SYNOD INQUISITION DRAW"
+		match_status_subtitle.text = "DOUBLE SYSTEM FLATLINE"
 		_round_ko_recorded = true
 	elif hp1 <= 0 or hp2 <= 0:
 		var winner_idx := 1 if hp1 <= 0 else 0
@@ -858,7 +858,7 @@ func _update_combos_and_callouts(snapshot: Dictionary, f1: Dictionary, f2: Dicti
 		var super_user := 0
 		if p2_action >= 1000 and p1_action < 1000:
 			super_user = 1
-		_trigger_callout(super_user, "PENANCE SUPER!", COLOR_READY_LV3)
+		_trigger_callout(super_user, "OVERRIDE!", COLOR_READY_LV3)
 	elif has_counter:
 		var counter_attacker := 0 if p2_action == ACTION_HITSTUN or int(f1.get("frame_advantage", 0)) >= 0 else 1
 		_trigger_callout(counter_attacker, "COUNTER HIT!", COLOR_READY_LV2)

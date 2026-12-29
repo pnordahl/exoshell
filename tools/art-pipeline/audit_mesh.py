@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-PENANCE — glTF 2.0 & Blender Rig Budget Auditor (WS8 / tech-art-gatekeeper)
+EXOSHELL — glTF 2.0 & Blender Rig Budget Auditor (WS8 / tech-art-gatekeeper)
 
 Enforces `docs/04-aaa-art-pipeline.md` technical budgets on `.glb` / `.gltf` files:
   - LOD0 Geometry: 65,000 – 95,000 tris (hard ceiling: 95,000)
@@ -81,7 +81,7 @@ def audit_gltf_document(doc: dict, file_label: str) -> list[str]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="PENANCE glTF 2.0 Mesh & Rig Budget Auditor")
+    parser = argparse.ArgumentParser(description="EXOSHELL glTF 2.0 Mesh & Rig Budget Auditor")
     parser.add_argument("--file", type=Path, help="Path to .glb or .gltf asset to audit")
     parser.add_argument("--self-test", action="store_true", help="Run built-in budget auditor self-test")
     args = parser.parse_args()
@@ -117,7 +117,7 @@ def main() -> int:
             print(f"FAIL: {e}", file=sys.stderr)
         return 1
 
-    print(f"PASS: {args.file} meets PENANCE AAA glTF 2.0 budgets.")
+    print(f"PASS: {args.file} meets EXOSHELL AAA glTF 2.0 budgets.")
     return 0
 
 

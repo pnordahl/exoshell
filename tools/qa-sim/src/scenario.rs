@@ -7,7 +7,7 @@
 //! - Throws & 9-frame Throw Tech windows (`LP+LK` / `MACRO_THROW`)
 //! - Overclock system (Kinetic Guard, Perfect Deflect, Surge Dash, Breach Impact)
 //! - Thermal Meltdown exhaustion & 600-frame recovery cycle
-//! - Penance Super L1 / L2 / L3 motion sequences (`236236P`, `236236K`, `214214P`)
+//! - Override Super L1 / L2 / L3 motion sequences (`236236P`, `236236K`, `214214P`)
 
 use penance_contracts::{InputPacket, MAX_FIGHTERS, input_bits};
 
@@ -44,8 +44,8 @@ pub const fn phase1_match_inputs(frame: u64, seed: u64) -> [InputPacket; MAX_FIG
         // Phase E: Overclock exhaustion (Kinetic Guard, Perfect Deflect, Surge Dash, Breach Impact) -> Meltdown.
         overclock_and_meltdown_phase(cycle_frame - 1_060)
     } else if cycle_frame < 1_800 {
-        // Phase F: Penance Super L1 / L2 / L3 motion inputs (236236P/K, 214214P/K).
-        penance_super_phase(cycle_frame - 1_560)
+        // Phase F: Override Super L1 / L2 / L3 motion inputs (236236P/K, 214214P/K).
+        override_super_phase(cycle_frame - 1_560)
     } else {
         // Phase G: High-entropy deterministic scramble mixing all inputs & macros.
         deterministic_scramble_phase(frame, seed)
@@ -153,7 +153,7 @@ const fn specials_phase(t: u64) -> (u16, u16) {
         _ => 0,
     };
 
-    // Kiln-4 (typically facing left): 360+P (Smelter Press), 623+P (Vapor Lariat), 236+P (Slag Belch)
+    // Kiln-4 (typically facing left): 360+P (Smelter Press), 623+P (Vapor Lariat), 236+P (Thermal Vent)
     let p2 = match t % 52 {
         0..=4 => input_bits::LEFT,
         // 360 motion + HP (Smelter Press command grab)
@@ -163,7 +163,7 @@ const fn specials_phase(t: u64) -> (u16, u16) {
         8 => input_bits::DOWN | input_bits::LEFT,
         9 => input_bits::LEFT,
         10 => input_bits::UP | input_bits::LEFT | input_bits::HP,
-        // 236 (facing left -> 214 cardinal) + MP (Slag Belch)
+        // 236 (facing left -> 214 cardinal) + MP (Thermal Vent)
         24 => input_bits::DOWN,
         25 => input_bits::DOWN | input_bits::LEFT,
         26 => input_bits::LEFT | input_bits::MP,
@@ -254,7 +254,7 @@ const fn overclock_and_meltdown_phase(t: u64) -> (u16, u16) {
 }
 
 #[inline]
-const fn penance_super_phase(t: u64) -> (u16, u16) {
+const fn override_super_phase(t: u64) -> (u16, u16) {
     // Exercise double-QCF (236236+P -> L1) and double-QCB (214214+P -> L2, 214214+K -> L3).
     let p1 = match t % 60 {
         // Level 1: 236236 + LP

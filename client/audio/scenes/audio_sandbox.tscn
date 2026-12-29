@@ -4,5 +4,5 @@
 
 [node name="AudioSandbox" type="Node"]
 
-[node name="PenanceSfxBusAdapter" type="Node" parent="."]
+[node name="ExoshellSfxBusAdapter" type="Node" parent="."]
 script = ExtResource("1_sfx_adapter")

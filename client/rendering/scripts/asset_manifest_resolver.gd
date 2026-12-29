@@ -1,5 +1,5 @@
 extends RefCounted
-class_name PenanceAssetManifest
+class_name ExoshellAssetManifest
 
 ## WS4 Asset Pipeline Abstraction (`AssetManifest` Indirection).
 ## Resolves fighter rigs and combat actions through `asset_manifest.json`
@@ -22,9 +22,9 @@ const FALLBACK_STAGE_SCENE_RES_PATH := "res://rendering/scenes/greybox_arena.tsc
 
 const FIGHTER_ID_TO_SLUG := {
 	1: "vex-09",
-	2: "sister-null",
+	2: "null-0",
 	3: "kiln-4",
-	4: "archivist-kane",
+	4: "optic-kane",
 }
 
 ## Parametric L0_GREYBOX silhouette descriptors per fighter archetype
@@ -34,37 +34,37 @@ const L0_PARAMETRIC_PROFILES := {
 		"display_name": "VEX-09",
 		"capsule_radius": 0.36,
 		"capsule_height": 1.80,
-		"base_color": Color(0.62, 0.66, 0.74, 1.0),
-		"accent_color": Color(1.0, 0.64, 0.18, 1.0),
-		"rim_color": Color(0.45, 0.90, 1.0, 1.0),
+		"base_color": Color(0.84, 0.85, 0.84, 1.0),
+		"accent_color": Color(1.0, 0.23, 0.04, 1.0),
+		"rim_color": Color(0.0, 0.94, 1.0, 1.0),
 		"silhouette_style": "piston_arm",
 	},
-	"sister-null": {
-		"display_name": "SISTER NULL",
+	"null-0": {
+		"display_name": "NULL-0",
 		"capsule_radius": 0.33,
 		"capsule_height": 1.76,
-		"base_color": Color(0.58, 0.62, 0.72, 1.0),
-		"accent_color": Color(0.36, 0.94, 1.0, 1.0),
-		"rim_color": Color(0.90, 0.96, 1.0, 1.0),
+		"base_color": Color(0.76, 0.78, 0.80, 1.0),
+		"accent_color": Color(0.83, 1.0, 0.0, 1.0),
+		"rim_color": Color(0.0, 0.94, 1.0, 1.0),
 		"silhouette_style": "twin_blades",
 	},
 	"kiln-4": {
 		"display_name": "KILN-4",
 		"capsule_radius": 0.45,
 		"capsule_height": 2.02,
-		"base_color": Color(0.66, 0.56, 0.48, 1.0),
-		"accent_color": Color(1.0, 0.46, 0.14, 1.0),
-		"rim_color": Color(1.0, 0.76, 0.34, 1.0),
-		"silhouette_style": "smokestacks",
+		"base_color": Color(0.86, 0.74, 0.24, 1.0),
+		"accent_color": Color(1.0, 0.35, 0.05, 1.0),
+		"rim_color": Color(0.95, 0.95, 0.92, 1.0),
+		"silhouette_style": "thermal_vents",
 	},
-	"archivist-kane": {
-		"display_name": "ARCHIVIST KANE",
+	"optic-kane": {
+		"display_name": "OPTIC KANE",
 		"capsule_radius": 0.35,
 		"capsule_height": 1.88,
-		"base_color": Color(0.60, 0.59, 0.70, 1.0),
-		"accent_color": Color(0.82, 0.92, 1.0, 1.0),
-		"rim_color": Color(0.62, 0.88, 1.0, 1.0),
-		"silhouette_style": "servo_skulls",
+		"base_color": Color(0.82, 0.84, 0.86, 1.0),
+		"accent_color": Color(1.0, 0.36, 0.08, 1.0),
+		"rim_color": Color(0.0, 0.94, 1.0, 1.0),
+		"silhouette_style": "survey_drones",
 	},
 }
 

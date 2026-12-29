@@ -3,7 +3,7 @@
 #![deny(clippy::float_cmp)]
 #![deny(missing_docs)]
 
-//! **PENANCE** GGPO/GGRS-architecture rollback netcode & UDP peer-to-peer transport (`WS2`).
+//! **EXOSHELL** GGPO/GGRS-architecture rollback netcode & UDP peer-to-peer transport (`WS2`).
 //!
 //! Provides:
 //! - [`P2PSession`]: Full GGPO/GGRS-faithful UDP peer-to-peer rollback session with

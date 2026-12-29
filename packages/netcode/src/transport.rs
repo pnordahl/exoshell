@@ -489,8 +489,8 @@ mod tests {
         let mut buf = [0u8; 64];
         assert_eq!(b.recv_packet(&mut buf).expect("empty recv"), None);
 
-        match a.send_packet(b"penance-udp") {
-            Ok(sent) => assert_eq!(sent, b"penance-udp".len()),
+        match a.send_packet(b"exoshell-udp") {
+            Ok(sent) => assert_eq!(sent, b"exoshell-udp".len()),
             Err(TransportError::PermissionDenied) => {
                 // Restricted OS sandbox blocks UDP sendto even on loopback; bind/recv
                 // and error-path invariants above were still verified.
@@ -508,6 +508,6 @@ mod tests {
             std::thread::yield_now();
         }
         let len = received.expect("loopback datagram must arrive");
-        assert_eq!(&buf[..len], b"penance-udp");
+        assert_eq!(&buf[..len], b"exoshell-udp");
     }
 }

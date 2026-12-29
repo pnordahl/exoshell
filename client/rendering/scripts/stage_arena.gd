@@ -1,21 +1,21 @@
-extends PenanceGreyboxArena
-class_name PenanceStageArena
+extends ExoshellGreyboxArena
+class_name ExoshellStageArena
 
 ## WS4 Phase 2 Base L2 Stage Controller.
-## Extends `PenanceGreyboxArena` with:
+## Extends `ExoshellGreyboxArena` with:
 ## - `AssetManifest` stage metadata resolution (`stage:<stage_id>`, `L0_GREYBOX` fallback).
 ## - Dynamic round-state environmental storytelling hooks (Round 1 / Round 2 / Final Round).
 ## - Wall-bounce environmental destruction hooks (left/right corner boundaries).
 ## - Dedicated foreground fighter separation lighting rig (`>= 3:1` silhouette contrast).
-## - L3 Execution Rite cinematic camera & stage super-freeze lighting choreography.
+## - L3 Flatline cinematic camera & stage super-freeze lighting choreography.
 ## - Deterministic QA showcase placement & projected fighter viewport rects.
 
 signal round_state_changed(round_number: int, is_final_round: bool, state_name: String)
 signal wall_bounce_triggered(side: int)
-signal execution_rite_visual_triggered(attacker_slot: int, is_critical_rite: bool)
+signal flatline_visual_triggered(attacker_slot: int, is_critical_flatline: bool)
 
-@export var stage_id: String = "tithe_foundry"
-@export var stage_display_name: String = "The Tithe Foundry"
+@export var stage_id: String = "deck_09_rainfall"
+@export var stage_display_name: String = "DECK 09 // RAINFALL"
 @export var current_round_state: int = 1
 @export var is_final_round: bool = false
 
@@ -38,8 +38,8 @@ func _ready() -> void:
 	resolved_stage_manifest = asset_manifest.resolve("stage:%s" % stage_id)
 	if world_env != null and world_env.environment != null:
 		_base_ambient_energy = world_env.environment.ambient_light_energy
-	if has_node("SodiumKeyLight"):
-		var key_node := get_node("SodiumKeyLight")
+	if has_node("KeyLight"):
+		var key_node := get_node("KeyLight")
 		if key_node is Light3D:
 			_base_key_energy = key_node.light_energy
 
@@ -201,8 +201,8 @@ func get_fighter_screen_rects() -> Array[Rect2]:
 			rects.append(Rect2(min_p, max_p - min_p))
 	return rects
 
-## Trigger the full timed L3 Execution Rite cinematic camera & stage super-freeze lighting cue.
-func trigger_execution_rite_camera(attacker_slot: int = 0, is_critical_rite: bool = false) -> void:
+## Trigger the full timed L3 Flatline cinematic camera & stage super-freeze lighting cue.
+func trigger_flatline_camera(attacker_slot: int = 0, is_critical_flatline: bool = false) -> void:
 	if combat_camera == null:
 		return
 	var slot := clampi(attacker_slot, 0, 1)
@@ -211,14 +211,14 @@ func trigger_execution_rite_camera(attacker_slot: int = 0, is_critical_rite: boo
 	var att_pos := p1_pos if slot == 0 else p2_pos
 	var def_pos := p2_pos if slot == 0 else p1_pos
 	var f_sign := 1.0 if att_pos.x <= def_pos.x else -1.0
-	combat_camera.trigger_execution_rite(slot, att_pos, def_pos, f_sign, is_critical_rite)
-	execution_rite_visual_triggered.emit(slot, is_critical_rite)
+	combat_camera.trigger_flatline(slot, att_pos, def_pos, f_sign, is_critical_flatline)
+	flatline_visual_triggered.emit(slot, is_critical_flatline)
 
-## Deterministically snap L3 Execution Rite camera & stage lighting to `normalized_t in [0.0, 1.0]`.
-func set_execution_rite_preview(
+## Deterministically snap L3 Flatline camera & stage lighting to `normalized_t in [0.0, 1.0]`.
+func set_flatline_preview(
 	normalized_t: float,
 	attacker_slot: int = 0,
-	is_critical_rite: bool = false
+	is_critical_flatline: bool = false
 ) -> Dictionary:
 	if combat_camera == null:
 		return {}
@@ -228,7 +228,7 @@ func set_execution_rite_preview(
 	var att_pos := p1_pos if slot == 0 else p2_pos
 	var def_pos := p2_pos if slot == 0 else p1_pos
 	var f_sign := 1.0 if att_pos.x <= def_pos.x else -1.0
-	var pose := combat_camera.set_cinematic_preview_t(normalized_t, slot, att_pos, def_pos, f_sign, is_critical_rite)
+	var pose := combat_camera.set_cinematic_preview_t(normalized_t, slot, att_pos, def_pos, f_sign, is_critical_flatline)
 	_super_dim_factor = 1.0 if normalized_t < 0.85 else (1.0 - (normalized_t - 0.85) / 0.15)
 	_apply_super_dim_lighting()
 	return pose

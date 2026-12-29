@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-PENANCE — Godot 4.8+ Visual QA Capture & 3:1 Silhouette Contrast Harness (WS8)
+EXOSHELL — Godot 4.8+ Visual QA Capture & 3:1 Silhouette Contrast Harness (WS8)
 
 Phase 2 visual regression & silhouette separation pipeline:
   1. Captures clean full-window Godot 4.8+ Forward+ screenshots at 16:9 (1920x1080)
      and 21:9 (2560x1080) across all 3 stages:
-       - The Tithe Foundry (`tithe_foundry`)
-       - Transit Line Zero (`transit_line_zero`)
-       - Cathedral of Cold Iron (`cathedral_cold_iron`)
+       - DECK 09 // RAINFALL (`deck_09_rainfall`)
+       - MAGLEV 00 (`maglev_00`)
+       - TEST BAY 04 (`test_bay_04`)
   2. Executes automated 3:1 silhouette value separation verification using pixel-exact
      fighter masks and background reference passes, failing cleanly (exit 1) if any
      stage/aspect drops below `--min-contrast` (default 3.0:1).
@@ -61,19 +61,19 @@ class StageSpec:
 
 PHASE2_STAGES: tuple[StageSpec, ...] = (
     StageSpec(
-        stage_id="tithe_foundry",
-        display_name="The Tithe Foundry",
-        scene_path="res://rendering/scenes/stage_tithe_foundry.tscn",
+        stage_id="deck_09_rainfall",
+        display_name="DECK 09 // RAINFALL",
+        scene_path="res://rendering/scenes/stage_deck_09_rainfall.tscn",
     ),
     StageSpec(
-        stage_id="transit_line_zero",
-        display_name="Transit Line Zero",
-        scene_path="res://rendering/scenes/stage_transit_line_zero.tscn",
+        stage_id="maglev_00",
+        display_name="MAGLEV 00",
+        scene_path="res://rendering/scenes/stage_maglev_00.tscn",
     ),
     StageSpec(
-        stage_id="cathedral_cold_iron",
-        display_name="Cathedral of Cold Iron",
-        scene_path="res://rendering/scenes/stage_cathedral_cold_iron.tscn",
+        stage_id="test_bay_04",
+        display_name="TEST BAY 04",
+        scene_path="res://rendering/scenes/stage_test_bay_04.tscn",
     ),
 )
 
@@ -129,7 +129,7 @@ def prepare_godot_env(temp_home: Path | None = None) -> dict[str, str]:
         writable = False
         try:
             godot_cfg.mkdir(parents=True, exist_ok=True)
-            probe = godot_cfg / ".penance_write_probe"
+            probe = godot_cfg / ".exoshell_write_probe"
             probe.write_text("ok", encoding="utf-8")
             probe.unlink(missing_ok=True)
             writable = True
@@ -137,7 +137,7 @@ def prepare_godot_env(temp_home: Path | None = None) -> dict[str, str]:
             writable = False
 
         if not writable:
-            base = temp_home or (Path(tempfile.gettempdir()) / "penance_godot_home")
+            base = temp_home or (Path(tempfile.gettempdir()) / "exoshell_godot_home")
             (base / "Library" / "Application Support" / "Godot").mkdir(parents=True, exist_ok=True)
             (base / "Library" / "Caches" / "Godot").mkdir(parents=True, exist_ok=True)
             env["HOME"] = str(base)
@@ -148,12 +148,12 @@ def gdextension_library_present(project_dir: Path) -> bool:
     """Check whether the compiled Rust GDExtension library exists for this workspace."""
     workspace_root = project_dir.parent
     candidates = [
-        workspace_root / "target" / "debug" / "libpenance_gdext_bridge.dylib",
-        workspace_root / "target" / "release" / "libpenance_gdext_bridge.dylib",
-        workspace_root / "target" / "debug" / "libpenance_gdext_bridge.so",
-        workspace_root / "target" / "release" / "libpenance_gdext_bridge.so",
-        workspace_root / "target" / "debug" / "penance_gdext_bridge.dll",
-        workspace_root / "target" / "release" / "penance_gdext_bridge.dll",
+        workspace_root / "target" / "debug" / "libexoshell_gdext_bridge.dylib",
+        workspace_root / "target" / "release" / "libexoshell_gdext_bridge.dylib",
+        workspace_root / "target" / "debug" / "libexoshell_gdext_bridge.so",
+        workspace_root / "target" / "release" / "libexoshell_gdext_bridge.so",
+        workspace_root / "target" / "debug" / "exoshell_gdext_bridge.dll",
+        workspace_root / "target" / "release" / "exoshell_gdext_bridge.dll",
     ]
     return any(p.exists() for p in candidates)
 
@@ -237,7 +237,7 @@ def build_capture_jobs(
 
 def format_markdown_report(report: dict) -> str:
     lines = [
-        "# PENANCE — Phase 2 Visual QA & 3:1 Silhouette Separation Report",
+        "# EXOSHELL — Phase 2 Visual QA & 3:1 Silhouette Separation Report",
         "",
         f"- **Status:** {'PASS' if report['passed'] else 'FAIL'}",
         f"- **Min Contrast Gate:** `>= {report['min_contrast_required']:.2f}:1` (metric: `{report['contrast_metric']}`)",
@@ -407,7 +407,7 @@ def run_self_test() -> int:
         return rc
 
     assert len(PHASE2_STAGES) == 3
-    assert set(STAGE_BY_ID.keys()) == {"tithe_foundry", "transit_line_zero", "cathedral_cold_iron"}
+    assert set(STAGE_BY_ID.keys()) == {"deck_09_rainfall", "maglev_00", "test_bay_04"}
     assert parse_resolution("1920x1080") == (1920, 1080, "16x9")
     assert parse_resolution("2560x1080") == (2560, 1080, "21x9")
 
@@ -420,7 +420,7 @@ def run_self_test() -> int:
         out_dir.mkdir()
         an_dir.mkdir()
         jobs = build_capture_jobs(
-            stages=[STAGE_BY_ID["tithe_foundry"]],
+            stages=[STAGE_BY_ID["deck_09_rainfall"]],
             resolutions=[parse_resolution("1920x1080"), parse_resolution("2560x1080")],
             out_dir=out_dir,
             analysis_dir=an_dir,
@@ -441,7 +441,7 @@ def run_self_test() -> int:
         )
         assert rep_pass["passed"], f"Expected PASS report, got {rep_pass}"
         md = format_markdown_report(rep_pass)
-        assert "The Tithe Foundry" in md and "16:9" in md and "21:9" in md
+        assert "DECK 09 // RAINFALL" in md and "16:9" in md and "21:9" in md
 
         # Overwrite one capture with low-contrast dark-on-dark and verify evaluator FAILS cleanly
         comp_bad, bg_bad, mask_bad = _make_synthetic_frame(160, 90, (26, 28, 32), (40, 42, 46), (36, 38, 42))
@@ -461,7 +461,7 @@ def run_self_test() -> int:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="PENANCE Godot 4.8+ Phase 2 Visual QA Capture & 3:1 Silhouette Separation Harness"
+        description="EXOSHELL Godot 4.8+ Phase 2 Visual QA Capture & 3:1 Silhouette Separation Harness"
     )
     parser.add_argument("--godot", type=str, default=None, help="Explicit path to Godot 4.8+ binary")
     parser.add_argument(
@@ -487,9 +487,9 @@ def main() -> int:
     )
     parser.add_argument("--round-state", type=int, default=1, choices=(1, 2, 3), help="Stage round state (1, 2, or 3)")
     parser.add_argument("--final-round", action="store_true", help="Force final-round environmental storytelling state")
-    parser.add_argument("--p1-fighter", type=int, default=1, help="P1 fighter ID (1=Vex-09, 2=Sister Null, 3=Kiln-4, 4=Kane)")
+    parser.add_argument("--p1-fighter", type=int, default=1, help="P1 fighter ID (1=VEX-09, 2=NULL-0, 3=KILN-4, 4=OPTIC KANE)")
     parser.add_argument("--p2-fighter", type=int, default=3, help="P2 fighter ID (default: 3=Kiln-4)")
-    parser.add_argument("--l3-preview-t", type=float, default=-1.0, help="Optional normalized L3 Execution Rite preview t in [0,1]")
+    parser.add_argument("--l3-preview-t", type=float, default=-1.0, help="Optional normalized L3 Flatline preview t in [0,1]")
     parser.add_argument(
         "--min-contrast",
         type=float,

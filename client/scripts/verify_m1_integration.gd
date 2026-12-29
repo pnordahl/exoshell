@@ -28,7 +28,7 @@ func _process(_delta: float) -> bool:
 	_ran = true
 	_run_assertions()
 	if _failures.is_empty():
-		print("M1_INTEGRATION_PASS: Arena + PenanceSimBridge(YAML+P2P) + MatchHUD + SfxBusAdapter verified end-to-end")
+		print("M1_INTEGRATION_PASS: Arena + ExoshellSimBridge(YAML+P2P) + MatchHUD + SfxBusAdapter verified end-to-end")
 		quit(0)
 	else:
 		printerr("M1_INTEGRATION_FAIL (%d errors)" % _failures.size())
@@ -37,9 +37,9 @@ func _process(_delta: float) -> bool:
 
 func _run_assertions() -> void:
 	_assert(_main != null and _main.is_node_ready(), "MainMatch did not finish _ready()")
-	_assert(_main.arena != null and _main.arena.is_live_sim_active(), "PenanceSimBridge GDExtension must be live")
+	_assert(_main.arena != null and _main.arena.is_live_sim_active(), "ExoshellSimBridge GDExtension must be live")
 	_assert(_main.hud != null and _main.hud.is_node_ready(), "MatchHUD must be mounted and ready")
-	_assert(_main.sfx_adapter != null, "PenanceSfxBusAdapter must be mounted")
+	_assert(_main.sfx_adapter != null, "ExoshellSfxBusAdapter must be mounted")
 
 	var topo: Dictionary = _main.sfx_adapter.verify_bus_topology()
 	_assert(bool(topo.get("ok", false)), "AudioServer bus topology invalid: %s" % str(topo.get("errors", [])))

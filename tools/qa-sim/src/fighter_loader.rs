@@ -28,7 +28,7 @@ pub struct MoveDefinition {
     pub damage: i32,
     /// Overclock cost in milli-cells (`0..=6000`).
     pub overclock_cost_millicells: u16,
-    /// Penance cost in milli-stocks (`0..=3000`).
+    /// EXOSHELL cost in milli-stocks (`0..=3000`).
     pub penance_cost_millistocks: u16,
     /// SFX cue name if present.
     pub sfx_cue: Option<String>,

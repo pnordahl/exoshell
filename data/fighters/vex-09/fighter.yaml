@@ -1,8 +1,8 @@
-# VEX-09 "The Debtor" — Balanced Shoto (Phase 1 Complete Greybox Definition)
+# VEX-09 — Balanced Shoto (EXOSHELL Complete Moveset Definition)
 contract_version: 1
 fighter_id: vex-09
 numeric_id: 1
-display_name: "VEX-09 \"The Debtor\""
+display_name: "VEX-09"
 archetype: "Balanced Shoto"
 max_hp: 10000
 forward_walk_fixed: 3146
@@ -41,7 +41,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["5_lp", "2_lp", "5_lk", "2_lk", "arc_bolt", "arc_bolt_ex", "piston_upper", "piston_upper_ex", "rail_slide", "rail_slide_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+        target_move_ids: ["5_lp", "2_lp", "5_lk", "2_lk", "arc_bolt", "arc_bolt_ex", "piston_upper", "piston_upper_ex", "rail_slide", "rail_slide_ex", "surge_dash_cancel", "override_l1_flashpoint", "override_l2_root_override", "override_l3_flatline"]
     hitbox_keyframes:
       - frame: 5
         boxes:
@@ -94,7 +94,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["arc_bolt", "arc_bolt_ex", "piston_upper", "piston_upper_ex", "rail_slide", "rail_slide_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+        target_move_ids: ["arc_bolt", "arc_bolt_ex", "piston_upper", "piston_upper_ex", "rail_slide", "rail_slide_ex", "surge_dash_cancel", "override_l1_flashpoint", "override_l2_root_override", "override_l3_flatline"]
     hitbox_keyframes:
       - frame: 7
         boxes:
@@ -147,7 +147,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["arc_bolt", "arc_bolt_ex", "piston_upper", "piston_upper_ex", "rail_slide", "rail_slide_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+        target_move_ids: ["arc_bolt", "arc_bolt_ex", "piston_upper", "piston_upper_ex", "rail_slide", "rail_slide_ex", "surge_dash_cancel", "override_l1_flashpoint", "override_l2_root_override", "override_l3_flatline"]
     hitbox_keyframes:
       - frame: 10
         boxes:
@@ -216,7 +216,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["arc_bolt", "arc_bolt_ex", "piston_upper", "piston_upper_ex", "rail_slide", "rail_slide_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+        target_move_ids: ["arc_bolt", "arc_bolt_ex", "piston_upper", "piston_upper_ex", "rail_slide", "rail_slide_ex", "surge_dash_cancel", "override_l1_flashpoint", "override_l2_root_override", "override_l3_flatline"]
     hitbox_keyframes:
       - frame: 6
         boxes:
@@ -398,7 +398,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["5_lp", "2_lp", "5_lk", "2_lk", "arc_bolt", "arc_bolt_ex", "piston_upper", "piston_upper_ex", "rail_slide", "rail_slide_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+        target_move_ids: ["5_lp", "2_lp", "5_lk", "2_lk", "arc_bolt", "arc_bolt_ex", "piston_upper", "piston_upper_ex", "rail_slide", "rail_slide_ex", "surge_dash_cancel", "override_l1_flashpoint", "override_l2_root_override", "override_l3_flatline"]
     hitbox_keyframes:
       - frame: 5
         boxes:
@@ -451,7 +451,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["arc_bolt", "arc_bolt_ex", "piston_upper", "piston_upper_ex", "rail_slide", "rail_slide_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+        target_move_ids: ["arc_bolt", "arc_bolt_ex", "piston_upper", "piston_upper_ex", "rail_slide", "rail_slide_ex", "surge_dash_cancel", "override_l1_flashpoint", "override_l2_root_override", "override_l3_flatline"]
     hitbox_keyframes:
       - frame: 7
         boxes:
@@ -504,7 +504,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["arc_bolt", "arc_bolt_ex", "piston_upper", "piston_upper_ex", "rail_slide", "rail_slide_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+        target_move_ids: ["arc_bolt", "arc_bolt_ex", "piston_upper", "piston_upper_ex", "rail_slide", "rail_slide_ex", "surge_dash_cancel", "override_l1_flashpoint", "override_l2_root_override", "override_l3_flatline"]
     hitbox_keyframes:
       - frame: 9
         boxes:
@@ -622,7 +622,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["arc_bolt", "arc_bolt_ex", "piston_upper", "piston_upper_ex", "rail_slide", "rail_slide_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+        target_move_ids: ["arc_bolt", "arc_bolt_ex", "piston_upper", "piston_upper_ex", "rail_slide", "rail_slide_ex", "surge_dash_cancel", "override_l1_flashpoint", "override_l2_root_override", "override_l3_flatline"]
     hitbox_keyframes:
       - frame: 8
         boxes:
@@ -1016,7 +1016,7 @@ moves:
   # =========================================================================
   - move_id: universal_throw
     numeric_id: 1010
-    display_name: "Debt Collector Throw"
+    display_name: "Kinetic Shoulder Throw"
     category: THROW
     input_motion: THROW
     hit_height: THROW
@@ -1263,7 +1263,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: true
-        target_move_ids: ["5_lp", "5_mp", "5_hp", "5_lk", "5_mk", "5_hk", "2_lp", "2_mp", "2_hp", "2_lk", "2_mk", "2_hk", "universal_throw", "arc_bolt", "arc_bolt_ex", "piston_upper", "piston_upper_ex", "rail_slide", "rail_slide_ex", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+        target_move_ids: ["5_lp", "5_mp", "5_hp", "5_lk", "5_mk", "5_hk", "2_lp", "2_mp", "2_hp", "2_lk", "2_mk", "2_hk", "universal_throw", "arc_bolt", "arc_bolt_ex", "piston_upper", "piston_upper_ex", "rail_slide", "rail_slide_ex", "override_l1_flashpoint", "override_l2_root_override", "override_l3_flatline"]
     hitbox_keyframes: []
     hurtbox_keyframes:
       - frame: 1
@@ -1310,7 +1310,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: true
-        target_move_ids: ["5_lp", "5_mp", "5_hp", "5_lk", "5_mk", "5_hk", "2_lp", "2_mp", "2_hp", "2_lk", "2_mk", "2_hk", "universal_throw", "arc_bolt", "arc_bolt_ex", "piston_upper", "piston_upper_ex", "rail_slide", "rail_slide_ex", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+        target_move_ids: ["5_lp", "5_mp", "5_hp", "5_lk", "5_mk", "5_hk", "2_lp", "2_mp", "2_hp", "2_lk", "2_mk", "2_hk", "universal_throw", "arc_bolt", "arc_bolt_ex", "piston_upper", "piston_upper_ex", "rail_slide", "rail_slide_ex", "override_l1_flashpoint", "override_l2_root_override", "override_l3_flatline"]
     hitbox_keyframes: []
     hurtbox_keyframes:
       - frame: 1
@@ -1360,7 +1360,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["penance_l3_execution_rite"]
+        target_move_ids: ["override_l3_flatline"]
     hitbox_keyframes:
       - frame: 15
         boxes:
@@ -1413,7 +1413,7 @@ moves:
         on_hit: true
         on_block: false
         on_whiff: false
-        target_move_ids: ["penance_l2_augment_override", "penance_l3_execution_rite"]
+        target_move_ids: ["override_l2_root_override", "override_l3_flatline"]
     hitbox_keyframes:
       - frame: 12
         boxes:
@@ -1472,7 +1472,7 @@ moves:
         on_hit: true
         on_block: false
         on_whiff: false
-        target_move_ids: ["penance_l3_execution_rite"]
+        target_move_ids: ["override_l3_flatline"]
     hitbox_keyframes:
       - frame: 6
         boxes:
@@ -1587,7 +1587,7 @@ moves:
         on_hit: true
         on_block: false
         on_whiff: false
-        target_move_ids: ["penance_l3_execution_rite"]
+        target_move_ids: ["override_l3_flatline"]
     hitbox_keyframes:
       - frame: 13
         boxes:
@@ -1643,7 +1643,7 @@ moves:
         on_hit: true
         on_block: false
         on_whiff: false
-        target_move_ids: ["penance_l2_augment_override", "penance_l3_execution_rite"]
+        target_move_ids: ["override_l2_root_override", "override_l3_flatline"]
     hitbox_keyframes:
       - frame: 11
         boxes:
@@ -1669,11 +1669,11 @@ moves:
     sfx_cue: "HitHeavy"
 
   # =========================================================================
-  # PENANCE SUPERS (Level 1, Level 2, Level 3)
+  # OVERRIDE SUPERS (Level 1 Flashpoint, Level 2 Root Override, Level 3 Flatline)
   # =========================================================================
-  - move_id: penance_l1_redline_protocol
+  - move_id: override_l1_flashpoint
     numeric_id: 1051
-    display_name: "Redline Protocol"
+    display_name: "Flashpoint: Arc Discharge"
     category: SUPER_L1
     input_motion: 236236_P
     hit_height: MID
@@ -1721,9 +1721,9 @@ moves:
     vfx_anchor: "r_hand_socket"
     sfx_cue: "SuperActivateL1"
 
-  - move_id: penance_l2_augment_override
+  - move_id: override_l2_root_override
     numeric_id: 1052
-    display_name: "Augment Override"
+    display_name: "Root Override: Overclock Core"
     category: SUPER_L2
     input_motion: 214214_P
     hit_height: MID
@@ -1783,9 +1783,9 @@ moves:
     vfx_anchor: "r_hand_socket"
     sfx_cue: "SuperActivateL2"
 
-  - move_id: penance_l3_execution_rite
+  - move_id: override_l3_flatline
     numeric_id: 1053
-    display_name: "Execution Rite"
+    display_name: "Flatline: Siege Breaker"
     category: SUPER_L3
     input_motion: 236236_K
     hit_height: MID

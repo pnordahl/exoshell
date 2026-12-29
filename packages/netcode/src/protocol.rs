@@ -1,10 +1,10 @@
-//! Zero-allocation, endian-invariant wire protocol for PENANCE P2P rollback netcode.
+//! Zero-allocation, endian-invariant wire protocol for EXOSHELL P2P rollback netcode.
 //!
 //! All multi-byte integers are serialized in little-endian order into fixed-capacity
 //! stack buffers (`MAX_PACKET_BYTES`). No floating-point math, no heap allocations,
 //! and no `HashMap`/`HashSet` structures are used.
 
-/// Four-byte magic prefix identifying PENANCE netcode UDP datagrams.
+/// Four-byte magic prefix identifying EXOSHELL netcode UDP datagrams.
 pub const PROTOCOL_MAGIC: [u8; 4] = *b"PNCE";
 
 /// Current wire protocol version.

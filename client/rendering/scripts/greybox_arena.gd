@@ -1,12 +1,12 @@
 extends Node3D
-class_name PenanceGreyboxArena
+class_name ExoshellGreyboxArena
 
 ## WS4 Phase 1 Greybox Arena Presentation Driver.
-## - Drives live deterministic 60 FPS ticks through `PenanceSimBridge` inside
+## - Drives live deterministic 60 FPS ticks through `ExoshellSimBridge` inside
 ##   `_physics_process` without EVER mutating simulation state directly.
 ## - Polls 100% of player and debug inputs via Godot `InputMap` (Day-1 Console
 ##   Readiness: zero raw mouse polling or hardcoded keyboard scancodes).
-## - Resolves L0_GREYBOX parametric fighter capsules through `PenanceAssetManifest`
+## - Resolves L0_GREYBOX parametric fighter capsules through `ExoshellAssetManifest`
 ##   indirection (never hardcoding asset paths).
 ## - Renders toggleable RED/GREEN/YELLOW debug box overlays and drives a smooth
 ##   dynamic 2.5D fighting-game tracking camera with trauma shake.
@@ -78,8 +78,8 @@ func _init_sim_bridge() -> void:
 		sim_bridge = get_node("SimBridge")
 		return
 
-	if ClassDB.class_exists(&"PenanceSimBridge"):
-		var inst: Variant = ClassDB.instantiate(&"PenanceSimBridge")
+	if ClassDB.class_exists(&"ExoshellSimBridge"):
+		var inst: Variant = ClassDB.instantiate(&"ExoshellSimBridge")
 		if inst is Node:
 			sim_bridge = inst
 			sim_bridge.name = "SimBridge"
@@ -323,14 +323,14 @@ func _build_l0_parametric_rig(slot_index: int, root: Node3D, resolved: Dictionar
 		arm_node.material_override = accent_mat
 		arm_node.position = Vector3(radius * 0.92, height * 0.56, 0.20)
 		rig_pivot.add_child(arm_node)
-	elif silhouette_style == "smokestacks":
+	elif silhouette_style == "thermal_vents":
 		for side in [-1.0, 1.0]:
 			var stack_mesh := CylinderMesh.new()
 			stack_mesh.top_radius = 0.09
 			stack_mesh.bottom_radius = 0.12
 			stack_mesh.height = 0.55
 			var stack_node := MeshInstance3D.new()
-			stack_node.name = "DorsalSmokestack_%d" % int(side + 2.0)
+			stack_node.name = "DorsalThermalVent_%d" % int(side + 2.0)
 			stack_node.mesh = stack_mesh
 			stack_node.material_override = accent_mat
 			stack_node.position = Vector3(-radius * 0.55, height * 0.92, side * 0.22)
@@ -346,7 +346,7 @@ func _build_l0_parametric_rig(slot_index: int, root: Node3D, resolved: Dictionar
 			blade_node.material_override = accent_mat
 			blade_node.position = Vector3(radius * 0.85, height * 0.50, side * 0.28)
 			rig_pivot.add_child(blade_node)
-	elif silhouette_style == "servo_skulls":
+	elif silhouette_style == "survey_drones":
 		var skull_offsets := [
 			Vector3(-radius * 1.15, height * 0.98, 0.26),
 			Vector3(-radius * 0.72, height * 1.10, -0.26),
@@ -357,7 +357,7 @@ func _build_l0_parametric_rig(slot_index: int, root: Node3D, resolved: Dictionar
 			skull_mesh.radius = 0.13
 			skull_mesh.height = 0.26
 			var skull_node := MeshInstance3D.new()
-			skull_node.name = "ServoSkull_%d" % i
+			skull_node.name = "SurveyDrone_%d" % i
 			skull_node.mesh = skull_mesh
 			skull_node.material_override = accent_mat
 			skull_node.position = skull_offsets[i]
@@ -553,8 +553,8 @@ func _resolve_super_camera_hook(snapshot: Dictionary, p1_pos: Vector2, p2_pos: V
 	return {
 		"active": true,
 		"super_level": super_level,
-		"is_execution_rite": super_level >= 3,
-		"is_critical_rite": is_crit,
+		"is_flatline": super_level >= 3,
+		"is_critical_flatline": is_crit,
 		"attacker_slot": slot,
 		"attacker_position_world": p1_pos if slot == 0 else p2_pos,
 		"defender_position_world": p2_pos if slot == 0 else p1_pos,

@@ -37,18 +37,18 @@ pub enum ProjectileSpawnKind {
     ArcBolt = 1,
     /// Vex-09 Overclock EX Arc Bolt (`236_2P`, 2 consecutive piercing bolts).
     ArcBoltEx = 2,
-    /// Kiln-4 Slag Belch (`236_P`, 45f molten ground fire hazard + projectile incineration).
-    SlagFire = 3,
-    /// Kiln-4 Overclock EX Slag Belch (`236_2P`, wide 45f ground fire hazard).
-    SlagFireEx = 4,
-    /// Archivist Kane Tithe Laser (`236_P`, instant full-screen scanline + trap detonation).
-    TitheLaser = 5,
-    /// Archivist Kane Overclock EX Tithe Laser (`236_2P`, enhanced full-screen scanline).
-    TitheLaserEx = 6,
-    /// Archivist Kane Servo Trap (`214_P`, 120f countdown / laser-detonated floating drone).
-    ServoTrap = 7,
-    /// Archivist Kane Overclock EX Servo Trap (`214_2P`, enhanced floating drone).
-    ServoTrapEx = 8,
+    /// Kiln-4 Thermal Vent (`236_P`, 45f molten ground fire hazard + projectile incineration).
+    ThermalVent = 3,
+    /// Kiln-4 Overclock EX Thermal Vent (`236_2P`, wide 45f ground fire hazard).
+    ThermalVentEx = 4,
+    /// OPTIC KANE Scanline Beam (`236_P`, instant full-screen scanline + trap detonation).
+    ScanlineBeam = 5,
+    /// OPTIC KANE Overclock EX Scanline Beam (`236_2P`, enhanced full-screen scanline).
+    ScanlineBeamEx = 6,
+    /// OPTIC KANE Survey Trap (`214_P`, 120f countdown / laser-detonated floating drone).
+    SurveyTrap = 7,
+    /// OPTIC KANE Overclock EX Survey Trap (`214_2P`, enhanced floating drone).
+    SurveyTrapEx = 8,
 }
 
 /// Momentum & gravity rule applied while executing an airborne move.
@@ -58,9 +58,9 @@ pub enum AirMoveBehavior {
     /// Standard jump arc momentum + normal gravity (air normals & default air moves).
     #[default]
     StandardArc = 0,
-    /// 45-degree descending dive-cutter (Sister Null Synapse Shredder `AIR_214_P`).
+    /// 45-degree descending dive-cutter (NULL-0 Synapse Shredder `AIR_214_P`).
     DiveDescent = 1,
-    /// Halts aerial momentum during startup & active frames, falls during recovery (Archivist Kane Condemnation `AIR_236_K`).
+    /// Halts aerial momentum during startup & active frames, falls during recovery (OPTIC KANE Vector Drop `AIR_236_K`).
     MomentumHalt = 2,
 }
 
@@ -81,11 +81,11 @@ pub enum MoveCategory {
     OverclockSpecial = 4,
     /// Normal or command throw.
     Throw = 5,
-    /// Level 1 Penance Super (1000 milli-stocks).
+    /// Level 1 Override Super (1000 milli-stocks).
     SuperL1 = 6,
-    /// Level 2 Penance Super (2000 milli-stocks).
+    /// Level 2 Override Super (2000 milli-stocks).
     SuperL2 = 7,
-    /// Level 3 Penance Super (3000 milli-stocks).
+    /// Level 3 Override Super (3000 milli-stocks).
     SuperL3 = 8,
 }
 
@@ -435,9 +435,9 @@ pub struct MoveDef {
     pub overclock_cost_millicells: u16,
     /// Overclock gain on connect in milli-cells.
     pub overclock_gain_millicells: u16,
-    /// Penance super cost in milli-stocks (`0..=3000`).
+    /// Override super cost in milli-stocks (`0..=3000`).
     pub penance_cost_millistocks: u16,
-    /// Penance super gain on connect in milli-stocks.
+    /// Override super gain on connect in milli-stocks.
     pub penance_gain_millistocks: u16,
     /// Hits of armor absorbed during startup/active frames (`0..=4`).
     pub armor_hits: u8,
@@ -445,7 +445,7 @@ pub struct MoveDef {
     pub forward_velocity: i32,
     /// True if move causes a grounded knockdown on hit.
     pub causes_knockdown: bool,
-    /// True if active frames slip through opponent pushboxes (Sister Null Phase Drift).
+    /// True if active frames slip through opponent pushboxes (NULL-0 Phase Drift).
     pub phase_through_pushbox: bool,
     /// Projectile, hazard, scanline, or trap spawned when this move enters active frames.
     pub projectile_spawn: ProjectileSpawnKind,
@@ -592,10 +592,10 @@ impl MoveDef {
             self.projectile_spawn,
             ProjectileSpawnKind::ArcBolt
                 | ProjectileSpawnKind::ArcBoltEx
-                | ProjectileSpawnKind::TitheLaser
-                | ProjectileSpawnKind::TitheLaserEx
-                | ProjectileSpawnKind::ServoTrap
-                | ProjectileSpawnKind::ServoTrapEx
+                | ProjectileSpawnKind::ScanlineBeam
+                | ProjectileSpawnKind::ScanlineBeamEx
+                | ProjectileSpawnKind::SurveyTrap
+                | ProjectileSpawnKind::SurveyTrapEx
         )
     }
 
@@ -753,7 +753,7 @@ fn latest_keyframe(
 /// Complete fixed-capacity fighter definition and moveset (zero heap allocation).
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub struct FighterMoveset {
-    /// Numeric fighter ID (`1`=Vex-09, `2`=Sister Null, `3`=Kiln-4, `4`=Archivist Kane).
+    /// Numeric fighter ID (`1`=Vex-09, `2`=NULL-0, `3`=Kiln-4, `4`=OPTIC KANE).
     pub fighter_id: u32,
     /// Maximum vitality in HP.
     pub max_hp: i32,
@@ -863,13 +863,13 @@ pub enum MovesetParseError {
 }
 
 /// Return the built-in static Phase 1 `FighterMoveset` for a given `fighter_id`
-/// (`1` = Vex-09, `2` = Sister Null, `3` = Kiln-4, `4` = Archivist Kane).
+/// (`1` = Vex-09, `2` = NULL-0, `3` = Kiln-4, `4` = OPTIC KANE).
 pub fn default_moveset(fighter_id: u32) -> &'static FighterMoveset {
     match fighter_id {
         1 => &BUILTIN_VEX_09,
-        2 => &BUILTIN_SISTER_NULL,
+        2 => &BUILTIN_NULL_0,
         3 => &BUILTIN_KILN_4,
-        4 => &BUILTIN_ARCHIVIST_KANE,
+        4 => &BUILTIN_OPTIC_KANE,
         _ => &BUILTIN_VEX_09,
     }
 }
@@ -894,8 +894,8 @@ const fn make_move(
     damage: i32,
     chip_damage: i32,
     overclock_cost: u16,
-    penance_cost: u16,
-    penance_gain: u16,
+    override_cost: u16,
+    override_gain: u16,
     armor_hits: u8,
     forward_velocity: i32,
     causes_knockdown: bool,
@@ -921,8 +921,8 @@ const fn make_move(
     m.chip_damage = chip_damage;
     m.hitstun_decay_bps = 1_500;
     m.overclock_cost_millicells = overclock_cost;
-    m.penance_cost_millistocks = penance_cost;
-    m.penance_gain_millistocks = penance_gain;
+    m.penance_cost_millistocks = override_cost;
+    m.penance_gain_millistocks = override_gain;
     m.armor_hits = armor_hits;
     m.forward_velocity = forward_velocity;
     m.causes_knockdown = causes_knockdown;
@@ -1712,7 +1712,7 @@ const fn build_vex_09() -> FighterMoveset {
         push_low,
     );
 
-    // Level 1-3 Penance Supers
+    // Level 1-3 Override Supers
     ms.moves[25] = with_invuln(
         make_move(
             1030,
@@ -2491,10 +2491,10 @@ const fn build_kiln_4() -> FighterMoveset {
             hurt_stand,
             push_stand,
         ),
-        ProjectileSpawnKind::SlagFire,
+        ProjectileSpawnKind::ThermalVent,
     );
 
-    // Level 1-3 Penance Supers
+    // Level 1-3 Override Supers
     ms.moves[25] = with_invuln(
         make_move(
             3030,
@@ -2613,7 +2613,7 @@ const fn build_kiln_4() -> FighterMoveset {
                 hurt_stand,
                 push_stand,
             ),
-            ProjectileSpawnKind::SlagFireEx,
+            ProjectileSpawnKind::ThermalVentEx,
         ),
         1,
         20,
@@ -2624,7 +2624,7 @@ const fn build_kiln_4() -> FighterMoveset {
     ms
 }
 
-const fn build_sister_null() -> FighterMoveset {
+const fn build_null_0() -> FighterMoveset {
     let hurt_stand = Box2DLocal::new(-29_491, 0, 58_982, 117_965);
     let hurt_crouch = Box2DLocal::new(-29_491, 0, 58_982, 78_643);
     let push_stand = Box2DLocal::new(-22_938, 0, 45_875, 111_411);
@@ -2639,11 +2639,11 @@ const fn build_sister_null() -> FighterMoveset {
     ms.default_standing_hurtbox = hurt_stand;
     ms.default_crouching_hurtbox = hurt_crouch;
 
-    // Remap normals/cancel windows to Sister Null's Phase 2 special/super indices:
-    // 20: apostasy_rekka_1 (236P)
-    // 21: apostasy_rekka_2_low (236P)
-    // 22: apostasy_rekka_2_overhead (236K)
-    // 23: apostasy_rekka_3 (236P)
+    // Remap normals/cancel windows to NULL-0's Phase 2 special/super indices:
+    // 20: vector_rekka_1 (236P)
+    // 21: vector_rekka_2_low (236P)
+    // 22: vector_rekka_2_overhead (236K)
+    // 23: vector_rekka_3 (236P)
     // 24: phase_drift (214K)
     // 25: synapse_shredder (AIR_214P)
     // 26: synapse_shredder_ex (AIR_214_2P)
@@ -2676,7 +2676,7 @@ const fn build_sister_null() -> FighterMoveset {
         j += 1;
     }
 
-    // Apostasy Rekka Stage 1 (236P, Mid)
+    // Vector Rekka Stage 1 (236P, Mid)
     ms.moves[20] = with_cancel(
         make_move(
             2020,
@@ -2708,7 +2708,7 @@ const fn build_sister_null() -> FighterMoveset {
         cancel_rekka1,
         cancel_rekka1_n,
     );
-    // Apostasy Rekka Stage 2 Low (236P follow-up, Low)
+    // Vector Rekka Stage 2 Low (236P follow-up, Low)
     ms.moves[21] = with_cancel(
         make_move(
             2023,
@@ -2740,7 +2740,7 @@ const fn build_sister_null() -> FighterMoveset {
         cancel_rekka2,
         cancel_rekka2_n,
     );
-    // Apostasy Rekka Stage 2 Overhead (236K follow-up, High overhead)
+    // Vector Rekka Stage 2 Overhead (236K follow-up, High overhead)
     ms.moves[22] = with_cancel(
         make_move(
             2024,
@@ -2772,7 +2772,7 @@ const fn build_sister_null() -> FighterMoveset {
         cancel_rekka2,
         cancel_rekka2_n,
     );
-    // Apostasy Rekka Stage 3 Finisher (236P follow-up, knockdown)
+    // Vector Rekka Stage 3 Finisher (236P follow-up, knockdown)
     ms.moves[23] = make_move(
         2025,
         MoveCategory::Special,
@@ -2882,7 +2882,7 @@ const fn build_sister_null() -> FighterMoveset {
         ),
         AirMoveBehavior::DiveDescent,
     );
-    // Level 1-3 Penance Supers
+    // Level 1-3 Override Supers
     ms.moves[27] = with_invuln(
         make_move(
             2030,
@@ -2978,7 +2978,7 @@ const fn build_sister_null() -> FighterMoveset {
     ms
 }
 
-const fn build_archivist_kane() -> FighterMoveset {
+const fn build_optic_kane() -> FighterMoveset {
     let hurt_stand = Box2DLocal::new(-29_491, 0, 58_982, 131_072);
     let hurt_crouch = Box2DLocal::new(-29_491, 0, 58_982, 85_197);
     let push_stand = Box2DLocal::new(-24_576, 0, 49_152, 124_518);
@@ -2993,9 +2993,9 @@ const fn build_archivist_kane() -> FighterMoveset {
     ms.default_standing_hurtbox = hurt_stand;
     ms.default_crouching_hurtbox = hurt_crouch;
 
-    // 20: tithe_laser (236P), 21: tithe_laser_ex (236_2P)
-    // 22: servo_trap (214P), 23: servo_trap_ex (214_2P)
-    // 24: condemnation (AIR_236K), 25: condemnation_ex (AIR_236_2K)
+    // 20: scanline_beam (236P), 21: scanline_beam_ex (236_2P)
+    // 22: survey_trap (214P), 23: survey_trap_ex (214_2P)
+    // 24: vector_drop (AIR_236K), 25: vector_drop_ex (AIR_236_2K)
     // 26: super_l1, 27: super_l2, 28: super_l3
     let (cancel_spec, cancel_spec_n) = pad_targets(&[20, 21, 22, 23, 26, 27, 28]);
     let (cancel_jab, cancel_jab_n) = pad_targets(&[0, 6, 20, 21, 22, 23, 26, 27, 28]);
@@ -3071,7 +3071,7 @@ const fn build_archivist_kane() -> FighterMoveset {
     ms.moves[8] = with_cancel(ms.moves[8], 9, 13, cancel_spec, cancel_spec_n);
     ms.moves[10] = with_cancel(ms.moves[10], 8, 10, cancel_spec, cancel_spec_n);
 
-    // Allow jumping normals to cancel into Air Condemnation.
+    // Allow jumping normals to cancel into Air Vector Drop.
     let mut j = 12;
     while j <= 17 {
         let start = ms.moves[j].startup_frames + 1;
@@ -3080,7 +3080,7 @@ const fn build_archivist_kane() -> FighterMoveset {
         j += 1;
     }
 
-    // Tithe Laser (236P): instant full-screen horizontal scanline
+    // Scanline Beam (236P): instant full-screen horizontal scanline
     ms.moves[20] = with_projectile_spawn(
         make_move(
             4020,
@@ -3107,9 +3107,9 @@ const fn build_archivist_kane() -> FighterMoveset {
             hurt_stand,
             push_stand,
         ),
-        ProjectileSpawnKind::TitheLaser,
+        ProjectileSpawnKind::ScanlineBeam,
     );
-    // EX Tithe Laser (236_2P)
+    // EX Scanline Beam (236_2P)
     ms.moves[21] = with_projectile_spawn(
         make_move(
             4023,
@@ -3136,9 +3136,9 @@ const fn build_archivist_kane() -> FighterMoveset {
             hurt_stand,
             push_stand,
         ),
-        ProjectileSpawnKind::TitheLaserEx,
+        ProjectileSpawnKind::ScanlineBeamEx,
     );
-    // Servo Trap (214P): anchors floating sensor drone (120f countdown / laser detonation)
+    // Survey Trap (214P): anchors floating sensor drone (120f countdown / laser detonation)
     ms.moves[22] = with_projectile_spawn(
         make_move(
             4021,
@@ -3165,9 +3165,9 @@ const fn build_archivist_kane() -> FighterMoveset {
             hurt_stand,
             push_stand,
         ),
-        ProjectileSpawnKind::ServoTrap,
+        ProjectileSpawnKind::SurveyTrap,
     );
-    // EX Servo Trap (214_2P)
+    // EX Survey Trap (214_2P)
     ms.moves[23] = with_projectile_spawn(
         make_move(
             4024,
@@ -3194,9 +3194,9 @@ const fn build_archivist_kane() -> FighterMoveset {
             hurt_stand,
             push_stand,
         ),
-        ProjectileSpawnKind::ServoTrapEx,
+        ProjectileSpawnKind::SurveyTrapEx,
     );
-    // Air Condemnation (AIR_236K): diagonal beam halting aerial momentum
+    // Air Vector Drop (AIR_236K): diagonal beam halting aerial momentum
     ms.moves[24] = with_air_behavior(
         make_move(
             4022,
@@ -3225,7 +3225,7 @@ const fn build_archivist_kane() -> FighterMoveset {
         ),
         AirMoveBehavior::MomentumHalt,
     );
-    // EX Air Condemnation (AIR_236_2K)
+    // EX Air Vector Drop (AIR_236_2K)
     ms.moves[25] = with_air_behavior(
         make_move(
             4025,
@@ -3254,7 +3254,7 @@ const fn build_archivist_kane() -> FighterMoveset {
         ),
         AirMoveBehavior::MomentumHalt,
     );
-    // Level 1-3 Penance Supers
+    // Level 1-3 Override Supers
     ms.moves[26] = with_invuln(
         make_move(
             4030,
@@ -3351,9 +3351,9 @@ const fn build_archivist_kane() -> FighterMoveset {
 }
 
 static BUILTIN_VEX_09: FighterMoveset = build_vex_09();
-static BUILTIN_SISTER_NULL: FighterMoveset = build_sister_null();
+static BUILTIN_NULL_0: FighterMoveset = build_null_0();
 static BUILTIN_KILN_4: FighterMoveset = build_kiln_4();
-static BUILTIN_ARCHIVIST_KANE: FighterMoveset = build_archivist_kane();
+static BUILTIN_OPTIC_KANE: FighterMoveset = build_optic_kane();
 
 // ---------------------------------------------------------------------------
 // Zero-allocation `#![no_std]` YAML parser for `data/fighters/*/fighter.yaml`
@@ -3828,32 +3828,32 @@ mod yaml_parser {
             } else {
                 ProjectileSpawnKind::ArcBolt
             };
-        } else if move_name.starts_with("slag_belch")
+        } else if move_name.starts_with("thermal_vent")
             || (fighter_id == 3
                 && matches!(mv.input_motion, InputMotion::QcfP | InputMotion::Qcf2P))
         {
             mv.projectile_spawn = if is_ex {
-                ProjectileSpawnKind::SlagFireEx
+                ProjectileSpawnKind::ThermalVentEx
             } else {
-                ProjectileSpawnKind::SlagFire
+                ProjectileSpawnKind::ThermalVent
             };
-        } else if move_name.starts_with("tithe_laser")
+        } else if move_name.starts_with("scanline_beam")
             || (fighter_id == 4
                 && matches!(mv.input_motion, InputMotion::QcfP | InputMotion::Qcf2P))
         {
             mv.projectile_spawn = if is_ex {
-                ProjectileSpawnKind::TitheLaserEx
+                ProjectileSpawnKind::ScanlineBeamEx
             } else {
-                ProjectileSpawnKind::TitheLaser
+                ProjectileSpawnKind::ScanlineBeam
             };
-        } else if move_name.starts_with("servo_trap")
+        } else if move_name.starts_with("survey_trap")
             || (fighter_id == 4
                 && matches!(mv.input_motion, InputMotion::QcbP | InputMotion::Qcb2P))
         {
             mv.projectile_spawn = if is_ex {
-                ProjectileSpawnKind::ServoTrapEx
+                ProjectileSpawnKind::SurveyTrapEx
             } else {
-                ProjectileSpawnKind::ServoTrap
+                ProjectileSpawnKind::SurveyTrap
             };
         }
 
@@ -3865,7 +3865,7 @@ mod yaml_parser {
             )
         {
             mv.air_behavior = AirMoveBehavior::DiveDescent;
-        } else if move_name.starts_with("condemnation")
+        } else if move_name.starts_with("vector_drop")
             || matches!(
                 mv.input_motion,
                 InputMotion::AirQcfK | InputMotion::AirQcf2K

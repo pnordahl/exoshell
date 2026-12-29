@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-PENANCE — AssetManifest Schema & AAA Budget Verifier (WS8)
+EXOSHELL — AssetManifest Schema & AAA Budget Verifier (WS8)
 
 Validates `data/fighters/*/asset_manifest.json` against
 `contracts/schemas/asset_manifest.json` and `docs/04-aaa-art-pipeline.md`:
@@ -94,7 +94,7 @@ def verify_manifest(path: Path, schema: dict) -> list[str]:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="PENANCE AssetManifest Verifier")
+    parser = argparse.ArgumentParser(description="EXOSHELL AssetManifest Verifier")
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--all", action="store_true", help="Verify all fighter AssetManifests")
     group.add_argument("--fighter", type=str, help="Verify a single fighter AssetManifest")

@@ -1,18 +1,18 @@
-# Sister Null — Rushdown / Cyber-Assassin (Phase 2 Complete Moveset Definition)
+# NULL-0 — Rushdown / Infiltration Shell (EXOSHELL Complete Moveset Definition)
 # Pure Q16.16 fixed-point integer coordinates (1.0 world unit = 65536).
 # Standing body: hurtbox 0.90w x 1.80h (58982 x 117965), pushbox 0.70w x 1.70h (45875 x 111411).
 # Crouching body: hurtbox 0.95w x 1.20h (62259 x 78643), pushbox 0.70w x 1.10h (45875 x 72090).
 # Airborne body:  hurtbox 0.90w x 1.50h (58982 x 98304), pushbox 0.70w x 1.50h (45875 x 98304).
 contract_version: 1
-fighter_id: sister-null
+fighter_id: null-0
 numeric_id: 2
-display_name: "Sister Null"
+display_name: "NULL-0"
 archetype: "Rushdown / Assassin"
 max_hp: 9000
 forward_walk_fixed: 4063
 back_walk_fixed: 3015
 jump_arc_frames: 42
-asset_manifest_id: "sister-null"
+asset_manifest_id: "null-0"
 moves:
   # =========================================================================
   # STANDING NORMALS (6-Button Grounded Footsies & Rushdown Pressure)
@@ -45,7 +45,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["5_lp", "2_lp", "2_lk", "apostasy_rekka_1", "apostasy_rekka_1_ex", "phase_drift", "phase_drift_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+        target_move_ids: ["5_lp", "2_lp", "2_lk", "vector_rekka_1", "vector_rekka_1_ex", "phase_drift", "phase_drift_ex", "surge_dash_cancel", "override_l1_flashpoint", "override_l2_root_override", "override_l3_flatline"]
     hitbox_keyframes:
       - frame: 4
         boxes:
@@ -98,7 +98,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["apostasy_rekka_1", "apostasy_rekka_1_ex", "phase_drift", "phase_drift_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+        target_move_ids: ["vector_rekka_1", "vector_rekka_1_ex", "phase_drift", "phase_drift_ex", "surge_dash_cancel", "override_l1_flashpoint", "override_l2_root_override", "override_l3_flatline"]
     hitbox_keyframes:
       - frame: 6
         boxes:
@@ -167,7 +167,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["apostasy_rekka_1", "apostasy_rekka_1_ex", "phase_drift", "phase_drift_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+        target_move_ids: ["vector_rekka_1", "vector_rekka_1_ex", "phase_drift", "phase_drift_ex", "surge_dash_cancel", "override_l1_flashpoint", "override_l2_root_override", "override_l3_flatline"]
     hitbox_keyframes:
       - frame: 9
         boxes:
@@ -236,7 +236,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["apostasy_rekka_1", "apostasy_rekka_1_ex", "phase_drift", "phase_drift_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+        target_move_ids: ["vector_rekka_1", "vector_rekka_1_ex", "phase_drift", "phase_drift_ex", "surge_dash_cancel", "override_l1_flashpoint", "override_l2_root_override", "override_l3_flatline"]
     hitbox_keyframes:
       - frame: 5
         boxes:
@@ -418,7 +418,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["5_lp", "2_lp", "2_lk", "apostasy_rekka_1", "apostasy_rekka_1_ex", "phase_drift", "phase_drift_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+        target_move_ids: ["5_lp", "2_lp", "2_lk", "vector_rekka_1", "vector_rekka_1_ex", "phase_drift", "phase_drift_ex", "surge_dash_cancel", "override_l1_flashpoint", "override_l2_root_override", "override_l3_flatline"]
     hitbox_keyframes:
       - frame: 4
         boxes:
@@ -471,7 +471,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["apostasy_rekka_1", "apostasy_rekka_1_ex", "phase_drift", "phase_drift_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+        target_move_ids: ["vector_rekka_1", "vector_rekka_1_ex", "phase_drift", "phase_drift_ex", "surge_dash_cancel", "override_l1_flashpoint", "override_l2_root_override", "override_l3_flatline"]
     hitbox_keyframes:
       - frame: 6
         boxes:
@@ -524,7 +524,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["apostasy_rekka_1", "apostasy_rekka_1_ex", "phase_drift", "phase_drift_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+        target_move_ids: ["vector_rekka_1", "vector_rekka_1_ex", "phase_drift", "phase_drift_ex", "surge_dash_cancel", "override_l1_flashpoint", "override_l2_root_override", "override_l3_flatline"]
     hitbox_keyframes:
       - frame: 8
         boxes:
@@ -642,7 +642,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["apostasy_rekka_1", "apostasy_rekka_1_ex", "phase_drift", "phase_drift_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+        target_move_ids: ["vector_rekka_1", "vector_rekka_1_ex", "phase_drift", "phase_drift_ex", "surge_dash_cancel", "override_l1_flashpoint", "override_l2_root_override", "override_l3_flatline"]
     hitbox_keyframes:
       - frame: 7
         boxes:
@@ -1048,7 +1048,7 @@ moves:
   # =========================================================================
   - move_id: universal_throw
     numeric_id: 2040
-    display_name: "Excommunication Flip"
+    display_name: "Monofilament Flip"
     category: THROW
     input_motion: THROW
     hit_height: THROW
@@ -1252,7 +1252,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: true
-        target_move_ids: ["5_lp", "5_mp", "5_hp", "2_lp", "2_mp", "2_lk", "2_mk", "universal_throw", "apostasy_rekka_1", "phase_drift", "penance_l1_redline_protocol", "penance_l3_execution_rite"]
+        target_move_ids: ["5_lp", "5_mp", "5_hp", "2_lp", "2_mp", "2_lk", "2_mk", "universal_throw", "vector_rekka_1", "phase_drift", "override_l1_flashpoint", "override_l3_flatline"]
     hitbox_keyframes: []
     hurtbox_keyframes:
       - frame: 1
@@ -1300,7 +1300,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: true
-        target_move_ids: ["5_lp", "5_mp", "5_hp", "2_lp", "2_mp", "2_lk", "2_mk", "universal_throw", "apostasy_rekka_1", "phase_drift", "penance_l1_redline_protocol", "penance_l3_execution_rite"]
+        target_move_ids: ["5_lp", "5_mp", "5_hp", "2_lp", "2_mp", "2_lk", "2_mk", "universal_throw", "vector_rekka_1", "phase_drift", "override_l1_flashpoint", "override_l3_flatline"]
     hitbox_keyframes: []
     hurtbox_keyframes:
       - frame: 1
@@ -1371,10 +1371,10 @@ moves:
   # SPECIALS & OVERCLOCK (EX) SPECIALS
   # =========================================================================
 
-  # --- 3-Stage Apostasy Rekka (236P -> 236P [Low] / 236K [Overhead] -> 236P [Knockdown Retreat]) ---
-  - move_id: apostasy_rekka_1
+  # --- 3-Stage Vector Rekka (236P -> 236P [Low] / 236K [Overhead] -> 236P [Knockdown Retreat]) ---
+  - move_id: vector_rekka_1
     numeric_id: 2020
-    display_name: "Apostasy Rekka (Stage 1: Sever)"
+    display_name: "Vector Rekka (Stage 1: Sever)"
     category: SPECIAL
     input_motion: 236_P
     hit_height: MID
@@ -1400,7 +1400,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["apostasy_rekka_2_low", "apostasy_rekka_2_overhead", "apostasy_rekka_2_ex", "penance_l3_execution_rite"]
+        target_move_ids: ["vector_rekka_2_low", "vector_rekka_2_overhead", "vector_rekka_2_ex", "override_l3_flatline"]
     hitbox_keyframes:
       - frame: 11
         boxes:
@@ -1425,10 +1425,10 @@ moves:
     vfx_anchor: "l_hand_socket"
     sfx_cue: "HitMedium"
 
-  # Overclock Apostasy Rekka Stage 1 (236+2P): 2 Overclock cells, +1 on block for Meltdown pressure
-  - move_id: apostasy_rekka_1_ex
+  # Overclock Vector Rekka Stage 1 (236+2P): 2 Overclock cells, +1 on block for Meltdown pressure
+  - move_id: vector_rekka_1_ex
     numeric_id: 2023
-    display_name: "Overclock Apostasy Rekka (Stage 1)"
+    display_name: "Overclock Vector Rekka (Stage 1)"
     category: OVERCLOCK_SPECIAL
     input_motion: 236_2P
     hit_height: MID
@@ -1454,7 +1454,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["apostasy_rekka_2_low", "apostasy_rekka_2_overhead", "apostasy_rekka_2_ex", "apostasy_rekka_3_ex", "penance_l2_augment_override", "penance_l3_execution_rite"]
+        target_move_ids: ["vector_rekka_2_low", "vector_rekka_2_overhead", "vector_rekka_2_ex", "vector_rekka_3_ex", "override_l2_root_override", "override_l3_flatline"]
     hitbox_keyframes:
       - frame: 9
         boxes:
@@ -1479,10 +1479,10 @@ moves:
     vfx_anchor: "l_hand_socket"
     sfx_cue: "HitHeavy"
 
-  # Apostasy Rekka Stage 2 — Low Branch (236P follow-up): low monofilament tendon slice
-  - move_id: apostasy_rekka_2_low
+  # Vector Rekka Stage 2 — Low Branch (236P follow-up): low monofilament tendon slice
+  - move_id: vector_rekka_2_low
     numeric_id: 2024
-    display_name: "Apostasy Rekka (Stage 2: Low Tendon Slice)"
+    display_name: "Vector Rekka (Stage 2: Low Tendon Slice)"
     category: SPECIAL
     input_motion: 236_P
     hit_height: LOW
@@ -1508,7 +1508,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["apostasy_rekka_3", "apostasy_rekka_3_ex", "penance_l3_execution_rite"]
+        target_move_ids: ["vector_rekka_3", "vector_rekka_3_ex", "override_l3_flatline"]
     hitbox_keyframes:
       - frame: 10
         boxes:
@@ -1539,10 +1539,10 @@ moves:
     vfx_anchor: "r_hand_socket"
     sfx_cue: "HitMedium"
 
-  # Apostasy Rekka Stage 2 — Overhead Branch (236K follow-up): downward overhead monofilament chop
-  - move_id: apostasy_rekka_2_overhead
+  # Vector Rekka Stage 2 — Overhead Branch (236K follow-up): downward overhead monofilament chop
+  - move_id: vector_rekka_2_overhead
     numeric_id: 2025
-    display_name: "Apostasy Rekka (Stage 2: Overhead Choir Chop)"
+    display_name: "Vector Rekka (Stage 2: Overhead Arc Chop)"
     category: SPECIAL
     input_motion: 236_K
     hit_height: HIGH
@@ -1568,7 +1568,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["apostasy_rekka_3", "apostasy_rekka_3_ex", "penance_l3_execution_rite"]
+        target_move_ids: ["vector_rekka_3", "vector_rekka_3_ex", "override_l3_flatline"]
     hitbox_keyframes:
       - frame: 19
         boxes:
@@ -1599,10 +1599,10 @@ moves:
     vfx_anchor: "r_hand_socket"
     sfx_cue: "HitMedium"
 
-  # Overclock Apostasy Rekka Stage 2 — EX Overhead Cross-Cut (236+2K): faster 15f overhead, safer -2 on block
-  - move_id: apostasy_rekka_2_ex
+  # Overclock Vector Rekka Stage 2 — EX Overhead Cross-Cut (236+2K): faster 15f overhead, safer -2 on block
+  - move_id: vector_rekka_2_ex
     numeric_id: 2026
-    display_name: "Overclock Apostasy Rekka (Stage 2: Twin Cross-Cut)"
+    display_name: "Overclock Vector Rekka (Stage 2: Twin Cross-Cut)"
     category: OVERCLOCK_SPECIAL
     input_motion: 236_2K
     hit_height: HIGH
@@ -1628,7 +1628,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["apostasy_rekka_3", "apostasy_rekka_3_ex", "penance_l2_augment_override", "penance_l3_execution_rite"]
+        target_move_ids: ["vector_rekka_3", "vector_rekka_3_ex", "override_l2_root_override", "override_l3_flatline"]
     hitbox_keyframes:
       - frame: 16
         boxes:
@@ -1659,10 +1659,10 @@ moves:
     vfx_anchor: "r_hand_socket"
     sfx_cue: "HitHeavy"
 
-  # Apostasy Rekka Stage 3 — Knockdown Retreat Finisher (236P follow-up)
-  - move_id: apostasy_rekka_3
+  # Vector Rekka Stage 3 — Knockdown Retreat Finisher (236P follow-up)
+  - move_id: vector_rekka_3
     numeric_id: 2027
-    display_name: "Apostasy Rekka (Stage 3: Excommunicate Retreat)"
+    display_name: "Vector Rekka (Stage 3: Evasive Retreat)"
     category: SPECIAL
     input_motion: 236_P
     hit_height: MID
@@ -1688,7 +1688,7 @@ moves:
         on_hit: true
         on_block: false
         on_whiff: false
-        target_move_ids: ["penance_l3_execution_rite"]
+        target_move_ids: ["override_l3_flatline"]
     hitbox_keyframes:
       - frame: 13
         boxes:
@@ -1719,10 +1719,10 @@ moves:
     vfx_anchor: "r_hand_socket"
     sfx_cue: "HitHeavy"
 
-  # Overclock Apostasy Rekka Stage 3 — EX Knockdown Vault (236+2P): hard knockdown & safer retreat
-  - move_id: apostasy_rekka_3_ex
+  # Overclock Vector Rekka Stage 3 — EX Knockdown Vault (236+2P): hard knockdown & safer retreat
+  - move_id: vector_rekka_3_ex
     numeric_id: 2028
-    display_name: "Overclock Apostasy Rekka (Stage 3: Severance Vault)"
+    display_name: "Overclock Vector Rekka (Stage 3: Severance Vault)"
     category: OVERCLOCK_SPECIAL
     input_motion: 236_2P
     hit_height: MID
@@ -1748,7 +1748,7 @@ moves:
         on_hit: true
         on_block: false
         on_whiff: false
-        target_move_ids: ["penance_l3_execution_rite"]
+        target_move_ids: ["override_l3_flatline"]
     hitbox_keyframes:
       - frame: 11
         boxes:
@@ -1966,13 +1966,13 @@ moves:
     sfx_cue: "HitHeavy"
 
   # =========================================================================
-  # PENANCE SUPERS (Level 1, Level 2, Level 3 Execution Rite)
+  # OVERRIDE SUPERS (Level 1, Level 2, Level 3 Flatline)
   # =========================================================================
 
-  # Level 1 Penance Super (1000 milli-stocks): 5f invincible monofilament reversal (~2,000 base dmg)
-  - move_id: penance_l1_redline_protocol
+  # Level 1 Override Super (1000 milli-stocks): 5f invincible monofilament reversal (~2,000 base dmg)
+  - move_id: override_l1_flashpoint
     numeric_id: 2051
-    display_name: "Redline Protocol: Monofilament Surge"
+    display_name: "Flashpoint: Monofilament Surge"
     category: SUPER_L1
     input_motion: 236236_P
     hit_height: MID
@@ -2020,10 +2020,10 @@ moves:
     vfx_anchor: "r_hand_socket"
     sfx_cue: "SuperActivateL1"
 
-  # Level 2 Penance Super (2000 milli-stocks): Multi-hit high-velocity monofilament flurry (~2,800 base dmg)
-  - move_id: penance_l2_augment_override
+  # Level 2 Override Super (2000 milli-stocks): Multi-hit high-velocity monofilament flurry (~2,800 base dmg)
+  - move_id: override_l2_root_override
     numeric_id: 2052
-    display_name: "Augment Override: Choir of Wires"
+    display_name: "Root Override: Optical Matrix"
     category: SUPER_L2
     input_motion: 214214_P
     hit_height: MID
@@ -2083,10 +2083,10 @@ moves:
     vfx_anchor: "l_hand_socket"
     sfx_cue: "SuperActivateL2"
 
-  # Level 3 Penance Super (3000 milli-stocks): Cinematic Execution Rite (4000 base dmg, 4500 Critical Rite <25% HP)
-  - move_id: penance_l3_execution_rite
+  # Level 3 Override Super (3000 milli-stocks): Cinematic Flatline (4000 base dmg, 4500 Critical Flatline <25% HP)
+  - move_id: override_l3_flatline
     numeric_id: 2053
-    display_name: "Execution Rite: Litany of Severance"
+    display_name: "Flatline: Neural Severance"
     category: SUPER_L3
     input_motion: 236236_K
     hit_height: MID

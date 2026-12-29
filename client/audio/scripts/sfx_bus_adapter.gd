@@ -1,14 +1,14 @@
 extends "res://audio/scripts/audio_backend_adapter.gd"
-class_name PenanceSfxBusAdapter
+class_name ExoshellSfxBusAdapter
 
 ## Wave 1 Godot 4.8+ native AudioServer bus adapter for WS5 (`client/audio`).
 ## Consumes immutable `sfx_events` arrays from `FrameSnapshot` dictionaries.
-## Swap-ready for FMOD/Wwise in Phase 2/3 via `PenanceAudioBackendAdapter` without
+## Swap-ready for FMOD/Wwise in Phase 2/3 via `ExoshellAudioBackendAdapter` without
 ## modifying combat or snapshot code.
 ##
 ## Features:
 ## - Bus topology: `Master` -> `Combat`, `System`, `Ambience`, `Voice`
-## - 100% `SfxCueId` parity with `penance-contracts` & `penance-audio` (Rust)
+## - 100% `SfxCueId` parity with `penance-contracts` & `exoshell-audio` (Rust)
 ## - `AssetManifest` indirection with zero-file `L0_GREYBOX` procedural PCM fallback
 ## - Priority, per-cue/per-bus polyphony, cooldown gating, rollback-safe frame reset
 ## - `AudioStreamGenerator` procedural placeholder waveform synthesis
@@ -25,7 +25,7 @@ const DEFAULT_SAMPLE_RATE := 22050.0
 const VOICE_POOL_SIZE := 26
 
 const MASTER_BUS_NAME := "Master"
-const DEFAULT_BUS_LAYOUT_PATH := "res://audio/buses/penance_bus_layout.tres"
+const DEFAULT_BUS_LAYOUT_PATH := "res://audio/buses/exoshell_bus_layout.tres"
 const DEFAULT_MANIFEST_PATH := "res://audio/manifests/audio_manifest_l0.json"
 
 const PRIORITY_LOW := 1
@@ -450,7 +450,7 @@ func initialize_adapter() -> void:
 func get_backend_id() -> String:
 	return "godot-native-bus"
 
-## Load `penance_bus_layout.tres` when present and programmatically guarantee
+## Load `exoshell_bus_layout.tres` when present and programmatically guarantee
 ## `Master` -> `Combat`, `System`, `Ambience`, `Voice` exists in `AudioServer`.
 func ensure_bus_topology() -> Dictionary:
 	if not bus_layout_path.is_empty() and ResourceLoader.exists(bus_layout_path):

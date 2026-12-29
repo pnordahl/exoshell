@@ -1,10 +1,10 @@
 {
   "contract_version": 1,
-  "fighter_id": "archivist-kane",
+  "fighter_id": "optic-kane",
   "tier": "L0_GREYBOX",
   "primary_format": "glTF 2.0",
   "fallback_tier": "L0_GREYBOX",
-  "rig_mesh_path": "assets/fighters/archivist-kane/l0_greybox.glb",
+  "rig_mesh_path": "assets/fighters/optic-kane/l0_greybox.glb",
   "required_sockets": [
     "head_socket",
     "l_hand_socket",
@@ -23,277 +23,277 @@
   },
   "actions": {
     "idle": {
-      "asset_path": "assets/fighters/archivist-kane/anims/idle.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/idle.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "walk_forward": {
-      "asset_path": "assets/fighters/archivist-kane/anims/walk_forward.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/walk_forward.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "walk_back": {
-      "asset_path": "assets/fighters/archivist-kane/anims/walk_back.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/walk_back.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "crouch": {
-      "asset_path": "assets/fighters/archivist-kane/anims/crouch.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/crouch.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "jump_neutral": {
-      "asset_path": "assets/fighters/archivist-kane/anims/jump_neutral.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/jump_neutral.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "jump_forward": {
-      "asset_path": "assets/fighters/archivist-kane/anims/jump_forward.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/jump_forward.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "jump_back": {
-      "asset_path": "assets/fighters/archivist-kane/anims/jump_back.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/jump_back.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "block_high": {
-      "asset_path": "assets/fighters/archivist-kane/anims/block_high.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/block_high.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "block_low": {
-      "asset_path": "assets/fighters/archivist-kane/anims/block_low.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/block_low.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "hitstun": {
-      "asset_path": "assets/fighters/archivist-kane/anims/hitstun.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/hitstun.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "knockdown": {
-      "asset_path": "assets/fighters/archivist-kane/anims/knockdown.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/knockdown.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "system_lockout": {
-      "asset_path": "assets/fighters/archivist-kane/anims/system_lockout.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/system_lockout.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "5_lp": {
-      "asset_path": "assets/fighters/archivist-kane/anims/5_lp.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/5_lp.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "5_mp": {
-      "asset_path": "assets/fighters/archivist-kane/anims/5_mp.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/5_mp.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "5_hp": {
-      "asset_path": "assets/fighters/archivist-kane/anims/5_hp.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/5_hp.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "5_lk": {
-      "asset_path": "assets/fighters/archivist-kane/anims/5_lk.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/5_lk.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "5_mk": {
-      "asset_path": "assets/fighters/archivist-kane/anims/5_mk.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/5_mk.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "5_hk": {
-      "asset_path": "assets/fighters/archivist-kane/anims/5_hk.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/5_hk.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "2_lp": {
-      "asset_path": "assets/fighters/archivist-kane/anims/2_lp.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/2_lp.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "2_mp": {
-      "asset_path": "assets/fighters/archivist-kane/anims/2_mp.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/2_mp.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "2_hp": {
-      "asset_path": "assets/fighters/archivist-kane/anims/2_hp.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/2_hp.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "2_lk": {
-      "asset_path": "assets/fighters/archivist-kane/anims/2_lk.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/2_lk.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "2_mk": {
-      "asset_path": "assets/fighters/archivist-kane/anims/2_mk.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/2_mk.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "2_hk": {
-      "asset_path": "assets/fighters/archivist-kane/anims/2_hk.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/2_hk.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "j_lp": {
-      "asset_path": "assets/fighters/archivist-kane/anims/j_lp.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/j_lp.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "j_mp": {
-      "asset_path": "assets/fighters/archivist-kane/anims/j_mp.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/j_mp.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "j_hp": {
-      "asset_path": "assets/fighters/archivist-kane/anims/j_hp.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/j_hp.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "j_lk": {
-      "asset_path": "assets/fighters/archivist-kane/anims/j_lk.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/j_lk.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "j_mk": {
-      "asset_path": "assets/fighters/archivist-kane/anims/j_mk.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/j_mk.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "j_hk": {
-      "asset_path": "assets/fighters/archivist-kane/anims/j_hk.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/j_hk.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "universal_throw": {
-      "asset_path": "assets/fighters/archivist-kane/anims/universal_throw.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/universal_throw.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "throw_tech": {
-      "asset_path": "assets/fighters/archivist-kane/anims/throw_tech.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/throw_tech.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "kinetic_guard": {
-      "asset_path": "assets/fighters/archivist-kane/anims/kinetic_guard.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/kinetic_guard.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "perfect_deflect": {
-      "asset_path": "assets/fighters/archivist-kane/anims/perfect_deflect.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/perfect_deflect.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
     "surge_dash_raw": {
-      "asset_path": "assets/fighters/archivist-kane/anims/surge_dash_raw.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/surge_dash_raw.glb",
       "blend_time": 0.0,
       "root_motion": true,
       "stepped_fps": 60
     },
     "surge_dash_cancel": {
-      "asset_path": "assets/fighters/archivist-kane/anims/surge_dash_cancel.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/surge_dash_cancel.glb",
       "blend_time": 0.0,
       "root_motion": true,
       "stepped_fps": 60
     },
     "breach_impact": {
-      "asset_path": "assets/fighters/archivist-kane/anims/breach_impact.glb",
+      "asset_path": "assets/fighters/optic-kane/anims/breach_impact.glb",
       "blend_time": 0.0,
       "root_motion": true,
       "stepped_fps": 60
     },
-    "tithe_laser": {
-      "asset_path": "assets/fighters/archivist-kane/anims/tithe_laser.glb",
+    "scanline_beam": {
+      "asset_path": "assets/fighters/optic-kane/anims/scanline_beam.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
-    "tithe_laser_ex": {
-      "asset_path": "assets/fighters/archivist-kane/anims/tithe_laser_ex.glb",
+    "scanline_beam_ex": {
+      "asset_path": "assets/fighters/optic-kane/anims/scanline_beam_ex.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
-    "servo_trap": {
-      "asset_path": "assets/fighters/archivist-kane/anims/servo_trap.glb",
+    "survey_trap": {
+      "asset_path": "assets/fighters/optic-kane/anims/survey_trap.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
-    "servo_trap_ex": {
-      "asset_path": "assets/fighters/archivist-kane/anims/servo_trap_ex.glb",
+    "survey_trap_ex": {
+      "asset_path": "assets/fighters/optic-kane/anims/survey_trap_ex.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
-    "condemnation": {
-      "asset_path": "assets/fighters/archivist-kane/anims/condemnation.glb",
+    "vector_drop": {
+      "asset_path": "assets/fighters/optic-kane/anims/vector_drop.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
-    "condemnation_ex": {
-      "asset_path": "assets/fighters/archivist-kane/anims/condemnation_ex.glb",
+    "vector_drop_ex": {
+      "asset_path": "assets/fighters/optic-kane/anims/vector_drop_ex.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
-    "penance_l1_redline_protocol": {
-      "asset_path": "assets/fighters/archivist-kane/anims/penance_l1_redline_protocol.glb",
+    "override_l1_flashpoint": {
+      "asset_path": "assets/fighters/optic-kane/anims/override_l1_flashpoint.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
-    "penance_l2_augment_override": {
-      "asset_path": "assets/fighters/archivist-kane/anims/penance_l2_augment_override.glb",
+    "override_l2_root_override": {
+      "asset_path": "assets/fighters/optic-kane/anims/override_l2_root_override.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
-    "penance_l3_execution_rite": {
-      "asset_path": "assets/fighters/archivist-kane/anims/penance_l3_execution_rite.glb",
+    "override_l3_flatline": {
+      "asset_path": "assets/fighters/optic-kane/anims/override_l3_flatline.glb",
       "blend_time": 0.0,
       "root_motion": true,
       "stepped_fps": 60

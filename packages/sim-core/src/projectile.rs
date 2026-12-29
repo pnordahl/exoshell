@@ -3,7 +3,7 @@
 //! Strictly `#![no_std]`, zero floats, zero heap allocations, and deterministic
 //! slot-ordered iteration for bit-for-bit rollback parity.
 
-use crate::combat::{add_penance, box_overlap_center, pushback_dir};
+use crate::combat::{add_override, box_overlap_center, pushback_dir};
 use crate::fixed::scale_bps_i32;
 use crate::input::is_holding_back;
 use crate::moves::{
@@ -34,35 +34,35 @@ pub const ARC_BOLT_EX_SECOND_BOLT_DELAY: u16 = 4;
 /// Maximum lifetime in frames for an Arc Bolt projectile before despawning.
 pub const ARC_BOLT_MAX_FRAMES: u16 = 120;
 
-/// Exact active ground-fire hazard duration for Kiln-4 Slag Belch (45 frames per GDD).
-pub const SLAG_FIRE_DURATION_FRAMES: u16 = 45;
+/// Exact active ground-fire hazard duration for Kiln-4 Thermal Vent (45 frames per GDD).
+pub const THERMAL_VENT_DURATION_FRAMES: u16 = 45;
 
-/// Cooldown frames between successive burn hits of Slag Belch ground fire.
-pub const SLAG_FIRE_HIT_COOLDOWN_FRAMES: u16 = 15;
+/// Cooldown frames between successive burn hits of Thermal Vent ground fire.
+pub const THERMAL_VENT_HIT_COOLDOWN_FRAMES: u16 = 15;
 
-/// Minimum active duration in frames for Archivist Kane's Tithe Laser scanline.
-pub const TITHE_LASER_ACTIVE_FRAMES: u16 = 4;
+/// Minimum active duration in frames for OPTIC KANE's Scanline Beam scanline.
+pub const SCANLINE_BEAM_ACTIVE_FRAMES: u16 = 4;
 
-/// Exact armed countdown duration for Archivist Kane's Servo Trap (120 frames per GDD).
-pub const SERVO_TRAP_COUNTDOWN_FRAMES: u16 = 120;
+/// Exact armed countdown duration for OPTIC KANE's Survey Trap (120 frames per GDD).
+pub const SURVEY_TRAP_COUNTDOWN_FRAMES: u16 = 120;
 
-/// Active explosion hitbox duration in frames when a Servo Trap detonates.
-pub const SERVO_TRAP_BLAST_FRAMES: u16 = 6;
+/// Active explosion hitbox duration in frames when a Survey Trap detonates.
+pub const SURVEY_TRAP_BLAST_FRAMES: u16 = 6;
 
-/// Default horizontal deployment offset for Servo Trap in front of caster (`3.0` world units).
-pub const SERVO_TRAP_DEPLOY_OFFSET_X: i32 = 3 * FIXED_ONE;
+/// Default horizontal deployment offset for Survey Trap in front of caster (`3.0` world units).
+pub const SURVEY_TRAP_DEPLOY_OFFSET_X: i32 = 3 * FIXED_ONE;
 
-/// Default vertical anchor height for floating Servo Trap (`1.20` world units; intersects Tithe Laser).
-pub const SERVO_TRAP_DEPLOY_Y: i32 = 78_643;
+/// Default vertical anchor height for floating Survey Trap (`1.20` world units; intersects Scanline Beam).
+pub const SURVEY_TRAP_DEPLOY_Y: i32 = 78_643;
 
-/// Base half-width of a detonating Servo Trap explosion (`1.30` world units).
-pub const SERVO_TRAP_BLAST_HALF_WIDTH: i32 = 85_197;
+/// Base half-width of a detonating Survey Trap explosion (`1.30` world units).
+pub const SURVEY_TRAP_BLAST_HALF_WIDTH: i32 = 85_197;
 
-/// Vertical blast ceiling of a detonating Servo Trap (`2.00` world units from ground `y = 0`).
-pub const SERVO_TRAP_BLAST_HEIGHT: i32 = 2 * FIXED_ONE;
+/// Vertical blast ceiling of a detonating Survey Trap (`2.00` world units from ground `y = 0`).
+pub const SURVEY_TRAP_BLAST_HEIGHT: i32 = 2 * FIXED_ONE;
 
-/// Maximum simultaneously armed Servo Traps per fighter.
-pub const MAX_SERVO_TRAPS_PER_FIGHTER: usize = 2;
+/// Maximum simultaneously armed Survey Traps per fighter.
+pub const MAX_SURVEY_TRAPS_PER_FIGHTER: usize = 2;
 
 /// Archetype of a projectile, ground hazard, scanline beam, or deployable trap.
 #[repr(u8)]
@@ -73,12 +73,12 @@ pub enum ProjectileKind {
     None = 0,
     /// Vex-09 Arc Bolt (`236_P` / `236_2P`) horizontal plasma slug.
     ArcBolt = 1,
-    /// Kiln-4 Slag Belch (`236_P` / `236_2P`) 45-frame molten ground fire hazard.
-    SlagFire = 2,
-    /// Archivist Kane Tithe Laser (`236_P` / `236_2P`) instant full-screen horizontal scanline.
-    TitheLaser = 3,
-    /// Archivist Kane Servo Trap (`214_P` / `214_2P`) 120f countdown / laser-detonated drone.
-    ServoTrap = 4,
+    /// Kiln-4 Thermal Vent (`236_P` / `236_2P`) 45-frame molten ground fire hazard.
+    ThermalVent = 2,
+    /// OPTIC KANE Scanline Beam (`236_P` / `236_2P`) instant full-screen horizontal scanline.
+    ScanlineBeam = 3,
+    /// OPTIC KANE Survey Trap (`214_P` / `214_2P`) 120f countdown / laser-detonated drone.
+    SurveyTrap = 4,
 }
 
 /// Lifecycle phase of a `ProjectileEntity`.
@@ -104,13 +104,13 @@ pub mod projectile_flags {
     pub const IS_EX: u8 = 1 << 0;
     /// Pierces / destroys weaker enemy projectiles without self-destructing.
     pub const PIERCES_PROJECTILES: u8 = 1 << 1;
-    /// Incinerates overlapping enemy non-beam projectiles (Slag Belch).
+    /// Incinerates overlapping enemy non-beam projectiles (Thermal Vent).
     pub const INCINERATES_PROJECTILES: u8 = 1 << 2;
     /// Hits grounded targets only (`position.y <= 0`).
     pub const GROUND_ONLY: u8 = 1 << 3;
-    /// Scanline beam that triggers immediate detonation of intersecting friendly Servo Traps.
+    /// Scanline beam that triggers immediate detonation of intersecting friendly Survey Traps.
     pub const DETONATES_TRAPS: u8 = 1 << 4;
-    /// Trap detonation was triggered early by a friendly Tithe Laser scanline.
+    /// Trap detonation was triggered early by a friendly Scanline Beam scanline.
     pub const LASER_DETONATED: u8 = 1 << 5;
     /// Causes grounded knockdown on hit.
     pub const CAUSES_KNOCKDOWN: u8 = 1 << 6;
@@ -140,7 +140,7 @@ pub struct ProjectileEntity {
     pub chip_damage: i32,
     /// Horizontal pushback velocity magnitude on connect (Q16.16).
     pub pushback: i32,
-    /// Remaining frames in the current phase (`45` for SlagFire, `120` for armed ServoTrap).
+    /// Remaining frames in the current phase (`45` for ThermalVent, `120` for armed SurveyTrap).
     pub remaining_frames: u16,
     /// Configured maximum frames for the current phase.
     pub max_frames: u16,
@@ -154,7 +154,7 @@ pub struct ProjectileEntity {
     pub blockstun_frames: u16,
     /// Hitstop / blockstop freeze frames applied to opponent on connect.
     pub hitstop_frames: u16,
-    /// Penance meter gained by owner on connect (milli-stocks).
+    /// Override meter gained by owner on connect (milli-stocks).
     pub penance_gain_millistocks: u16,
     /// Combo hitstun decay in basis points (`>= 1200`).
     pub hitstun_decay_bps: u16,
@@ -305,7 +305,7 @@ fn alloc_projectile_slot(state: &mut GameState) -> (usize, u32) {
     (chosen, id)
 }
 
-/// Enforce per-fighter trap cap by recycling the oldest armed Servo Trap if at capacity.
+/// Enforce per-fighter trap cap by recycling the oldest armed Survey Trap if at capacity.
 fn enforce_trap_limit(state: &mut GameState, owner_slot: u8) {
     let mut count = 0usize;
     let mut oldest_idx = None;
@@ -315,7 +315,7 @@ fn enforce_trap_limit(state: &mut GameState, owner_slot: u8) {
         let p = &state.projectiles[i];
         if p.is_active()
             && p.owner_slot == owner_slot
-            && p.kind == ProjectileKind::ServoTrap
+            && p.kind == ProjectileKind::SurveyTrap
             && p.phase == ProjectilePhase::Armed
         {
             count += 1;
@@ -326,7 +326,7 @@ fn enforce_trap_limit(state: &mut GameState, owner_slot: u8) {
         }
     }
 
-    if count >= MAX_SERVO_TRAPS_PER_FIGHTER
+    if count >= MAX_SURVEY_TRAPS_PER_FIGHTER
         && let Some(idx) = oldest_idx
     {
         state.projectiles[idx] = ProjectileEntity::EMPTY;
@@ -456,8 +456,8 @@ pub fn spawn_move_projectile(state: &mut GameState, owner_idx: usize, mv: &MoveD
             bolt2.bounds = BoxBounds::ZERO;
             state.projectiles[slot2] = bolt2;
         }
-        ProjectileSpawnKind::SlagFire | ProjectileSpawnKind::SlagFireEx => {
-            let is_ex = spawn == ProjectileSpawnKind::SlagFireEx;
+        ProjectileSpawnKind::ThermalVent | ProjectileSpawnKind::ThermalVentEx => {
+            let is_ex = spawn == ProjectileSpawnKind::ThermalVentEx;
             let half_w = if is_ex { 72_090 } else { 52_429 };
             let height = if is_ex { 32_768 } else { 26_214 };
             let raw_x = owner
@@ -485,13 +485,13 @@ pub fn spawn_move_projectile(state: &mut GameState, owner_idx: usize, mv: &MoveD
                 damage: if is_ex { 320 } else { 250 },
                 chip_damage: if is_ex { 70 } else { 50 },
                 pushback: 4_800,
-                remaining_frames: SLAG_FIRE_DURATION_FRAMES,
-                max_frames: SLAG_FIRE_DURATION_FRAMES,
+                remaining_frames: THERMAL_VENT_DURATION_FRAMES,
+                max_frames: THERMAL_VENT_DURATION_FRAMES,
                 elapsed_frames: 0,
                 // If Kiln's melee exhaust already hit/blocked on the same tick, delay the
                 // first ground burn tick so it doesn't double-hit on frame 17.
                 hit_cooldown: if owner.move_hit_state != 0 {
-                    SLAG_FIRE_HIT_COOLDOWN_FRAMES
+                    THERMAL_VENT_HIT_COOLDOWN_FRAMES
                 } else {
                     0
                 },
@@ -501,7 +501,7 @@ pub fn spawn_move_projectile(state: &mut GameState, owner_idx: usize, mv: &MoveD
                 penance_gain_millistocks: 40,
                 hitstun_decay_bps: decay,
                 spawn_delay_frames: 0,
-                kind: ProjectileKind::SlagFire,
+                kind: ProjectileKind::ThermalVent,
                 phase: ProjectilePhase::Active,
                 owner_slot: owner_idx as u8,
                 facing,
@@ -521,8 +521,8 @@ pub fn spawn_move_projectile(state: &mut GameState, owner_idx: usize, mv: &MoveD
                 reserved: [0; 3],
             });
         }
-        ProjectileSpawnKind::TitheLaser | ProjectileSpawnKind::TitheLaserEx => {
-            let is_ex = spawn == ProjectileSpawnKind::TitheLaserEx;
+        ProjectileSpawnKind::ScanlineBeam | ProjectileSpawnKind::ScanlineBeamEx => {
+            let is_ex = spawn == ProjectileSpawnKind::ScanlineBeamEx;
             let (slot, id) = alloc_projectile_slot(state);
             let origin_x = owner
                 .position
@@ -542,7 +542,7 @@ pub fn spawn_move_projectile(state: &mut GameState, owner_idx: usize, mv: &MoveD
             let height = if is_ex { 32_768 } else { 19_661 };
             let beam_mid_x = left.saturating_add((right.saturating_sub(left)) / 2);
             let beam_hw = (right.saturating_sub(left)) / 2;
-            let active_dur = mv.active_frames.max(TITHE_LASER_ACTIVE_FRAMES);
+            let active_dur = mv.active_frames.max(SCANLINE_BEAM_ACTIVE_FRAMES);
 
             let mut flags =
                 projectile_flags::PIERCES_PROJECTILES | projectile_flags::DETONATES_TRAPS;
@@ -576,7 +576,7 @@ pub fn spawn_move_projectile(state: &mut GameState, owner_idx: usize, mv: &MoveD
                 penance_gain_millistocks: mv.penance_gain_millistocks,
                 hitstun_decay_bps: decay,
                 spawn_delay_frames: 0,
-                kind: ProjectileKind::TitheLaser,
+                kind: ProjectileKind::ScanlineBeam,
                 phase: ProjectilePhase::Active,
                 owner_slot: owner_idx as u8,
                 facing,
@@ -600,14 +600,14 @@ pub fn spawn_move_projectile(state: &mut GameState, owner_idx: usize, mv: &MoveD
                 location: Vec2Fixed::from_raw(origin_x, bottom),
             });
         }
-        ProjectileSpawnKind::ServoTrap | ProjectileSpawnKind::ServoTrapEx => {
-            let is_ex = spawn == ProjectileSpawnKind::ServoTrapEx;
+        ProjectileSpawnKind::SurveyTrap | ProjectileSpawnKind::SurveyTrapEx => {
+            let is_ex = spawn == ProjectileSpawnKind::SurveyTrapEx;
             enforce_trap_limit(state, owner_idx as u8);
             let (slot, id) = alloc_projectile_slot(state);
             let deploy_offset = if is_ex {
-                SERVO_TRAP_DEPLOY_OFFSET_X.saturating_add(FIXED_ONE)
+                SURVEY_TRAP_DEPLOY_OFFSET_X.saturating_add(FIXED_ONE)
             } else {
-                SERVO_TRAP_DEPLOY_OFFSET_X
+                SURVEY_TRAP_DEPLOY_OFFSET_X
             };
             let deploy_x = owner
                 .position
@@ -617,7 +617,7 @@ pub fn spawn_move_projectile(state: &mut GameState, owner_idx: usize, mv: &MoveD
                     -STAGE_HALF_WIDTH_FIXED + 32_768,
                     STAGE_HALF_WIDTH_FIXED - 32_768,
                 );
-            let deploy_pos = Vec2Fixed::from_raw(deploy_x, SERVO_TRAP_DEPLOY_Y);
+            let deploy_pos = Vec2Fixed::from_raw(deploy_x, SURVEY_TRAP_DEPLOY_Y);
             let flags = if is_ex { projectile_flags::IS_EX } else { 0 };
 
             let mut trap = ProjectileEntity {
@@ -631,8 +631,8 @@ pub fn spawn_move_projectile(state: &mut GameState, owner_idx: usize, mv: &MoveD
                 damage: if is_ex { 1_050 } else { 850 },
                 chip_damage: if is_ex { 180 } else { 140 },
                 pushback: 9_000,
-                remaining_frames: SERVO_TRAP_COUNTDOWN_FRAMES,
-                max_frames: SERVO_TRAP_COUNTDOWN_FRAMES,
+                remaining_frames: SURVEY_TRAP_COUNTDOWN_FRAMES,
+                max_frames: SURVEY_TRAP_COUNTDOWN_FRAMES,
                 elapsed_frames: 0,
                 hit_cooldown: 0,
                 hitstun_frames: if is_ex { 28 } else { 24 },
@@ -641,7 +641,7 @@ pub fn spawn_move_projectile(state: &mut GameState, owner_idx: usize, mv: &MoveD
                 penance_gain_millistocks: 120,
                 hitstun_decay_bps: 1_600,
                 spawn_delay_frames: 0,
-                kind: ProjectileKind::ServoTrap,
+                kind: ProjectileKind::SurveyTrap,
                 phase: ProjectilePhase::Armed,
                 owner_slot: owner_idx as u8,
                 facing,
@@ -669,16 +669,16 @@ pub fn spawn_move_projectile(state: &mut GameState, owner_idx: usize, mv: &MoveD
     }
 }
 
-/// Trigger detonation of an armed Servo Trap (either on 120f countdown expiry or Tithe Laser hit).
-fn detonate_servo_trap(state: &mut GameState, slot: usize, by_laser: bool) {
+/// Trigger detonation of an armed Survey Trap (either on 120f countdown expiry or Scanline Beam hit).
+fn detonate_survey_trap(state: &mut GameState, slot: usize, by_laser: bool) {
     let is_ex = state.projectiles[slot].has_flag(projectile_flags::IS_EX);
     let pos = state.projectiles[slot].position;
     let mirror = u8::from(state.projectiles[slot].facing == FacingDirection::FacingLeft);
 
     let mut blast_hw = if is_ex {
-        SERVO_TRAP_BLAST_HALF_WIDTH.saturating_add(19_661)
+        SURVEY_TRAP_BLAST_HALF_WIDTH.saturating_add(19_661)
     } else {
-        SERVO_TRAP_BLAST_HALF_WIDTH
+        SURVEY_TRAP_BLAST_HALF_WIDTH
     };
     if by_laser {
         // Laser detonation expands blast radius by 25%, boosts damage, and causes knockdown.
@@ -691,14 +691,14 @@ fn detonate_servo_trap(state: &mut GameState, slot: usize, by_laser: bool) {
     }
 
     state.projectiles[slot].phase = ProjectilePhase::Detonating;
-    state.projectiles[slot].remaining_frames = SERVO_TRAP_BLAST_FRAMES;
-    state.projectiles[slot].max_frames = SERVO_TRAP_BLAST_FRAMES;
+    state.projectiles[slot].remaining_frames = SURVEY_TRAP_BLAST_FRAMES;
+    state.projectiles[slot].max_frames = SURVEY_TRAP_BLAST_FRAMES;
     state.projectiles[slot].elapsed_frames = 0;
     state.projectiles[slot].half_width = blast_hw;
-    state.projectiles[slot].height = SERVO_TRAP_BLAST_HEIGHT;
+    state.projectiles[slot].height = SURVEY_TRAP_BLAST_HEIGHT;
     state.projectiles[slot].bounds = BoxBounds {
         left: pos.x.saturating_sub(blast_hw),
-        top: SERVO_TRAP_BLAST_HEIGHT,
+        top: SURVEY_TRAP_BLAST_HEIGHT,
         right: pos.x.saturating_add(blast_hw),
         bottom: 0,
     };
@@ -805,7 +805,7 @@ pub fn step_projectiles(
                     state.projectiles[i] = ProjectileEntity::EMPTY;
                     continue;
                 }
-                if state.projectiles[i].kind != ProjectileKind::TitheLaser {
+                if state.projectiles[i].kind != ProjectileKind::ScanlineBeam {
                     let vx = state.projectiles[i].velocity.x;
                     let vy = state.projectiles[i].velocity.y;
                     state.projectiles[i].position.x =
@@ -826,7 +826,7 @@ pub fn step_projectiles(
                     state.projectiles[i].remaining_frames -= 1;
                 }
                 if state.projectiles[i].remaining_frames == 0 {
-                    detonate_servo_trap(state, i, false);
+                    detonate_survey_trap(state, i, false);
                 }
             }
             ProjectilePhase::Detonating => {
@@ -842,7 +842,7 @@ pub fn step_projectiles(
         }
     }
 
-    // 3. Slag Belch melee exhaust incinerates overlapping enemy non-beam projectiles.
+    // 3. Thermal Vent melee exhaust incinerates overlapping enemy non-beam projectiles.
     for (owner_idx, ms) in movesets.iter().enumerate() {
         let f = state.fighters[owner_idx];
         if f.active_hitbox_count == 0 {
@@ -853,7 +853,7 @@ pub fn step_projectiles(
         };
         if !matches!(
             mv.projectile_spawn,
-            ProjectileSpawnKind::SlagFire | ProjectileSpawnKind::SlagFireEx
+            ProjectileSpawnKind::ThermalVent | ProjectileSpawnKind::ThermalVentEx
         ) {
             continue;
         }
@@ -891,8 +891,8 @@ pub fn step_projectiles(
         }
     }
 
-    // 4. Entity-vs-Entity interactions: Tithe Laser -> friendly Servo Trap detonation,
-    //    SlagFire incineration, piercing, and mutual projectile clashes.
+    // 4. Entity-vs-Entity interactions: Scanline Beam -> friendly Survey Trap detonation,
+    //    ThermalVent incineration, piercing, and mutual projectile clashes.
     for i in 0..MAX_PROJECTILES {
         if !state.projectiles[i].is_active() {
             continue;
@@ -912,20 +912,20 @@ pub fn step_projectiles(
                 continue;
             }
 
-            // Friendly Tithe Laser detonates intersecting Armed Servo Trap immediately!
+            // Friendly Scanline Beam detonates intersecting Armed Survey Trap immediately!
             if pi.owner_slot == pj.owner_slot {
                 if pi.phase == ProjectilePhase::Active
                     && pi.has_flag(projectile_flags::DETONATES_TRAPS)
-                    && pj.kind == ProjectileKind::ServoTrap
+                    && pj.kind == ProjectileKind::SurveyTrap
                     && pj.phase == ProjectilePhase::Armed
                 {
-                    detonate_servo_trap(state, j, true);
+                    detonate_survey_trap(state, j, true);
                 } else if pj.phase == ProjectilePhase::Active
                     && pj.has_flag(projectile_flags::DETONATES_TRAPS)
-                    && pi.kind == ProjectileKind::ServoTrap
+                    && pi.kind == ProjectileKind::SurveyTrap
                     && pi.phase == ProjectilePhase::Armed
                 {
-                    detonate_servo_trap(state, i, true);
+                    detonate_survey_trap(state, i, true);
                 }
                 continue;
             }
@@ -1051,11 +1051,11 @@ fn apply_projectile_connection(
     let p = state.projectiles[proj_idx];
     let mirror = u8::from(p.facing == FacingDirection::FacingLeft);
 
-    // Consume 1 hit from the projectile; SlagFire sets burn cooldown, ArcBolt despawns when spent.
+    // Consume 1 hit from the projectile; ThermalVent sets burn cooldown, ArcBolt despawns when spent.
     state.projectiles[proj_idx].hits_remaining =
         state.projectiles[proj_idx].hits_remaining.saturating_sub(1);
-    if p.kind == ProjectileKind::SlagFire {
-        state.projectiles[proj_idx].hit_cooldown = SLAG_FIRE_HIT_COOLDOWN_FRAMES;
+    if p.kind == ProjectileKind::ThermalVent {
+        state.projectiles[proj_idx].hit_cooldown = THERMAL_VENT_HIT_COOLDOWN_FRAMES;
     } else if state.projectiles[proj_idx].hits_remaining == 0 && p.kind == ProjectileKind::ArcBolt {
         state.projectiles[proj_idx] = ProjectileEntity::EMPTY;
     }
@@ -1072,7 +1072,7 @@ fn apply_projectile_connection(
             .overclock_millicells
             .saturating_add(PERFECT_DEFLECT_RESTORE_MILLICELLS)
             .min(OVERCLOCK_MAX_MILLICELLS);
-        add_penance(&mut state.fighters[def_idx], 250);
+        add_override(&mut state.fighters[def_idx], 250);
         state.fighters[def_idx].hitstop_remaining = PERFECT_DEFLECT_FREEZE_FRAMES;
         state.fighters[atk_idx].hitstop_remaining = state.fighters[atk_idx]
             .hitstop_remaining
@@ -1189,8 +1189,8 @@ fn apply_projectile_connection(
         }
         state.fighters[def_idx].pushback_vx = pushback_dir(p.facing, push_mag);
 
-        add_penance(&mut state.fighters[atk_idx], p.penance_gain_millistocks / 2);
-        add_penance(&mut state.fighters[def_idx], 30);
+        add_override(&mut state.fighters[atk_idx], p.penance_gain_millistocks / 2);
+        add_override(&mut state.fighters[def_idx], 30);
 
         state.push_vfx(VfxEvent {
             effect_id: if is_kinetic_guard {
@@ -1280,8 +1280,8 @@ fn apply_projectile_connection(
     state.fighters[def_idx].hitstop_remaining = p.hitstop_frames;
     state.fighters[def_idx].pushback_vx = pushback_dir(p.facing, p.pushback);
 
-    add_penance(&mut state.fighters[atk_idx], p.penance_gain_millistocks);
-    add_penance(&mut state.fighters[def_idx], (final_damage / 12) as u16);
+    add_override(&mut state.fighters[atk_idx], p.penance_gain_millistocks);
+    add_override(&mut state.fighters[def_idx], (final_damage / 12) as u16);
 
     let vfx_id = if final_damage >= 850 || counter_hit {
         VfxEffectId::HitSparkHeavy

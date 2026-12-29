@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish = false
-description = "Deterministic 60 FPS zero-float, zero-alloc combat simulation core for PENANCE (WS1)."
+description = "Deterministic 60 FPS zero-float, zero-alloc combat simulation core for EXOSHELL (WS1)."
 
 [dependencies]
 penance-contracts = { path = "../../contracts/penance-contracts" }

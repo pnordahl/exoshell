@@ -1,6 +1,6 @@
 extends SceneTree
 
-## PENANCE — Godot 4.8+ Batch Stage Screenshot & Silhouette Mask Capture Runner (WS8)
+## EXOSHELL — Godot 4.8+ Batch Stage Screenshot & Silhouette Mask Capture Runner (WS8)
 ##
 ## Invoked by `tools/art-pipeline/capture_visual_diff.py`:
 ##   Godot --audio-driver Dummy --windowed --resolution 640x360 \
@@ -237,7 +237,7 @@ func _apply_job_pose_and_camera() -> void:
 	if vfx_layer is Node3D:
 		(vfx_layer as Node3D).visible = false
 
-	# Round-state storytelling hook (PenanceStageArena API).
+	# Round-state storytelling hook (ExoshellStageArena API).
 	var round_num := int(_current_job.get("round_state", 1))
 	var final_round := bool(_current_job.get("final_round", round_num >= 3))
 	if _arena.has_method("set_round_state"):
@@ -268,12 +268,12 @@ func _apply_job_pose_and_camera() -> void:
 			if cam.has_method("snap_to_targets"):
 				cam.call("snap_to_targets")
 
-	# Optional L3 Execution Rite cinematic camera preview hook.
+	# Optional L3 Flatline cinematic camera preview hook.
 	var l3_t := float(_current_job.get("l3_preview_t", -1.0))
-	if l3_t >= 0.0 and _arena.has_method("set_execution_rite_preview"):
+	if l3_t >= 0.0 and _arena.has_method("set_flatline_preview"):
 		var attacker_slot := int(_current_job.get("l3_attacker_slot", 0))
 		var is_crit := bool(_current_job.get("l3_critical", false))
-		_arena.call("set_execution_rite_preview", l3_t, attacker_slot, is_crit)
+		_arena.call("set_flatline_preview", l3_t, attacker_slot, is_crit)
 
 	var cam_active := _find_combat_camera(_arena)
 	if cam_active != null:

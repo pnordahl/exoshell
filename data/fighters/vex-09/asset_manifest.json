@@ -280,20 +280,20 @@
       "root_motion": true,
       "stepped_fps": 60
     },
-    "penance_l1_redline_protocol": {
-      "asset_path": "assets/fighters/vex-09/anims/penance_l1_redline_protocol.glb",
+    "override_l1_flashpoint": {
+      "asset_path": "assets/fighters/vex-09/anims/override_l1_flashpoint.glb",
       "blend_time": 0.0,
       "root_motion": true,
       "stepped_fps": 60
     },
-    "penance_l2_augment_override": {
-      "asset_path": "assets/fighters/vex-09/anims/penance_l2_augment_override.glb",
+    "override_l2_root_override": {
+      "asset_path": "assets/fighters/vex-09/anims/override_l2_root_override.glb",
       "blend_time": 0.0,
       "root_motion": true,
       "stepped_fps": 60
     },
-    "penance_l3_execution_rite": {
-      "asset_path": "assets/fighters/vex-09/anims/penance_l3_execution_rite.glb",
+    "override_l3_flatline": {
+      "asset_path": "assets/fighters/vex-09/anims/override_l3_flatline.glb",
       "blend_time": 0.0,
       "root_motion": true,
       "stepped_fps": 60

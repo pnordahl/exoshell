@@ -3,6 +3,31 @@
 version = 4
 
 [[package]]
+name = "exoshell-audio"
+version = "0.1.0"
+dependencies = [
+ "penance-contracts",
+]
+
+[[package]]
+name = "exoshell-gdext-bridge"
+version = "0.1.0"
+dependencies = [
+ "exoshell-netcode",
+ "godot",
+ "penance-contracts",
+ "sim-core",
+]
+
+[[package]]
+name = "exoshell-netcode"
+version = "0.1.0"
+dependencies = [
+ "penance-contracts",
+ "sim-core",
+]
+
+[[package]]
 name = "gdextension-api"
 version = "0.5.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -116,35 +141,10 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "a846cbc04412cf509efcd8f3694b114fc700a035fb5a37f21517f9fb019f1ebc"
 
 [[package]]
-name = "penance-audio"
-version = "0.1.0"
-dependencies = [
- "penance-contracts",
-]
-
-[[package]]
 name = "penance-contracts"
 version = "0.1.0"
 dependencies = [
  "serde",
-]
-
-[[package]]
-name = "penance-gdext-bridge"
-version = "0.1.0"
-dependencies = [
- "godot",
- "penance-contracts",
- "penance-netcode",
- "sim-core",
-]
-
-[[package]]
-name = "penance-netcode"
-version = "0.1.0"
-dependencies = [
- "penance-contracts",
- "sim-core",
 ]
 
 [[package]]
@@ -206,8 +206,8 @@ dependencies = [
 name = "sim-runner"
 version = "0.1.0"
 dependencies = [
+ "exoshell-netcode",
  "penance-contracts",
- "penance-netcode",
  "sim-core",
 ]
 

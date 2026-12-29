@@ -1,13 +1,13 @@
 ; Engine configuration file.
-; PENANCE — Unified Godot 4.8+ Forward+ Playable Client (WS4 + WS5 + WS6)
+; EXOSHELL — Unified Godot 4.8+ Forward+ Playable Client (WS4 + WS5 + WS6)
 ; Day-1 Console-Ready InputMap (zero direct mouse/keyboard polling in gameplay scripts)
 
 config_version=5
 
 [application]
 
-config/name="PENANCE"
-config/description="Cyberpunk Grimdark 2.5D Competitive Fighting Game (Milestone M1 Greybox Playable)"
+config/name="EXOSHELL"
+config/description="Graphic Redline 2.5D Competitive Fighting Game"
 run/main_scene="res://scenes/main_match.tscn"
 config/features=PackedStringArray("4.8", "Forward Plus")
 

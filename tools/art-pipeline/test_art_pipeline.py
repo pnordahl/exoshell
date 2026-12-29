@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-PENANCE — Unit Tests for WS8 Art Pipeline Visual QA & Contrast Verification Tools.
+EXOSHELL — Unit Tests for WS8 Art Pipeline Visual QA & Contrast Verification Tools.
 
 Run with:
   python3 -m unittest tools/art-pipeline/test_art_pipeline.py -v
@@ -105,7 +105,7 @@ class TestCaptureVisualDiffHarness(unittest.TestCase):
     def test_stage_registry_and_resolutions(self) -> None:
         self.assertEqual(
             [s.stage_id for s in cvd.PHASE2_STAGES],
-            ["tithe_foundry", "transit_line_zero", "cathedral_cold_iron"],
+            ["deck_09_rainfall", "maglev_00", "test_bay_04"],
         )
         self.assertEqual(cvd.parse_resolution("1920x1080"), (1920, 1080, "16x9"))
         self.assertEqual(cvd.parse_resolution("2560x1080"), (2560, 1080, "21x9"))
@@ -143,7 +143,7 @@ class TestCaptureVisualDiffHarness(unittest.TestCase):
             self.assertTrue(rep["passed"])
             self.assertEqual(len(rep["entries"]), 6)
             md = cvd.format_markdown_report(rep)
-            for name in ("The Tithe Foundry", "Transit Line Zero", "Cathedral of Cold Iron"):
+            for name in ("DECK 09 // RAINFALL", "MAGLEV 00", "TEST BAY 04"):
                 self.assertIn(name, md)
             self.assertIn("16:9", md)
             self.assertIn("21:9", md)

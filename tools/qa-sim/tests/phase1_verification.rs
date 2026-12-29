@@ -4,7 +4,7 @@
 //! 1. `data/fighters/vex-09/fighter.yaml` (34 moves) and `data/fighters/kiln-4/fighter.yaml`
 //!    (36 moves) parse cleanly via `sim_core::FighterMoveset::parse_yaml`.
 //! 2. 10,000-frame Vex-09 vs Kiln-4 deterministic dual-run replay achieves `0` tick-by-tick desyncs.
-//! 3. 10,000-frame forced 7-frame rollback + 2-peer GGPO P2P rollback sync tests (`penance-netcode`)
+//! 3. 10,000-frame forced 7-frame rollback + 2-peer GGPO P2P rollback sync tests (`exoshell-netcode`)
 //!    achieve `0` desyncs against the clean reference simulation.
 //! 4. Strictly `0` heap allocations occur inside the 10,000-frame `step_with_movesets(...)` +
 //!    snapshot loop, the 10,000-frame forced 7-frame rollback loop, and the 10,000-frame 2-peer

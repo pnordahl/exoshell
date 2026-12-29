@@ -82,7 +82,7 @@ pub fn populate_all_boxes(
 /// Separate overlapping fighter pushboxes cleanly along X (including corner wall clamping).
 pub fn resolve_pushboxes(state: &mut GameState, movesets: [&FighterMoveset; MAX_FIGHTERS]) {
     // Skip pushbox separation while locked in an active throw hold/tech animation,
-    // or while either fighter is phasing through collision boxes (e.g. Sister Null Phase Drift).
+    // or while either fighter is phasing through collision boxes (e.g. NULL-0 Phase Drift).
     if state.fighters[0].action_id == sim_action::THROW_HOLD
         || state.fighters[0].action_id == sim_action::THROWN
         || state.fighters[1].action_id == sim_action::THROW_HOLD
@@ -362,8 +362,8 @@ fn apply_connection(
             state.fighters[def_idx].hp = (state.fighters[def_idx].hp - dmg).max(0);
             state.fighters[atk_idx].combo_count = 1;
             state.fighters[def_idx].combo_hits_taken = 1;
-            add_penance(&mut state.fighters[atk_idx], mv.penance_gain_millistocks);
-            add_penance(&mut state.fighters[def_idx], (dmg / 12) as u16);
+            add_override(&mut state.fighters[atk_idx], mv.penance_gain_millistocks);
+            add_override(&mut state.fighters[def_idx], (dmg / 12) as u16);
 
             let hitstop = mv.hitstop_frames.max(12);
             state.fighters[atk_idx].hitstop_remaining = hitstop;
@@ -428,7 +428,7 @@ fn apply_connection(
             .overclock_millicells
             .saturating_add(PERFECT_DEFLECT_RESTORE_MILLICELLS)
             .min(OVERCLOCK_MAX_MILLICELLS);
-        add_penance(&mut state.fighters[def_idx], 250);
+        add_override(&mut state.fighters[def_idx], 250);
 
         state.fighters[atk_idx].hitstop_remaining = PERFECT_DEFLECT_FREEZE_FRAMES;
         state.fighters[def_idx].hitstop_remaining = PERFECT_DEFLECT_FREEZE_FRAMES;
@@ -477,8 +477,8 @@ fn apply_connection(
         state.fighters[atk_idx].hitstop_remaining = freeze;
         state.fighters[def_idx].hitstop_remaining = freeze;
 
-        add_penance(&mut state.fighters[atk_idx], mv.penance_gain_millistocks);
-        add_penance(&mut state.fighters[def_idx], (dmg / 12) as u16);
+        add_override(&mut state.fighters[atk_idx], mv.penance_gain_millistocks);
+        add_override(&mut state.fighters[def_idx], (dmg / 12) as u16);
 
         state.push_vfx(VfxEvent {
             effect_id: VfxEffectId::BreachImpactArc as u16,
@@ -637,11 +637,11 @@ fn apply_connection(
         state.fighters[def_idx].pushback_vx =
             pushback_dir(state.fighters[atk_idx].facing, push_mag);
 
-        add_penance(
+        add_override(
             &mut state.fighters[atk_idx],
             mv.penance_gain_millistocks / 2,
         );
-        add_penance(&mut state.fighters[def_idx], 30);
+        add_override(&mut state.fighters[def_idx], 30);
 
         let block_sfx = if mv.damage >= 700 {
             SfxCueId::BlockHeavy
@@ -688,10 +688,10 @@ fn apply_connection(
     let step_idx = state.fighters[def_idx].combo_hits_taken.saturating_sub(1);
     let mut base_damage = mv.damage;
 
-    // GDD §4.3 Critical Rite: Level 3 Super below 25% vitality escalates to 4,500 damage.
-    let is_critical_rite = mv.category == MoveCategory::SuperL3
+    // GDD §4.3 Critical Flatline: Level 3 Super below 25% vitality escalates to 4,500 damage.
+    let is_critical_flatline = mv.category == MoveCategory::SuperL3
         && state.fighters[atk_idx].hp.saturating_mul(4) <= state.fighters[atk_idx].max_hp;
-    if is_critical_rite {
+    if is_critical_flatline {
         base_damage = base_damage.max(4_500);
     }
 
@@ -699,7 +699,7 @@ fn apply_connection(
         .saturating_sub(step_idx.saturating_mul(1_000))
         .max(3_000);
     if mv.category == MoveCategory::SuperL3 {
-        // Level 3 Execution Rite: unscaled raw, 50% minimum combo floor.
+        // Level 3 Flatline: unscaled raw, 50% minimum combo floor.
         scale_bps = if step_idx == 0 {
             10_000
         } else {
@@ -762,9 +762,9 @@ fn apply_connection(
     let push_mag = base_pushback_for_move(&mv);
     state.fighters[def_idx].pushback_vx = pushback_dir(state.fighters[atk_idx].facing, push_mag);
 
-    // Penance & Overclock gain
-    add_penance(&mut state.fighters[atk_idx], mv.penance_gain_millistocks);
-    add_penance(&mut state.fighters[def_idx], (final_damage / 12) as u16);
+    // Override & Overclock gain
+    add_override(&mut state.fighters[atk_idx], mv.penance_gain_millistocks);
+    add_override(&mut state.fighters[def_idx], (final_damage / 12) as u16);
     if mv.overclock_gain_millicells > 0 && state.fighters[atk_idx].in_meltdown == 0 {
         state.fighters[atk_idx].overclock_millicells = state.fighters[atk_idx]
             .overclock_millicells
@@ -782,7 +782,7 @@ fn apply_connection(
     };
     state.push_vfx(VfxEvent {
         effect_id: vfx_id as u16,
-        severity: if is_critical_rite { 10_000 } else { 7_500 },
+        severity: if is_critical_flatline { 10_000 } else { 7_500 },
         location: contact,
         mirror,
         reserved: [0; 3],
@@ -812,7 +812,7 @@ fn apply_connection(
     };
     state.push_sfx(SfxEvent {
         sound_cue_id: hit_sfx as u16,
-        intensity_bps: if counter_hit || is_critical_rite {
+        intensity_bps: if counter_hit || is_critical_flatline {
             10_000
         } else {
             8_000
@@ -821,7 +821,7 @@ fn apply_connection(
     });
 
     if final_damage >= 600 || counter_hit {
-        let trauma = if is_critical_rite {
+        let trauma = if is_critical_flatline {
             9_500
         } else if is_super_category(mv.category) || mv.input_motion == InputMotion::BreachImpact {
             7_500
@@ -897,8 +897,8 @@ pub fn finalize_throw_connect(state: &mut GameState, atk_idx: usize, def_idx: us
     state.fighters[atk_idx].combo_count = 1;
     state.fighters[def_idx].combo_hits_taken = 1;
 
-    add_penance(&mut state.fighters[atk_idx], pen);
-    add_penance(&mut state.fighters[def_idx], (dmg / 12) as u16);
+    add_override(&mut state.fighters[atk_idx], pen);
+    add_override(&mut state.fighters[def_idx], (dmg / 12) as u16);
 
     if state.fighters[def_idx].hp == 0 {
         state.fighters[def_idx].action_id = sim_action::KO;
@@ -931,7 +931,7 @@ pub fn finalize_throw_connect(state: &mut GameState, atk_idx: usize, def_idx: us
 }
 
 #[inline]
-pub(crate) fn add_penance(f: &mut crate::state::FighterState, delta: u16) {
+pub(crate) fn add_override(f: &mut crate::state::FighterState, delta: u16) {
     f.penance_millistocks = f
         .penance_millistocks
         .saturating_add(delta)

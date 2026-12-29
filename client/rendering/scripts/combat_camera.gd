@@ -1,24 +1,24 @@
 extends Camera3D
-class_name PenanceCombatCamera
+class_name ExoshellCombatCamera
 
-## WS4 Smooth Dynamic 2.5D Fighting-Game Tracking Camera + L3 Execution Rite Cinematics.
+## WS4 Smooth Dynamic 2.5D Fighting-Game Tracking Camera + L3 Flatline Cinematics.
 ## - Frames both fighters dynamically by panning midpoint, tracking jumps,
 ##   zooming based on separation, clamping frustum cleanly to stage bounds,
 ##   and applying quadratic screen-shake trauma + directional impulses
 ##   sourced strictly from immutable `FrameSnapshot.camera_impulses`.
 ## - Executes multi-beat 3D cinematic perspective sweeps for Level 3 Execution
-##   Rite (and Critical Rite <= 25% vitality) + L1/L2 super-freeze zoom punches,
+##   Rite (and Critical Flatline <= 25% vitality) + L1/L2 super-freeze zoom punches,
 ##   blending seamlessly back to the 2.5D combat plane without mutating sim state.
 
-signal cinematic_started(sequence_name: String, attacker_slot: int, is_critical_rite: bool)
+signal cinematic_started(sequence_name: String, attacker_slot: int, is_critical_flatline: bool)
 signal cinematic_phase_changed(phase_name: String)
 signal cinematic_finished(sequence_name: String)
 
 const FIXED_ONE := 65536.0
 const BASIS_POINTS_ONE := 10000.0
 
-const EXECUTION_RITE_DURATION := 2.2
-const CRITICAL_RITE_DURATION := 2.6
+const FLATLINE_DURATION := 2.2
+const CRITICAL_FLATLINE_DURATION := 2.6
 const SUPER_L2_DURATION := 0.65
 const SUPER_L1_DURATION := 0.45
 
@@ -53,12 +53,12 @@ var _trauma_decay_rate: float = 2.6
 var _shake_clock: float = 0.0
 var _directional_kick: Vector2 = Vector2.ZERO
 
-# Cinematic L3 Execution Rite / Super-Freeze state (presentation-only).
+# Cinematic L3 Flatline / Super-Freeze state (presentation-only).
 var _cinematic_active: bool = false
 var _cinematic_sequence: String = ""
 var _cinematic_phase: String = "gameplay"
 var _cinematic_elapsed: float = 0.0
-var _cinematic_duration: float = EXECUTION_RITE_DURATION
+var _cinematic_duration: float = FLATLINE_DURATION
 var _cinematic_super_level: int = 0
 var _cinematic_attacker_slot: int = 0
 var _cinematic_attacker_world: Vector2 = Vector2(-2.0, 0.0)
@@ -128,29 +128,29 @@ func get_cinematic_state() -> Dictionary:
 		"progress": progress,
 		"super_level": _cinematic_super_level,
 		"fov": fov,
-		"is_critical_rite": _cinematic_is_critical,
+		"is_critical_flatline": _cinematic_is_critical,
 		"attacker_slot": _cinematic_attacker_slot,
 	}
 
-## Trigger a Level 3 Execution Rite (or Critical Rite when <= 25% vitality)
+## Trigger a Level 3 Flatline (or Critical Flatline when <= 25% vitality)
 ## cinematic 3D perspective sweep that returns seamlessly to 2.5D gameplay framing.
-func trigger_execution_rite(
+func trigger_flatline(
 	attacker_slot: int,
 	attacker_world: Vector2,
 	defender_world: Vector2,
 	facing_sign: float = 1.0,
-	is_critical_rite: bool = false
+	is_critical_flatline: bool = false
 ) -> void:
-	trigger_super_freeze(3, attacker_slot, attacker_world, defender_world, facing_sign, is_critical_rite)
+	trigger_super_freeze(3, attacker_slot, attacker_world, defender_world, facing_sign, is_critical_flatline)
 
-## Trigger L1 / L2 super-freeze zoom punch or L3 Execution Rite full cinematic sweep.
+## Trigger L1 / L2 super-freeze zoom punch or L3 Flatline full cinematic sweep.
 func trigger_super_freeze(
 	super_level: int,
 	attacker_slot: int,
 	attacker_world: Vector2,
 	defender_world: Vector2,
 	facing_sign: float = 1.0,
-	is_critical_rite: bool = false
+	is_critical_flatline: bool = false
 ) -> void:
 	var clamped_level := clampi(super_level, 1, 3)
 	_cinematic_active = true
@@ -159,14 +159,14 @@ func trigger_super_freeze(
 	_cinematic_attacker_world = attacker_world
 	_cinematic_defender_world = defender_world
 	_cinematic_facing_sign = -1.0 if facing_sign < 0.0 else 1.0
-	_cinematic_is_critical = is_critical_rite and clamped_level >= 3
+	_cinematic_is_critical = is_critical_flatline and clamped_level >= 3
 	_cinematic_elapsed = 0.0
 	_cinematic_climax_triggered = false
 	_cinematic_phase = "freeze_flash"
 
 	if clamped_level >= 3:
-		_cinematic_sequence = "critical_rite" if _cinematic_is_critical else "execution_rite"
-		_cinematic_duration = CRITICAL_RITE_DURATION if _cinematic_is_critical else EXECUTION_RITE_DURATION
+		_cinematic_sequence = "critical_flatline" if _cinematic_is_critical else "flatline"
+		_cinematic_duration = CRITICAL_FLATLINE_DURATION if _cinematic_is_critical else FLATLINE_DURATION
 		add_trauma(0.55 if _cinematic_is_critical else 0.40, 14, Vector2(_cinematic_facing_sign, 0.2))
 	elif clamped_level == 2:
 		_cinematic_sequence = "augment_override_l2"
@@ -181,7 +181,7 @@ func trigger_super_freeze(
 	cinematic_phase_changed.emit(_cinematic_phase)
 	_apply_cinematic_sample(0.0)
 
-## Consume a read-only `super_camera_hook` dictionary emitted by `PenanceSimBridge`.
+## Consume a read-only `super_camera_hook` dictionary emitted by `ExoshellSimBridge`.
 func apply_super_camera_hook(hook: Dictionary) -> bool:
 	if hook.is_empty() or not bool(hook.get("active", false)):
 		return false
@@ -192,7 +192,7 @@ func apply_super_camera_hook(hook: Dictionary) -> bool:
 	var att_pos: Vector2 = hook.get("attacker_position_world", _p1_world if slot == 0 else _p2_world)
 	var def_pos: Vector2 = hook.get("defender_position_world", _p2_world if slot == 0 else _p1_world)
 	var f_sign := float(hook.get("facing_sign", 1.0))
-	var is_crit := bool(hook.get("is_critical_rite", false))
+	var is_crit := bool(hook.get("is_critical_flatline", false))
 	trigger_super_freeze(lvl, slot, att_pos, def_pos, f_sign, is_crit)
 	return true
 
@@ -213,14 +213,14 @@ func cancel_cinematic() -> void:
 		cinematic_finished.emit(finished_seq)
 
 ## Snap the camera deterministically to a normalized timestamp `t in [0.0, 1.0]`
-## of an L3 Execution Rite sequence (ideal for visual QA screenshot capture).
+## of an L3 Flatline sequence (ideal for visual QA screenshot capture).
 func set_cinematic_preview_t(
 	normalized_t: float,
 	attacker_slot: int,
 	attacker_world: Vector2,
 	defender_world: Vector2,
 	facing_sign: float = 1.0,
-	is_critical_rite: bool = false
+	is_critical_flatline: bool = false
 ) -> Dictionary:
 	_cinematic_active = true
 	_cinematic_super_level = 3
@@ -228,9 +228,9 @@ func set_cinematic_preview_t(
 	_cinematic_attacker_world = attacker_world
 	_cinematic_defender_world = defender_world
 	_cinematic_facing_sign = -1.0 if facing_sign < 0.0 else 1.0
-	_cinematic_is_critical = is_critical_rite
-	_cinematic_sequence = "critical_rite" if is_critical_rite else "execution_rite"
-	_cinematic_duration = CRITICAL_RITE_DURATION if is_critical_rite else EXECUTION_RITE_DURATION
+	_cinematic_is_critical = is_critical_flatline
+	_cinematic_sequence = "critical_flatline" if is_critical_flatline else "flatline"
+	_cinematic_duration = CRITICAL_FLATLINE_DURATION if is_critical_flatline else FLATLINE_DURATION
 	var clamped_t := clampf(normalized_t, 0.0, 1.0)
 	_cinematic_elapsed = clamped_t * _cinematic_duration
 	_trauma = 0.0
@@ -239,17 +239,17 @@ func set_cinematic_preview_t(
 	v_offset = 0.0
 	return _apply_cinematic_sample(clamped_t)
 
-## Pure deterministic pose sampler for the 4-beat L3 Execution Rite sequence:
+## Pure deterministic pose sampler for the 4-beat L3 Flatline sequence:
 ## - `freeze_flash`  [0.00, 0.22): tight low-angle hero close-up on attacker
 ## - `orbit_sweep`   [0.22, 0.58): 3D orbital perspective sweep across the 2.5D plane
 ## - `impact_climax` [0.58, 0.80): wide punch-in framing impact corridor + heavy trauma
 ## - `return_blend`  [0.80, 1.00]: cubic ease-out back to exact 2.5D gameplay framing
-func sample_execution_rite_pose(
+func sample_flatline_pose(
 	normalized_t: float,
 	attacker_world: Vector2,
 	defender_world: Vector2,
 	facing_sign: float = 1.0,
-	is_critical_rite: bool = false
+	is_critical_flatline: bool = false
 ) -> Dictionary:
 	var t := clampf(normalized_t, 0.0, 1.0)
 	var sign_f := -1.0 if facing_sign < 0.0 else 1.0
@@ -264,9 +264,9 @@ func sample_execution_rite_pose(
 	var def_anchor := Vector3(defender_world.x, defender_world.y + 1.12, 0.0)
 	var mid_anchor := att_anchor.lerp(def_anchor, 0.48)
 
-	var freeze_z := 2.75 if is_critical_rite else 3.15
-	var freeze_fov := 23.0 if is_critical_rite else 26.0
-	var freeze_roll := sign_f * (10.0 if is_critical_rite else 7.0)
+	var freeze_z := 2.75 if is_critical_flatline else 3.15
+	var freeze_fov := 23.0 if is_critical_flatline else 26.0
+	var freeze_roll := sign_f * (10.0 if is_critical_flatline else 7.0)
 	var freeze_pos := Vector3(
 		attacker_world.x + sign_f * 0.65,
 		attacker_world.y + 1.38,
@@ -274,8 +274,8 @@ func sample_execution_rite_pose(
 	)
 	var freeze_look := att_anchor + Vector3(sign_f * 0.14, 0.08, 0.0)
 
-	var orbit_radius := 3.35 if is_critical_rite else 3.70
-	var orbit_end_angle := -sign_f * (0.92 if is_critical_rite else 0.72)
+	var orbit_radius := 3.35 if is_critical_flatline else 3.70
+	var orbit_end_angle := -sign_f * (0.92 if is_critical_flatline else 0.72)
 	var orbit_start_angle := sign_f * 0.22
 	var orbit_end_pos := Vector3(
 		attacker_world.x + sin(orbit_end_angle) * orbit_radius,
@@ -285,13 +285,13 @@ func sample_execution_rite_pose(
 	var orbit_end_look := att_anchor.lerp(mid_anchor, 0.72)
 
 	var climax_pos := Vector3(
-		mid_anchor.x - sign_f * (1.35 if is_critical_rite else 1.05),
+		mid_anchor.x - sign_f * (1.35 if is_critical_flatline else 1.05),
 		mid_anchor.y + 0.12,
-		4.35 if is_critical_rite else 4.75
+		4.35 if is_critical_flatline else 4.75
 	)
 	var climax_look := mid_anchor + Vector3(sign_f * 0.25, -0.05, 0.0)
-	var climax_fov := 47.0 if is_critical_rite else 44.0
-	var climax_roll := -sign_f * (8.5 if is_critical_rite else 5.0)
+	var climax_fov := 47.0 if is_critical_flatline else 44.0
+	var climax_roll := -sign_f * (8.5 if is_critical_flatline else 5.0)
 
 	var phase := "return_blend"
 	var cam_pos := gameplay_pos
@@ -319,14 +319,14 @@ func sample_execution_rite_pose(
 		)
 		cam_look = freeze_look.lerp(orbit_end_look, u)
 		cam_fov = lerpf(freeze_fov, 34.0, u)
-		cam_roll = lerpf(freeze_roll, -sign_f * (9.5 if is_critical_rite else 6.0), u)
+		cam_roll = lerpf(freeze_roll, -sign_f * (9.5 if is_critical_flatline else 6.0), u)
 	elif t < 0.80:
 		phase = "impact_climax"
 		var u := _ease_out_cubic((t - 0.58) / 0.22)
 		cam_pos = orbit_end_pos.lerp(climax_pos, u)
 		cam_look = orbit_end_look.lerp(climax_look, u)
 		cam_fov = lerpf(34.0, climax_fov, u)
-		cam_roll = lerpf(-sign_f * (9.5 if is_critical_rite else 6.0), climax_roll, u)
+		cam_roll = lerpf(-sign_f * (9.5 if is_critical_flatline else 6.0), climax_roll, u)
 	else:
 		phase = "return_blend"
 		var u := _ease_in_out_cubic((t - 0.80) / 0.20)
@@ -341,7 +341,7 @@ func sample_execution_rite_pose(
 		"look_at": cam_look,
 		"fov": cam_fov,
 		"roll_deg": cam_roll,
-		"is_critical_rite": is_critical_rite,
+		"is_critical_flatline": is_critical_flatline,
 	}
 
 func _sample_quick_super_freeze_pose(normalized_t: float) -> Dictionary:
@@ -379,13 +379,13 @@ func _sample_quick_super_freeze_pose(normalized_t: float) -> Dictionary:
 		"look_at": gameplay_look.lerp(punch_look, w),
 		"fov": lerpf(base_fov, punch_fov, w),
 		"roll_deg": lerpf(0.0, punch_roll, w),
-		"is_critical_rite": false,
+		"is_critical_flatline": false,
 	}
 
 func _apply_cinematic_sample(normalized_t: float) -> Dictionary:
 	var pose: Dictionary
 	if _cinematic_super_level >= 3:
-		pose = sample_execution_rite_pose(
+		pose = sample_flatline_pose(
 			normalized_t,
 			_cinematic_attacker_world,
 			_cinematic_defender_world,

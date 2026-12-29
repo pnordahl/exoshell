@@ -8,7 +8,7 @@
 //! - Zero-dependency `fighter.yaml` loader for `data/fighters/<slug>/fighter.yaml`
 //! - Deterministic 10,000-frame full-mechanic input scenario
 //! - Tick-by-tick dual-run determinism verifier (`0 desyncs`)
-//! - Forced 7-frame rollback & misprediction-recovery sync harness (`penance-netcode`)
+//! - Forced 7-frame rollback & misprediction-recovery sync harness (`exoshell-netcode`)
 //! - Tiered deterministic CPU behavior trees (`Rookie` through `Grandmaster`)
 //! - Deterministic infinite-combo and frame-trap fuzz assertion suites
 

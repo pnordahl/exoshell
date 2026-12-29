@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-PENANCE — Fighter Ingestion Pipeline Workflow Scaffold (WS8 + WS7)
+EXOSHELL — Fighter Ingestion Pipeline Workflow Scaffold (WS8 + WS7)
 
 Runs end-to-end validation for a fighter directory:
   1. Frame-data schema & competitive invariant lint (`tools/qa-sim/lint_fighter.py`)
@@ -29,7 +29,7 @@ def run_step(label: str, cmd: list[str]) -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="PENANCE Fighter Ingestion Pipeline")
+    parser = argparse.ArgumentParser(description="EXOSHELL Fighter Ingestion Pipeline")
     parser.add_argument("--fighter", required=True, help="Fighter slug (e.g. vex-09)")
     parser.add_argument("--frames", type=int, default=500, help="Fuzz/smoke frame count")
     args = parser.parse_args()

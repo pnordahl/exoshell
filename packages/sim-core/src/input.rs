@@ -302,7 +302,7 @@ pub fn resolve_requested_move_with_air_gate(
     let ex_k = k_pressed && kick_count(held_buttons | fresh_buttons) >= 2 && !in_meltdown;
 
     if grounded {
-        // 1. Penance Supers (strict double-motion + sufficient meter)
+        // 1. Override Supers (strict double-motion + sufficient meter)
         if has_double_qcb(history, cursor) {
             if k_pressed
                 && let Some(idx) = moveset.find_by_motion(InputMotion::DoubleQcbK)
@@ -593,8 +593,8 @@ const fn cancel_target_priority(mv: &MoveDef) -> u8 {
 
 /// Resolve the highest-priority valid cancel target from `cur_mv`'s active cancel windows.
 ///
-/// Checking cancel targets directly enables multi-stage rekka chains (e.g. Sister Null's
-/// 3-stage Apostasy Rekka where stages 1, 2-low, and 3 share `236_P` and stage 2-overhead
+/// Checking cancel targets directly enables multi-stage rekka chains (e.g. NULL-0's
+/// 3-stage Vector Rekka where stages 1, 2-low, and 3 share `236_P` and stage 2-overhead
 /// branches on `236_K`) without modifying the frozen schema.
 #[allow(clippy::too_many_arguments)]
 pub fn resolve_cancel_target(
@@ -663,7 +663,7 @@ pub fn resolve_cancel_target(
     best_idx
 }
 
-/// Returns `true` if `move_category` is a Penance Super.
+/// Returns `true` if `move_category` is a Override Super.
 #[inline]
 pub const fn is_super_category(cat: MoveCategory) -> bool {
     matches!(

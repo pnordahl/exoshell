@@ -25,9 +25,9 @@ func _process(_delta: float) -> bool:
 		return true
 	_ran = true
 	var adapter: Node = _adapter
-	_assert(adapter.is_inside_tree(), "PenanceSfxBusAdapter must be inside SceneTree during playback verification")
+	_assert(adapter.is_inside_tree(), "ExoshellSfxBusAdapter must be inside SceneTree during playback verification")
 
-	# 1. Verify bus topology loaded from penance_bus_layout.tres and verified programmatically.
+	# 1. Verify bus topology loaded from exoshell_bus_layout.tres and verified programmatically.
 	var topo: Dictionary = adapter.verify_bus_topology()
 	_assert(bool(topo["ok"]), "Bus topology verification failed: %s" % str(topo["errors"]))
 	for expected_bus in ["Combat", "System", "Ambience", "Voice"]:
@@ -107,7 +107,7 @@ func _process(_delta: float) -> bool:
 
 	# 5. Verify AssetManifest indirection respects L0_GREYBOX fallback even with registered URI.
 	adapter.set_asset_tier("L0_GREYBOX")
-	adapter.register_manifest_cue("sfx.combat.hit_heavy", "res://audio/buses/penance_bus_layout.tres")
+	adapter.register_manifest_cue("sfx.combat.hit_heavy", "res://audio/buses/exoshell_bus_layout.tres")
 	var l0_res: Dictionary = adapter.resolve_cue_asset("HitHeavy")
 	_assert(String(l0_res["mode"]) == "procedural_fallback", "L0_GREYBOX must force procedural fallback")
 

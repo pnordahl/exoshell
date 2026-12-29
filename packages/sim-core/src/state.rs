@@ -74,16 +74,16 @@ pub const DIVE_SPEED_FIXED: i32 = 14_000;
 /// 45-degree dive-cutter speed per tick for EX air dive specials (Q16.16).
 pub const DIVE_EX_SPEED_FIXED: i32 = 17_000;
 
-/// Logical freeze duration for Level 1 Penance Super (`Redline Protocol`).
+/// Logical freeze duration for Level 1 Override Super (`Flashpoint`).
 pub const SUPER_FREEZE_L1_FRAMES: u16 = 16;
 
-/// Logical freeze duration for Level 2 Penance Super (`Augment Override`).
+/// Logical freeze duration for Level 2 Override Super (`Root Override`).
 pub const SUPER_FREEZE_L2_FRAMES: u16 = 20;
 
-/// Logical freeze duration for Level 3 Penance Super (`Execution Rite`).
+/// Logical freeze duration for Level 3 Override Super (`Flatline`).
 pub const SUPER_FREEZE_L3_FRAMES: u16 = 26;
 
-/// Logical freeze duration for Level 3 Critical Rite (`<25%` HP escalation).
+/// Logical freeze duration for Level 3 Critical Flatline (`<25%` HP escalation).
 pub const SUPER_FREEZE_CRITICAL_RITE_FRAMES: u16 = 30;
 
 /// Deterministic `VfxEffectId::SuperFreezeFlare` severity for Level 1 Super.
@@ -92,38 +92,38 @@ pub const SUPER_FREEZE_SEVERITY_L1: u16 = 6_000;
 /// Deterministic `VfxEffectId::SuperFreezeFlare` severity for Level 2 Super.
 pub const SUPER_FREEZE_SEVERITY_L2: u16 = 8_000;
 
-/// Deterministic `VfxEffectId::SuperFreezeFlare` severity for Level 3 Execution Rite.
+/// Deterministic `VfxEffectId::SuperFreezeFlare` severity for Level 3 Flatline.
 pub const SUPER_FREEZE_SEVERITY_L3: u16 = 9_500;
 
-/// Deterministic `VfxEffectId::SuperFreezeFlare` severity for Level 3 Critical Rite.
+/// Deterministic `VfxEffectId::SuperFreezeFlare` severity for Level 3 Critical Flatline.
 pub const SUPER_FREEZE_SEVERITY_CRITICAL: u16 = 10_000;
 
-/// Deterministic L1–L3 Penance super-freeze camera tier.
+/// Deterministic L1–L3 Override super-freeze camera tier.
 #[repr(u8)]
 #[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
 pub enum SuperFreezeTier {
     /// No super freeze active.
     #[default]
     None = 0,
-    /// Level 1: Redline Protocol (`16f` freeze).
+    /// Level 1: Flashpoint (`16f` freeze).
     Level1Redline = 1,
-    /// Level 2: Augment Override (`20f` freeze).
+    /// Level 2: Root Override (`20f` freeze).
     Level2Augment = 2,
-    /// Level 3: Execution Rite (`26f` freeze + cinematic camera sequence).
-    Level3ExecutionRite = 3,
-    /// Level 3 Critical Rite (`<25%` vitality, `30f` freeze + catastrophic hydraulic stage cues).
-    Level3CriticalRite = 4,
+    /// Level 3: Flatline (`26f` freeze + cinematic camera sequence).
+    Level3Flatline = 3,
+    /// Level 3 Critical Flatline (`<25%` vitality, `30f` freeze + catastrophic hydraulic stage cues).
+    Level3CriticalFlatline = 4,
 }
 
 impl SuperFreezeTier {
-    /// Canonical super level (`0` = none, `1` = L1, `2` = L2, `3` = L3 / Critical Rite).
+    /// Canonical super level (`0` = none, `1` = L1, `2` = L2, `3` = L3 / Critical Flatline).
     #[inline]
     pub const fn super_level(self) -> u8 {
         match self {
             Self::None => 0,
             Self::Level1Redline => 1,
             Self::Level2Augment => 2,
-            Self::Level3ExecutionRite | Self::Level3CriticalRite => 3,
+            Self::Level3Flatline | Self::Level3CriticalFlatline => 3,
         }
     }
 
@@ -134,8 +134,8 @@ impl SuperFreezeTier {
             Self::None => BASIS_POINTS_ONE,
             Self::Level1Redline => 12_500,
             Self::Level2Augment => 14_000,
-            Self::Level3ExecutionRite => 17_500,
-            Self::Level3CriticalRite => 19_000,
+            Self::Level3Flatline => 17_500,
+            Self::Level3CriticalFlatline => 19_000,
         }
     }
 
@@ -146,13 +146,13 @@ impl SuperFreezeTier {
             Self::None => 0,
             Self::Level1Redline => 3_500,
             Self::Level2Augment => 5_500,
-            Self::Level3ExecutionRite => 8_500,
-            Self::Level3CriticalRite => 10_000,
+            Self::Level3Flatline => 8_500,
+            Self::Level3CriticalFlatline => 10_000,
         }
     }
 }
 
-/// Deterministic super-freeze & Execution Rite camera hook state stored flat in `GameState`.
+/// Deterministic super-freeze & Flatline camera hook state stored flat in `GameState`.
 #[repr(C)]
 #[derive(Copy, Clone, Debug, Default, PartialEq, Eq)]
 pub struct SuperFreezeCameraHook {
@@ -160,8 +160,8 @@ pub struct SuperFreezeCameraHook {
     pub tier: SuperFreezeTier,
     /// Player slot index (`0` = P1, `1` = P2) who triggered the super freeze.
     pub caster_slot: u8,
-    /// Non-zero when the caster triggered Critical Rite (`hp * 4 <= max_hp`).
-    pub is_critical_rite: u8,
+    /// Non-zero when the caster triggered Critical Flatline (`hp * 4 <= max_hp`).
+    pub is_critical_flatline: u8,
     /// Non-zero only on the exact activation tick when cinematic camera sequences trigger.
     pub just_triggered: u8,
     /// Numeric fighter ID of the caster (`1..=4`).
@@ -189,7 +189,7 @@ impl SuperFreezeCameraHook {
     pub const INACTIVE: Self = Self {
         tier: SuperFreezeTier::None,
         caster_slot: 0,
-        is_critical_rite: 0,
+        is_critical_flatline: 0,
         just_triggered: 0,
         caster_fighter_id: 0,
         move_action_id: 0,
@@ -225,7 +225,7 @@ impl SuperFreezeCameraHook {
     pub fn hash_into(&self, hasher: &mut Fnv1a64) {
         hasher.write_u8(self.tier as u8);
         hasher.write_u8(self.caster_slot);
-        hasher.write_u8(self.is_critical_rite);
+        hasher.write_u8(self.is_critical_flatline);
         hasher.write_u8(self.just_triggered);
         hasher.write_u32(self.caster_fighter_id);
         hasher.write_u32(self.move_action_id);
@@ -243,12 +243,12 @@ impl SuperFreezeCameraHook {
 #[repr(C)]
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub struct SuperFreezeSnapshotCue {
-    /// Decoded super freeze tier (`L1`, `L2`, `L3`, or `L3 Critical Rite`).
+    /// Decoded super freeze tier (`L1`, `L2`, `L3`, or `L3 Critical Flatline`).
     pub tier: SuperFreezeTier,
     /// Caster player slot (`0` = P1, `1` = P2).
     pub caster_slot: u8,
-    /// Non-zero when triggered as Critical Rite (`<25%` vitality).
-    pub is_critical_rite: u8,
+    /// Non-zero when triggered as Critical Flatline (`<25%` vitality).
+    pub is_critical_flatline: u8,
     /// Caster facing orientation.
     pub caster_facing: FacingDirection,
     /// Freeze duration in 60 FPS frames.
@@ -263,7 +263,7 @@ pub struct SuperFreezeSnapshotCue {
     pub focus_point: Vec2Fixed,
 }
 
-/// Decode an L1–L3 / Critical Rite super-freeze camera trigger purely from a frozen
+/// Decode an L1–L3 / Critical Flatline super-freeze camera trigger purely from a frozen
 /// [`FrameSnapshot`] without requiring any changes to `/contracts/`.
 pub fn decode_super_freeze_from_snapshot(
     snapshot: &FrameSnapshot,
@@ -284,7 +284,7 @@ pub fn decode_super_freeze_from_snapshot(
                 break;
             }
             Some(SfxCueId::SuperActivateL3) => {
-                base_tier = SuperFreezeTier::Level3ExecutionRite;
+                base_tier = SuperFreezeTier::Level3Flatline;
                 sfx_loc = evt.location;
                 break;
             }
@@ -308,10 +308,10 @@ pub fn decode_super_freeze_from_snapshot(
         }
     }
 
-    let tier = if matches!(base_tier, SuperFreezeTier::Level3ExecutionRite)
+    let tier = if matches!(base_tier, SuperFreezeTier::Level3Flatline)
         && flare_severity >= SUPER_FREEZE_SEVERITY_CRITICAL
     {
-        SuperFreezeTier::Level3CriticalRite
+        SuperFreezeTier::Level3CriticalFlatline
     } else {
         base_tier
     };
@@ -339,8 +339,8 @@ pub fn decode_super_freeze_from_snapshot(
         SuperFreezeTier::None => 0,
         SuperFreezeTier::Level1Redline => SUPER_FREEZE_L1_FRAMES,
         SuperFreezeTier::Level2Augment => SUPER_FREEZE_L2_FRAMES,
-        SuperFreezeTier::Level3ExecutionRite => SUPER_FREEZE_L3_FRAMES,
-        SuperFreezeTier::Level3CriticalRite => SUPER_FREEZE_CRITICAL_RITE_FRAMES,
+        SuperFreezeTier::Level3Flatline => SUPER_FREEZE_L3_FRAMES,
+        SuperFreezeTier::Level3CriticalFlatline => SUPER_FREEZE_CRITICAL_RITE_FRAMES,
     };
 
     let caster_facing = if flare_mirror != 0 {
@@ -352,7 +352,7 @@ pub fn decode_super_freeze_from_snapshot(
     Some(SuperFreezeSnapshotCue {
         tier,
         caster_slot,
-        is_critical_rite: u8::from(matches!(tier, SuperFreezeTier::Level3CriticalRite)),
+        is_critical_flatline: u8::from(matches!(tier, SuperFreezeTier::Level3CriticalFlatline)),
         caster_facing,
         freeze_frames,
         zoom_bps: tier.zoom_bps(),
@@ -384,7 +384,7 @@ pub mod sim_action {
 #[repr(C)]
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 pub struct FighterState {
-    /// Stable fighter numeric ID (`1` = Vex-09, `2` = Sister Null, `3` = Kiln-4, `4` = Archivist Kane).
+    /// Stable fighter numeric ID (`1` = Vex-09, `2` = NULL-0, `3` = Kiln-4, `4` = OPTIC KANE).
     pub fighter_id: u32,
     /// Current Q16.16 anchor position.
     pub position: Vec2Fixed,
@@ -416,7 +416,7 @@ pub struct FighterState {
     pub hitstop_remaining: u16,
     /// Overclock Thermal Core in milli-cells (`0..=6_000`).
     pub overclock_millicells: u16,
-    /// Penance Super Gauge in milli-stocks (`0..=3_000`).
+    /// Override Super Gauge in milli-stocks (`0..=3_000`).
     pub penance_millistocks: u16,
     /// Remaining Meltdown timer in frames (`0..=600`).
     pub meltdown_timer: u16,
@@ -434,7 +434,7 @@ pub struct FighterState {
     pub prev_buttons: u16,
     /// Pending throw advantage on completion.
     pub throw_pending_adv: i16,
-    /// Pending throw Penance meter gain.
+    /// Pending throw Override meter gain.
     pub throw_pending_penance: u16,
     /// Combo hit count taken by this fighter in the current uninterrupted combo.
     pub combo_hits_taken: u16,
@@ -808,7 +808,7 @@ pub struct GameState {
     pub camera_impulse_count: u8,
     /// Explicit alignment padding.
     pub reserved: [u8; 3],
-    /// Deterministic L1–L3 super-freeze & Execution Rite camera hook state.
+    /// Deterministic L1–L3 super-freeze & Flatline camera hook state.
     pub super_freeze: SuperFreezeCameraHook,
     /// Two active combatant states `[P1, P2]`.
     pub fighters: [FighterState; MAX_FIGHTERS],
@@ -829,7 +829,7 @@ const _: () = assert!(size_of::<GameState>() <= MAX_GAME_STATE_BYTES);
 
 impl GameState {
     /// Construct a fresh 1v1 match state using built-in fighter presets
-    /// (`1`=Vex-09, `2`=Sister Null, `3`=Kiln-4, `4`=Archivist Kane).
+    /// (`1`=Vex-09, `2`=NULL-0, `3`=Kiln-4, `4`=OPTIC KANE).
     pub fn new_match(p1_fighter_id: u32, p2_fighter_id: u32) -> Self {
         let p1_ms = default_moveset(p1_fighter_id);
         let p2_ms = default_moveset(p2_fighter_id);
@@ -876,7 +876,7 @@ impl GameState {
         state
     }
 
-    /// Transition to the next round while persisting Penance Super Gauge stocks across rounds
+    /// Transition to the next round while persisting Override Super Gauge stocks across rounds
     /// (per GDD §4.3) and restoring full 6-cell Overclock Cores and fighter vitality.
     pub fn start_next_round(&mut self, p1_ms: &FighterMoveset, p2_ms: &FighterMoveset) {
         let p1_penance = self.fighters[0].penance_millistocks;

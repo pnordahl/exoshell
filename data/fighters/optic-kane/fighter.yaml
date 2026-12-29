@@ -1,27 +1,27 @@
-# Archivist Kane — Zoner / Setplay Technomancer (Phase 2 Complete Definition)
+# OPTIC KANE — Zoner / Setplay Tech-Broker (EXOSHELL Complete Moveset Definition)
 # Pure Q16.16 fixed-point integer coordinates (1.0 world unit = 65536).
 # Standing body:  hurtbox 0.90w x 2.00h (58982 x 131072), pushbox 0.75w x 1.90h (49152 x 124518).
 # Crouching body: hurtbox 0.95w x 1.35h (62259 x 88474),  pushbox 0.75w x 1.25h (49152 x 81920).
 # Airborne body:  hurtbox 0.90w x 1.80h (58982 x 117965), pushbox 0.75w x 1.70h (49152 x 111411).
-# Disjointed cane pokes extend hitboxes far beyond Kane's body/forearm hurtboxes to define
-# long-range interrogator space control while carrying fair whiff-punish recovery windows.
+# Disjointed baton pokes extend hitboxes far beyond Kane's body/forearm hurtboxes to define
+# long-range telemetry space control while carrying fair whiff-punish recovery windows.
 contract_version: 1
-fighter_id: archivist-kane
+fighter_id: optic-kane
 numeric_id: 4
-display_name: "Archivist Kane"
+display_name: "OPTIC KANE"
 archetype: "Zoner / Setplay"
 max_hp: 9500
 forward_walk_fixed: 2556
 back_walk_fixed: 1835
 jump_arc_frames: 44
-asset_manifest_id: "archivist-kane"
+asset_manifest_id: "optic-kane"
 moves:
   # =========================================================================
-  # STANDING NORMALS (6-Button Grounded Footsies & Disjointed Cane Pokes)
+  # STANDING NORMALS (6-Button Grounded Footsies & Disjointed Baton Pokes)
   # =========================================================================
   - move_id: 5_lp
     numeric_id: 4001
-    display_name: "Cane Hilt Jab"
+    display_name: "Baton Hilt Jab"
     category: NORMAL
     input_motion: 5_LP
     hit_height: HIGH
@@ -47,7 +47,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["5_lp", "2_lp", "5_lk", "2_lk", "tithe_laser", "tithe_laser_ex", "servo_trap", "servo_trap_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+        target_move_ids: ["5_lp", "2_lp", "5_lk", "2_lk", "scanline_beam", "scanline_beam_ex", "survey_trap", "survey_trap_ex", "surge_dash_cancel", "override_l1_flashpoint", "override_l2_root_override", "override_l3_flatline"]
     hitbox_keyframes:
       - frame: 5
         boxes:
@@ -72,10 +72,10 @@ moves:
     vfx_anchor: "r_hand_socket"
     sfx_cue: "HitLight"
 
-  # Disjointed mid-range cane thrust (+2.20u reach vs +0.85u hilt hurtbox)
+  # Disjointed mid-range baton thrust (+2.20u reach vs +0.85u hilt hurtbox)
   - move_id: 5_mp
     numeric_id: 4002
-    display_name: "Cane Audit Poke"
+    display_name: "Baton Telemetry Poke"
     category: NORMAL
     input_motion: 5_MP
     hit_height: MID
@@ -101,7 +101,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["tithe_laser", "tithe_laser_ex", "servo_trap", "servo_trap_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+        target_move_ids: ["scanline_beam", "scanline_beam_ex", "survey_trap", "survey_trap_ex", "surge_dash_cancel", "override_l1_flashpoint", "override_l2_root_override", "override_l3_flatline"]
     hitbox_keyframes:
       - frame: 8
         boxes:
@@ -142,10 +142,10 @@ moves:
     vfx_anchor: "r_hand_socket"
     sfx_cue: "HitMedium"
 
-  # Disjointed long-range two-handed cane lance (+2.80u reach vs +1.05u forearm hurtbox)
+  # Disjointed long-range two-handed baton lance (+2.80u reach vs +1.05u forearm hurtbox)
   - move_id: 5_hp
     numeric_id: 4003
-    display_name: "Long Ledger Lance"
+    display_name: "Extended Baton Thrust"
     category: NORMAL
     input_motion: 5_HP
     hit_height: MID
@@ -171,7 +171,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["tithe_laser", "tithe_laser_ex", "servo_trap", "servo_trap_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+        target_move_ids: ["scanline_beam", "scanline_beam_ex", "survey_trap", "survey_trap_ex", "surge_dash_cancel", "override_l1_flashpoint", "override_l2_root_override", "override_l3_flatline"]
     hitbox_keyframes:
       - frame: 12
         boxes:
@@ -214,7 +214,7 @@ moves:
 
   - move_id: 5_lk
     numeric_id: 4004
-    display_name: "Inquisitor Shin Tap"
+    display_name: "Sensor Shin Tap"
     category: NORMAL
     input_motion: 5_LK
     hit_height: MID
@@ -240,7 +240,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["tithe_laser", "tithe_laser_ex", "servo_trap", "servo_trap_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+        target_move_ids: ["scanline_beam", "scanline_beam_ex", "survey_trap", "survey_trap_ex", "surge_dash_cancel", "override_l1_flashpoint", "override_l2_root_override", "override_l3_flatline"]
     hitbox_keyframes:
       - frame: 6
         boxes:
@@ -265,10 +265,10 @@ moves:
     vfx_anchor: "root_motion"
     sfx_cue: "HitLight"
 
-  # Disjointed mid-level cane hook (+2.35u reach vs +0.95u arm hurtbox)
+  # Disjointed mid-level baton hook (+2.35u reach vs +0.95u arm hurtbox)
   - move_id: 5_mk
     numeric_id: 4005
-    display_name: "Cane Hook Check"
+    display_name: "Baton Hook Check"
     category: NORMAL
     input_motion: 5_MK
     hit_height: MID
@@ -329,10 +329,10 @@ moves:
     vfx_anchor: "r_hand_socket"
     sfx_cue: "HitMedium"
 
-  # Disjointed high-arcing cane whip (+2.80u reach vs +1.05u arm hurtbox; whiffs on low profiles)
+  # Disjointed high-arcing baton whip (+2.80u reach vs +1.05u arm hurtbox; whiffs on low profiles)
   - move_id: 5_hk
     numeric_id: 4006
-    display_name: "Cane Vault Cleave"
+    display_name: "Baton Vault Cleave"
     category: NORMAL
     input_motion: 5_HK
     hit_height: HIGH
@@ -394,7 +394,7 @@ moves:
     sfx_cue: "HitHeavy"
 
   # =========================================================================
-  # CROUCHING NORMALS (6-Button Low Cane Control & Disjointed Anti-Air)
+  # CROUCHING NORMALS (6-Button Low Baton Control & Disjointed Anti-Air)
   # =========================================================================
   - move_id: 2_lp
     numeric_id: 4007
@@ -424,7 +424,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["5_lp", "2_lp", "5_lk", "2_lk", "tithe_laser", "tithe_laser_ex", "servo_trap", "servo_trap_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+        target_move_ids: ["5_lp", "2_lp", "5_lk", "2_lk", "scanline_beam", "scanline_beam_ex", "survey_trap", "survey_trap_ex", "surge_dash_cancel", "override_l1_flashpoint", "override_l2_root_override", "override_l3_flatline"]
     hitbox_keyframes:
       - frame: 5
         boxes:
@@ -449,10 +449,10 @@ moves:
     vfx_anchor: "l_hand_socket"
     sfx_cue: "HitLight"
 
-  # Disjointed crouching cane prod (+2.25u reach vs +0.90u wrist hurtbox)
+  # Disjointed crouching baton prod (+2.25u reach vs +0.90u wrist hurtbox)
   - move_id: 2_mp
     numeric_id: 4008
-    display_name: "Low Cane Thrust"
+    display_name: "Low Baton Thrust"
     category: NORMAL
     input_motion: 2_MP
     hit_height: MID
@@ -478,7 +478,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["tithe_laser", "tithe_laser_ex", "servo_trap", "servo_trap_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+        target_move_ids: ["scanline_beam", "scanline_beam_ex", "survey_trap", "survey_trap_ex", "surge_dash_cancel", "override_l1_flashpoint", "override_l2_root_override", "override_l3_flatline"]
     hitbox_keyframes:
       - frame: 9
         boxes:
@@ -519,10 +519,10 @@ moves:
     vfx_anchor: "r_hand_socket"
     sfx_cue: "HitMedium"
 
-  # Disjointed upward anti-air cane spire (+2.70u vertical hitbox vs +1.60u body hurtbox)
+  # Disjointed upward anti-air baton spire (+2.70u vertical hitbox vs +1.60u body hurtbox)
   - move_id: 2_hp
     numeric_id: 4009
-    display_name: "Anti-Air Cane Spire"
+    display_name: "Anti-Air Baton Spire"
     category: NORMAL
     input_motion: 2_HP
     hit_height: MID
@@ -548,7 +548,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["tithe_laser", "tithe_laser_ex", "servo_trap", "servo_trap_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+        target_move_ids: ["scanline_beam", "scanline_beam_ex", "survey_trap", "survey_trap_ex", "surge_dash_cancel", "override_l1_flashpoint", "override_l2_root_override", "override_l3_flatline"]
     hitbox_keyframes:
       - frame: 10
         boxes:
@@ -638,10 +638,10 @@ moves:
     vfx_anchor: "root_motion"
     sfx_cue: "HitLight"
 
-  # Disjointed low cane poke (+2.30u low reach vs +0.95u hilt hurtbox)
+  # Disjointed low baton poke (+2.30u low reach vs +0.95u hilt hurtbox)
   - move_id: 2_mk
     numeric_id: 4011
-    display_name: "Disjointed Low Cane Sweep"
+    display_name: "Disjointed Low Baton Sweep"
     category: NORMAL
     input_motion: 2_MK
     hit_height: LOW
@@ -667,7 +667,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["tithe_laser", "tithe_laser_ex", "servo_trap", "servo_trap_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+        target_move_ids: ["scanline_beam", "scanline_beam_ex", "survey_trap", "survey_trap_ex", "surge_dash_cancel", "override_l1_flashpoint", "override_l2_root_override", "override_l3_flatline"]
     hitbox_keyframes:
       - frame: 10
         boxes:
@@ -708,10 +708,10 @@ moves:
     vfx_anchor: "r_hand_socket"
     sfx_cue: "HitMedium"
 
-  # Disjointed long-range knockdown cane sweep (+2.60u reach vs +1.10u arm hurtbox; -13 on block)
+  # Disjointed long-range knockdown baton sweep (+2.60u reach vs +1.10u arm hurtbox; -13 on block)
   - move_id: 2_hk
     numeric_id: 4012
-    display_name: "Ferrule Drag Sweep"
+    display_name: "Telescopic Drag Sweep"
     category: NORMAL
     input_motion: 2_HK
     hit_height: LOW
@@ -822,10 +822,10 @@ moves:
     vfx_anchor: "r_hand_socket"
     sfx_cue: "HitLight"
 
-  # Disjointed horizontal air-to-air cane spear; cancels into Air Condemnation
+  # Disjointed horizontal air-to-air baton spear; cancels into Air Vector Drop
   - move_id: j_mp
     numeric_id: 4042
-    display_name: "Air Cane Spear"
+    display_name: "Air Baton Spear"
     category: NORMAL
     input_motion: J_MP
     hit_height: HIGH
@@ -851,7 +851,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["condemnation", "condemnation_ex"]
+        target_move_ids: ["vector_drop", "vector_drop_ex"]
     hitbox_keyframes:
       - frame: 8
         boxes:
@@ -876,10 +876,10 @@ moves:
     vfx_anchor: "r_hand_socket"
     sfx_cue: "HitMedium"
 
-  # Disjointed downward-angled cane jump-in
+  # Disjointed downward-angled baton jump-in
   - move_id: j_hp
     numeric_id: 4043
-    display_name: "Air Gavel Arc"
+    display_name: "Air Optic Arc"
     category: NORMAL
     input_motion: J_HP
     hit_height: HIGH
@@ -973,7 +973,7 @@ moves:
 
   - move_id: j_mk
     numeric_id: 4045
-    display_name: "Air Ledger Heel"
+    display_name: "Air Vector Heel"
     category: NORMAL
     input_motion: J_MK
     hit_height: HIGH
@@ -1018,10 +1018,10 @@ moves:
     vfx_anchor: "root_motion"
     sfx_cue: "HitMedium"
 
-  # Disjointed deep jump-in cane slash
+  # Disjointed deep jump-in baton slash
   - move_id: j_hk
     numeric_id: 4046
-    display_name: "Air Cane Scythe"
+    display_name: "Air Baton Scythe"
     category: NORMAL
     input_motion: J_HK
     hit_height: HIGH
@@ -1071,7 +1071,7 @@ moves:
   # =========================================================================
   - move_id: universal_throw
     numeric_id: 4013
-    display_name: "Inquisition Seizure"
+    display_name: "Telemetry Lock Throw"
     category: THROW
     input_motion: THROW
     hit_height: THROW
@@ -1271,7 +1271,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: true
-        target_move_ids: ["5_lp", "5_mp", "5_hp", "5_lk", "2_lp", "2_mp", "2_mk", "universal_throw", "tithe_laser", "servo_trap", "penance_l1_redline_protocol", "penance_l3_execution_rite"]
+        target_move_ids: ["5_lp", "5_mp", "5_hp", "5_lk", "2_lp", "2_mp", "2_mk", "universal_throw", "scanline_beam", "survey_trap", "override_l1_flashpoint", "override_l3_flatline"]
     hitbox_keyframes: []
     hurtbox_keyframes:
       - frame: 1
@@ -1318,7 +1318,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: true
-        target_move_ids: ["5_lp", "5_mp", "5_hp", "5_lk", "2_lp", "2_mp", "2_mk", "universal_throw", "tithe_laser", "servo_trap", "penance_l1_redline_protocol", "penance_l3_execution_rite"]
+        target_move_ids: ["5_lp", "5_mp", "5_hp", "5_lk", "2_lp", "2_mp", "2_mk", "universal_throw", "scanline_beam", "survey_trap", "override_l1_flashpoint", "override_l3_flatline"]
     hitbox_keyframes: []
     hurtbox_keyframes:
       - frame: 1
@@ -1385,14 +1385,14 @@ moves:
     sfx_cue: "BreachImpactConnect"
 
   # =========================================================================
-  # SPECIALS & OVERCLOCK (EX) SPECIALS (Zoner / Setplay Technomancer Kit)
+  # SPECIALS & OVERCLOCK (EX) SPECIALS (Zoner / Setplay Tech-Broker Kit)
   # =========================================================================
 
-  # Tithe Laser (236P): Instant-hit scanline shot fired from cane focus.
-  # High startup, full-screen horizontal reach; detonates active Servo Traps on beam intersect.
-  - move_id: tithe_laser
+  # Scanline Beam (236P): Instant-hit scanline shot fired from baton focus.
+  # High startup, full-screen horizontal reach; detonates active Survey Traps on beam intersect.
+  - move_id: scanline_beam
     numeric_id: 4020
-    display_name: "Tithe Laser"
+    display_name: "Scanline Beam"
     category: SPECIAL
     input_motion: 236_P
     hit_height: MID
@@ -1418,7 +1418,7 @@ moves:
         on_hit: true
         on_block: false
         on_whiff: false
-        target_move_ids: ["penance_l3_execution_rite"]
+        target_move_ids: ["override_l3_flatline"]
     hitbox_keyframes:
       - frame: 19
         boxes:
@@ -1443,11 +1443,11 @@ moves:
     vfx_anchor: "r_hand_socket"
     sfx_cue: "HitHeavy"
 
-  # Overclock Tithe Laser (236+2P): 2 Overclock cells, faster startup, dual-pulse full-screen beam,
-  # knockdown on hit, +2 on block, triggers immediate Servo Trap laser detonation.
-  - move_id: tithe_laser_ex
+  # Overclock Scanline Beam (236+2P): 2 Overclock cells, faster startup, dual-pulse full-screen beam,
+  # knockdown on hit, +2 on block, triggers immediate Survey Trap laser detonation.
+  - move_id: scanline_beam_ex
     numeric_id: 4023
-    display_name: "Overclock Tithe Laser"
+    display_name: "Overclock Scanline Beam"
     category: OVERCLOCK_SPECIAL
     input_motion: 236_2P
     hit_height: MID
@@ -1473,7 +1473,7 @@ moves:
         on_hit: true
         on_block: false
         on_whiff: false
-        target_move_ids: ["penance_l2_augment_override", "penance_l3_execution_rite"]
+        target_move_ids: ["override_l2_root_override", "override_l3_flatline"]
     hitbox_keyframes:
       - frame: 14
         boxes:
@@ -1504,11 +1504,11 @@ moves:
     vfx_anchor: "r_hand_socket"
     sfx_cue: "HitHeavy"
 
-  # Servo Trap (214P): Anchors a floating sensor drone at a fixed screen coordinate.
-  # Detonates automatically after a 120-frame countdown or immediately when struck by Tithe Laser.
-  - move_id: servo_trap
+  # Survey Trap (214P): Anchors a floating sensor drone at a fixed screen coordinate.
+  # Detonates automatically after a 120-frame countdown or immediately when struck by Scanline Beam.
+  - move_id: survey_trap
     numeric_id: 4021
-    display_name: "Servo Trap"
+    display_name: "Survey Trap"
     category: SPECIAL
     input_motion: 214_P
     hit_height: NONE
@@ -1547,11 +1547,11 @@ moves:
     vfx_anchor: "head_socket"
     sfx_cue: "KineticGuardHum"
 
-  # Overclock Servo Trap (214+2P): 2 Overclock cells, rapid 11f deployment with PROJECTILE
-  # invulnerability frames 1..12; anchors high-yield 120f countdown / laser-detonable Servo Trap.
-  - move_id: servo_trap_ex
+  # Overclock Survey Trap (214+2P): 2 Overclock cells, rapid 11f deployment with PROJECTILE
+  # invulnerability frames 1..12; anchors high-yield 120f countdown / laser-detonable Survey Trap.
+  - move_id: survey_trap_ex
     numeric_id: 4024
-    display_name: "Overclock Servo Trap"
+    display_name: "Overclock Survey Trap"
     category: OVERCLOCK_SPECIAL
     input_motion: 214_2P
     hit_height: NONE
@@ -1593,11 +1593,11 @@ moves:
     vfx_anchor: "head_socket"
     sfx_cue: "KineticGuardHum"
 
-  # Condemnation (Air 236K): Overhead diagonal beam angled downwards, halting aerial momentum
+  # Vector Drop (Air 236K): Overhead diagonal beam angled downwards, halting aerial momentum
   # to bait anti-airs and control jump-in spacing.
-  - move_id: condemnation
+  - move_id: vector_drop
     numeric_id: 4022
-    display_name: "Condemnation"
+    display_name: "Vector Drop"
     category: SPECIAL
     input_motion: AIR_236_K
     hit_height: HIGH
@@ -1642,11 +1642,11 @@ moves:
     vfx_anchor: "head_socket"
     sfx_cue: "HitMedium"
 
-  # Overclock Condemnation (Air 236+2K): 2 Overclock cells, faster air-stall downward diagonal beam,
-  # +2 on block, knockdown on hit, triggers laser detonation on ground Servo Traps below.
-  - move_id: condemnation_ex
+  # Overclock Vector Drop (Air 236+2K): 2 Overclock cells, faster air-stall downward diagonal beam,
+  # +2 on block, knockdown on hit, triggers laser detonation on ground Survey Traps below.
+  - move_id: vector_drop_ex
     numeric_id: 4025
-    display_name: "Overclock Condemnation"
+    display_name: "Overclock Vector Drop"
     category: OVERCLOCK_SPECIAL
     input_motion: AIR_236_2K
     hit_height: HIGH
@@ -1698,13 +1698,13 @@ moves:
     sfx_cue: "HitHeavy"
 
   # =========================================================================
-  # PENANCE SUPERS (Level 1, Level 2, Level 3 Execution Rite)
+  # OVERRIDE SUPERS (Level 1 Flashpoint, Level 2 Root Override, Level 3 Flatline)
   # =========================================================================
 
-  # Level 1 Penance Super (1000 milli-stocks): Invincible defensive reversal burst (f1..8 FULL invuln)
-  - move_id: penance_l1_redline_protocol
+  # Level 1 Override Super (1000 milli-stocks): Invincible defensive reversal burst (f1..8 FULL invuln)
+  - move_id: override_l1_flashpoint
     numeric_id: 4051
-    display_name: "Redline Protocol: Audit Surge"
+    display_name: "Flashpoint: Scanline Surge"
     category: SUPER_L1
     input_motion: 236236_P
     hit_height: MID
@@ -1752,10 +1752,10 @@ moves:
     vfx_anchor: "head_socket"
     sfx_cue: "SuperActivateL1"
 
-  # Level 2 Penance Super (2000 milli-stocks): Multi-hit full-screen servo-skull triple scanline barrage
-  - move_id: penance_l2_augment_override
+  # Level 2 Override Super (2000 milli-stocks): Multi-hit full-screen survey drone triple scanline barrage
+  - move_id: override_l2_root_override
     numeric_id: 4052
-    display_name: "Augment Override: Panopticon Array"
+    display_name: "Root Override: Drone Array"
     category: SUPER_L2
     input_motion: 214214_P
     hit_height: MID
@@ -1818,10 +1818,10 @@ moves:
     vfx_anchor: "head_socket"
     sfx_cue: "SuperActivateL2"
 
-  # Level 3 Penance Super (3000 milli-stocks): Cinematic Execution Rite (4000 base / 4500 Critical Rite <25% HP)
-  - move_id: penance_l3_execution_rite
+  # Level 3 Override Super (3000 milli-stocks): Cinematic Flatline (4000 base / 4500 Critical Flatline <25% HP)
+  - move_id: override_l3_flatline
     numeric_id: 4053
-    display_name: "Execution Rite: Foreclosure Edict"
+    display_name: "Flatline: Telemetry Lockout"
     category: SUPER_L3
     input_motion: 236236_K
     hit_height: MID

@@ -1,10 +1,10 @@
 {
   "contract_version": 1,
-  "manifest_id": "penance-audio-l0-greybox",
+  "manifest_id": "exoshell-audio-l0-greybox",
   "tier": "L0_GREYBOX",
   "fallback_tier": "L0_GREYBOX",
   "backend_hint": "godot-native-bus",
-  "bus_layout_resource": "res://buses/penance_bus_layout.tres",
+  "bus_layout_resource": "res://buses/exoshell_bus_layout.tres",
   "cues": {
     "sfx.combat.whoosh_light": { "bus": "Combat", "asset_uri": null, "fallback": "procedural_pcm" },
     "sfx.combat.whoosh_medium": { "bus": "Combat", "asset_uri": null, "fallback": "procedural_pcm" },

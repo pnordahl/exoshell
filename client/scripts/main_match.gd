@@ -1,10 +1,10 @@
 extends Node
-class_name PenanceMainMatch
+class_name ExoshellMainMatch
 
 ## Milestone M1 Unified Playable Match Controller.
-## Composes WS4 (`GreyboxArena` + `PenanceSimBridge`), WS5 (`PenanceSfxBusAdapter`),
+## Composes WS4 (`GreyboxArena` + `ExoshellSimBridge`), WS5 (`ExoshellSfxBusAdapter`),
 ## WS6 (`MatchHUD` + Training Frame Meter), WS3 (`data/fighters/*/fighter.yaml`),
-## and WS2 (`penance-netcode` live UDP P2P rollback session) into a single 60 FPS loop.
+## and WS2 (`exoshell-netcode` live UDP P2P rollback session) into a single 60 FPS loop.
 ##
 ## Strictly honors `/.agents/rules.md`:
 ## - Never mutates simulation state directly; pushes only InputMap-derived bitmasks.
@@ -23,9 +23,9 @@ const ACTION_BLOCK_LOW := 8
 
 const FIGHTER_SLUGS := {
 	1: "vex-09",
-	2: "sister-null",
+	2: "null-0",
 	3: "kiln-4",
-	4: "archivist-kane",
+	4: "optic-kane",
 }
 
 @export var p1_fighter_id: int = 1
@@ -81,7 +81,7 @@ func _parse_p2p_cli_args() -> void:
 
 func _initialize_simulation() -> void:
 	if not arena.is_live_sim_active():
-		push_warning("PenanceSimBridge GDExtension unavailable; running mock preview fallback.")
+		push_warning("ExoshellSimBridge GDExtension unavailable; running mock preview fallback.")
 		arena.load_mock_snapshot()
 		_last_snapshot = arena.latest_snapshot
 		if not _last_snapshot.is_empty():

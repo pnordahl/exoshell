@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-PENANCE — Phase 1 Rules & Determinism Auditor (WS7)
+EXOSHELL — Phase 1 Rules & Determinism Auditor (WS7)
 
 Audits repository invariants from `/.agents/rules.md`:
 1. Zero float leakage and zero banned non-deterministic APIs in

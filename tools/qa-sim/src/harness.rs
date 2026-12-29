@@ -1,16 +1,16 @@
 //! Core Phase 1 verification harness:
 //! 1. Loads real `data/fighters/{vex-09,kiln-4}/fighter.yaml` into `sim_core::FighterMoveset`
 //! 2. Tick-by-tick dual-run determinism replay (`0 desyncs` over 10,000 frames) via `step_with_movesets`
-//! 3. Forced 7-frame rollback & two-peer GGPO P2P rollback sync test (`penance-netcode`)
+//! 3. Forced 7-frame rollback & two-peer GGPO P2P rollback sync test (`exoshell-netcode`)
 //! 4. Zero-per-tick-heap-allocation proof across both `step_with_movesets` and rollback loops
 
 use std::fs;
 use std::path::Path;
 
-use penance_contracts::{Fnv1a64, SfxCueId};
-use penance_netcode::{
+use exoshell_netcode::{
     ForcedRollbackHarness, P2PSyncTestConfig, P2PSyncTestHarness, RollbackError,
 };
+use penance_contracts::{Fnv1a64, SfxCueId};
 use sim_core::{FighterMoveset, GameState, default_moveset, sim_action, step_with_movesets};
 
 use crate::scenario::phase1_match_inputs;
@@ -19,9 +19,9 @@ use crate::scenario::phase1_match_inputs;
 pub fn fighter_slug_to_id(slug: &str) -> u32 {
     match slug {
         "vex-09" => 1,
-        "sister-null" => 2,
+        "null-0" => 2,
         "kiln-4" => 3,
-        "archivist-kane" => 4,
+        "optic-kane" => 4,
         _ => 1,
     }
 }
@@ -78,7 +78,7 @@ pub struct DualRunReport {
     pub first_desync_frame: Option<u64>,
     /// Heap allocations observed during the isolated `step_with_movesets` + snapshot loop.
     pub tick_heap_allocs: usize,
-    /// Rounds played across the replay (auto-advancing on KO/timeout while persisting Penance).
+    /// Rounds played across the replay (auto-advancing on KO/timeout while persisting EXOSHELL).
     pub rounds_played: u32,
     /// Total SFX events emitted across the match.
     pub total_sfx_events: u64,
@@ -94,7 +94,7 @@ pub struct DualRunReport {
     pub active_hitbox_frames: u64,
     /// Total throw connects/techs observed via SFX cues.
     pub throw_events: u64,
-    /// Total Penance Super activations (L1/L2/L3) observed via SFX cues.
+    /// Total Override Super activations (L1/L2/L3) observed via SFX cues.
     pub super_activations: u64,
 }
 
@@ -276,7 +276,7 @@ pub struct RollbackSyncReport {
     pub p2p_rollback_heap_allocs: usize,
 }
 
-/// Run the full `penance-netcode` rollback sync verification suite against `sim-core`:
+/// Run the full `exoshell-netcode` rollback sync verification suite against `sim-core`:
 ///
 /// 1. `ForcedRollbackHarness::new(initial_state, rollback_depth)`: forces a full
 ///    `rollback_depth`-frame restore & fast-forward on every eligible frame across `frames`
@@ -319,7 +319,7 @@ where
     let mut p2p_harness = P2PSyncTestHarness::new(initial_state, p2p_cfg)?;
     p2p_harness.synchronize()?;
 
-    let mut p2p_result: Option<Result<penance_netcode::SyncTestReport, RollbackError>> = None;
+    let mut p2p_result: Option<Result<exoshell_netcode::SyncTestReport, RollbackError>> = None;
     let p2p_rollback_heap_allocs = measure_allocs(&mut || {
         p2p_result = Some(p2p_harness.run_frames(frames, |f| phase1_match_inputs(f, seed)));
     });

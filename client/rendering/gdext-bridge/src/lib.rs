@@ -13,29 +13,30 @@ pub mod telemetry;
 
 use std::net::SocketAddr;
 
+use exoshell_netcode::{
+    P2PSession, RollbackError, SessionConfig, SessionState, SessionStats, UdpPeerSocket,
+};
 use godot::prelude::*;
 use penance_contracts::{
     BoxBounds, CameraImpulse, FighterSnapshot, FrameSnapshot, InputPacket, SfxEvent, Vec2Fixed,
     VfxEvent,
-};
-use penance_netcode::{
-    P2PSession, RollbackError, SessionConfig, SessionState, SessionStats, UdpPeerSocket,
 };
 use sim_core::{FighterMoveset, GameState, default_moveset, step_with_movesets};
 use telemetry::{
     CameraTraumaSummary, SuperCameraHook, WorldRect, action_name, active_camera_impulses_slice,
     active_hitboxes_slice, active_hurtboxes_slice, active_sfx_events_slice,
     active_vfx_events_slice, bps_to_norm, clamp_player_index, detect_super_camera_hook,
-    facing_name, facing_sign, fighter_slug, fixed_to_world, hp_ratio, is_critical_rite_vitality,
-    is_system_lockout, overclock_millicells_to_cells, penance_millistocks_to_stocks, sfx_cue_name,
-    summarize_camera_impulses, vec2_fixed_to_world, vfx_effect_name,
+    facing_name, facing_sign, fighter_slug, fixed_to_world, hp_ratio,
+    is_critical_flatline_vitality, is_system_lockout, overclock_millicells_to_cells,
+    override_millistocks_to_stocks, sfx_cue_name, summarize_camera_impulses, vec2_fixed_to_world,
+    vfx_effect_name,
 };
 
-struct PenanceExtension;
+struct ExoshellExtension;
 
 #[allow(unsafe_code)]
 #[gdextension]
-unsafe impl ExtensionLibrary for PenanceExtension {}
+unsafe impl ExtensionLibrary for ExoshellExtension {}
 
 /// Pure-Rust presentation bridge core testable without a running Godot engine.
 ///
@@ -272,17 +273,17 @@ impl SimBridgeCore {
         summarize_camera_impulses(&self.latest_snapshot)
     }
 
-    /// Derive the read-only super-freeze / L3 Execution Rite camera hook from the latest snapshot.
+    /// Derive the read-only super-freeze / L3 Flatline camera hook from the latest snapshot.
     #[inline]
     pub fn super_camera_hook(&self) -> SuperCameraHook {
         detect_super_camera_hook(&self.latest_snapshot)
     }
 
-    /// Returns `true` when fighter vitality is at or below 25% (Critical Rite threshold).
+    /// Returns `true` when fighter vitality is at or below 25% (Critical Flatline threshold).
     #[inline]
-    pub fn is_critical_rite_eligible(&self, player_index: i64) -> bool {
+    pub fn is_critical_flatline_eligible(&self, player_index: i64) -> bool {
         let f = self.fighter(player_index);
-        is_critical_rite_vitality(f.hp, f.max_hp)
+        is_critical_flatline_vitality(f.hp, f.max_hp)
     }
 
     /// Returns `true` when either fighter currently has logical hit-stop freeze frames remaining.
@@ -299,14 +300,14 @@ impl SimBridgeCore {
 /// immutable snapshot metrics; they never mutate simulation state directly.
 #[derive(GodotClass)]
 #[class(base=Node)]
-pub struct PenanceSimBridge {
+pub struct ExoshellSimBridge {
     core: SimBridgeCore,
     #[base]
     base: Base<Node>,
 }
 
 #[godot_api]
-impl INode for PenanceSimBridge {
+impl INode for ExoshellSimBridge {
     fn init(base: Base<Node>) -> Self {
         Self {
             core: SimBridgeCore::new(1, 3),
@@ -316,8 +317,8 @@ impl INode for PenanceSimBridge {
 }
 
 #[godot_api]
-impl PenanceSimBridge {
-    /// Reset the simulation to a fresh match (`1`=Vex-09, `2`=Sister Null, `3`=Kiln-4, `4`=Archivist Kane).
+impl ExoshellSimBridge {
+    /// Reset the simulation to a fresh match (`1`=Vex-09, `2`=NULL-0, `3`=Kiln-4, `4`=OPTIC KANE).
     #[func]
     pub fn reset_match(&mut self, p1_fighter_id: i64, p2_fighter_id: i64) {
         self.core
@@ -577,16 +578,16 @@ impl PenanceSimBridge {
         overclock_millicells_to_cells(self.core.fighter(player_index).overclock_millicells)
     }
 
-    /// Return fighter Penance Super Gauge in milli-stocks (`0..=3000`).
+    /// Return fighter Override Super Gauge in milli-stocks (`0..=3000`).
     #[func]
-    pub fn get_fighter_penance_millistocks(&self, player_index: i64) -> i64 {
+    pub fn get_fighter_override_millistocks(&self, player_index: i64) -> i64 {
         i64::from(self.core.fighter(player_index).penance_millistocks)
     }
 
-    /// Return fighter Penance Super Gauge in stock units (`0.0..=3.0`).
+    /// Return fighter Override Super Gauge in stock units (`0.0..=3.0`).
     #[func]
-    pub fn get_fighter_penance_stocks(&self, player_index: i64) -> f32 {
-        penance_millistocks_to_stocks(self.core.fighter(player_index).penance_millistocks)
+    pub fn get_fighter_override_stocks(&self, player_index: i64) -> f32 {
+        override_millistocks_to_stocks(self.core.fighter(player_index).penance_millistocks)
     }
 
     /// Return `true` when fighter is currently in Thermal Meltdown.
@@ -712,25 +713,25 @@ impl PenanceSimBridge {
         Vector2::new(x, y)
     }
 
-    /// Return super-freeze level (`0` none, `1` L1, `2` L2, `3` L3 Execution Rite) from the latest immutable snapshot.
+    /// Return super-freeze level (`0` none, `1` L1, `2` L2, `3` L3 Flatline) from the latest immutable snapshot.
     #[func]
     pub fn get_super_freeze_level(&self) -> i64 {
         i64::from(self.core.super_camera_hook().super_level)
     }
 
-    /// Return `true` when a Level 3 Execution Rite camera sequence is triggered on the latest tick.
+    /// Return `true` when a Level 3 Flatline camera sequence is triggered on the latest tick.
     #[func]
-    pub fn is_execution_rite_triggered(&self) -> bool {
-        self.core.super_camera_hook().is_execution_rite
+    pub fn is_flatline_triggered(&self) -> bool {
+        self.core.super_camera_hook().is_flatline
     }
 
-    /// Return `true` when fighter vitality is at or below 25% (Critical Rite escalation eligible).
+    /// Return `true` when fighter vitality is at or below 25% (Critical Flatline escalation eligible).
     #[func]
-    pub fn is_critical_rite_eligible(&self, player_index: i64) -> bool {
-        self.core.is_critical_rite_eligible(player_index)
+    pub fn is_critical_flatline_eligible(&self, player_index: i64) -> bool {
+        self.core.is_critical_flatline_eligible(player_index)
     }
 
-    /// Return the read-only super-freeze / L3 Execution Rite camera hook dictionary for the latest tick.
+    /// Return the read-only super-freeze / L3 Flatline camera hook dictionary for the latest tick.
     #[func]
     pub fn get_super_camera_hook(&self) -> VarDictionary {
         super_camera_hook_to_dict(self.core.super_camera_hook())
@@ -793,6 +794,7 @@ fn fighter_to_dict(f: &FighterSnapshot) -> VarDictionary {
     let _ = d.insert("hitstop_remaining", i64::from(f.hitstop_remaining));
     let _ = d.insert("overclock_millicells", i64::from(f.overclock_millicells));
     let _ = d.insert("penance_millistocks", i64::from(f.penance_millistocks));
+    let _ = d.insert("override_millistocks", i64::from(f.penance_millistocks));
     let _ = d.insert("meltdown_timer", i64::from(f.meltdown_timer));
     let _ = d.insert("hp", i64::from(f.hp));
     let _ = d.insert("max_hp", i64::from(f.max_hp));
@@ -868,8 +870,8 @@ fn super_camera_hook_to_dict(hook: SuperCameraHook) -> VarDictionary {
     let mut d = VarDictionary::new();
     let _ = d.insert("active", hook.active);
     let _ = d.insert("super_level", i64::from(hook.super_level));
-    let _ = d.insert("is_execution_rite", hook.is_execution_rite);
-    let _ = d.insert("is_critical_rite", hook.is_critical_rite);
+    let _ = d.insert("is_flatline", hook.is_flatline);
+    let _ = d.insert("is_critical_flatline", hook.is_critical_flatline);
     let _ = d.insert("attacker_slot", i64::from(hook.attacker_slot));
     let _ = d.insert(
         "attacker_position_world",
@@ -1039,7 +1041,7 @@ mod tests {
         assert_eq!(core.fighter(0).fighter_id, 1);
         assert_eq!(core.fighter(1).fighter_id, 3);
         assert_eq!(core.fighter(42).fighter_id, 3);
-        assert!(!core.is_critical_rite_eligible(0));
+        assert!(!core.is_critical_flatline_eligible(0));
         assert!(!core.super_camera_hook().active);
     }
 

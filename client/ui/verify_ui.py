@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""PENANCE WS6 UI Verification & Day-1 Console-Readiness Auditor.
+"""EXOSHELL WS6 UI Verification & Day-1 Console-Readiness Auditor.
 
 Validates `/client/ui/` without requiring a live Godot editor binary:
 1. Parses `scenes/match_hud.tscn` and validates header load_steps, ext_resources,
@@ -327,8 +327,8 @@ def verify_phase1_hud_structure(nodes: Dict[str, SceneNode]) -> List[str]:
         "CalloutsLayer/P2CombatTelemetry/P2ComboLabel",
         "CalloutsLayer/P2CombatTelemetry/P2CalloutLabel",
         "CalloutsLayer/MatchStatusBanner",
-        "BottomPenanceRow/P1PenancePanel/P1PenanceVBox/P1PenancePartialBar",
-        "BottomPenanceRow/P2PenancePanel/P2PenanceVBox/P2PenancePartialBar",
+        "BottomOverrideRow/P1OverridePanel/P1OverrideVBox/P1OverridePartialBar",
+        "BottomOverrideRow/P2OverridePanel/P2OverrideVBox/P2OverridePartialBar",
         "TrainingFrameMeter/MeterVBox/FrameMeterStrip",
         "PauseMenuOverlay/PauseMenuCenter/PauseMenuPanel/PauseVBox/ResumeButton",
         "PauseMenuOverlay/PauseMenuCenter/PauseMenuPanel/PauseVBox/PauseQuitButton",
@@ -337,9 +337,9 @@ def verify_phase1_hud_structure(nodes: Dict[str, SceneNode]) -> List[str]:
         for c in range(6):
             required_nodes.append(f"TopBar/{p}Panel/{p}OverclockSection/{p}OverclockCells/Cell{c}")
         for s in range(3):
-            required_nodes.append(f"BottomPenanceRow/{p}PenancePanel/{p}PenanceVBox/{p}PenanceStocks/Stock{s}")
+            required_nodes.append(f"BottomOverrideRow/{p}OverridePanel/{p}OverrideVBox/{p}OverrideStocks/Stock{s}")
         for lv in ("Lv1ReadyLabel", "Lv2ReadyLabel", "Lv3ReadyLabel"):
-            required_nodes.append(f"BottomPenanceRow/{p}PenancePanel/{p}PenanceVBox/{p}PenanceLevelRow/{lv}")
+            required_nodes.append(f"BottomOverrideRow/{p}OverridePanel/{p}OverrideVBox/{p}OverrideLevelRow/{lv}")
 
     for path in required_nodes:
         if path not in nodes:
@@ -380,9 +380,9 @@ def verify_project_and_mock() -> List[str]:
         if int(fighters[0]["overclock_millicells"]) // 1000 != 4:
             errors.append("sample_frame_snapshot.json: expected P1 4 full Overclock cells")
         if int(fighters[0]["penance_millistocks"]) // 1000 != 1:
-            errors.append("sample_frame_snapshot.json: expected P1 1 full Penance stock (LV1 ready)")
+            errors.append("sample_frame_snapshot.json: expected P1 1 full Override stock (LV1 ready)")
         if int(fighters[1]["penance_millistocks"]) // 1000 != 2:
-            errors.append("sample_frame_snapshot.json: expected P2 2 full Penance stocks (LV2 ready)")
+            errors.append("sample_frame_snapshot.json: expected P2 2 full Override stocks (LV2 ready)")
 
     return errors
 
@@ -404,12 +404,12 @@ def main() -> int:
     all_errors.extend(project_errors)
 
     if all_errors:
-        print("PENANCE WS6 UI Verification FAILED:")
+        print("EXOSHELL WS6 UI Verification FAILED:")
         for err in all_errors:
             print(f"  [ERROR] {err}")
         return 1
 
-    print("PENANCE WS6 UI Verification PASSED:")
+    print("EXOSHELL WS6 UI Verification PASSED:")
     print(f"  - Scene: {SCENE_PATH.relative_to(REPO_ROOT)} (load_steps={load_steps}, ext={len(ext_res)}, sub={len(sub_res)}, nodes={len(nodes)})")
     print(f"  - Gamepad Focus Navigation: {interactive_count}/{interactive_count} interactive Controls define all 4 explicit focus_neighbor_* paths & are reachable")
     print("  - Unified InputMap Audit: 0 raw mouse polling calls, 0 hardcoded keyboard scancodes")

@@ -1,4 +1,4 @@
-# KILN-4 "The Furnace" — Heavy Grappler / Juggernaut (Phase 1 Complete Greybox Definition)
+# KILN-4 — Heavy Grappler / Salvage Exo-Frame (EXOSHELL Complete Moveset Definition)
 # Pure Q16.16 fixed-point integer coordinates (1.0 world unit = 65536).
 # Standing body: hurtbox 1.20w x 2.20h (78643 x 144179), pushbox 1.10w x 2.10h (72090 x 137625).
 # Crouching body: hurtbox 1.30w x 1.40h (85197 x 91750), pushbox 1.10w x 1.30h (72090 x 85197).
@@ -6,7 +6,7 @@
 contract_version: 1
 fighter_id: kiln-4
 numeric_id: 3
-display_name: "KILN-4 \"The Furnace\""
+display_name: "KILN-4"
 archetype: "Heavy Grappler"
 max_hp: 11500
 forward_walk_fixed: 2097
@@ -20,7 +20,7 @@ moves:
 
   - move_id: 5_lp
     numeric_id: 3001
-    display_name: "Furnace Knuckle"
+    display_name: "Hydraulic Knuckle"
     category: NORMAL
     input_motion: 5_LP
     hit_height: HIGH
@@ -46,7 +46,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["5_lp", "2_lp", "vapor_lariat", "vapor_lariat_ex", "slag_belch", "slag_belch_ex", "surge_dash_cancel", "super_l1_redline_boiler", "super_l2_furnace_overdrive"]
+        target_move_ids: ["5_lp", "2_lp", "vapor_lariat", "vapor_lariat_ex", "thermal_vent", "thermal_vent_ex", "surge_dash_cancel", "override_l1_flashpoint", "override_l2_root_override"]
     hitbox_keyframes:
       - frame: 6
         boxes:
@@ -85,7 +85,7 @@ moves:
 
   - move_id: 5_mp
     numeric_id: 3002
-    display_name: "Anvil Chop"
+    display_name: "Frame Chop"
     category: NORMAL
     input_motion: 5_MP
     hit_height: MID
@@ -111,7 +111,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["vapor_lariat", "vapor_lariat_ex", "slag_belch", "slag_belch_ex", "surge_dash_cancel", "super_l1_redline_boiler", "super_l2_furnace_overdrive"]
+        target_move_ids: ["vapor_lariat", "vapor_lariat_ex", "thermal_vent", "thermal_vent_ex", "surge_dash_cancel", "override_l1_flashpoint", "override_l2_root_override"]
     hitbox_keyframes:
       - frame: 9
         boxes:
@@ -148,10 +148,10 @@ moves:
     vfx_anchor: "r_hand_socket"
     sfx_cue: "HitMedium"
 
-  # Armored Poke: Crucible Haymaker — 1 hit of upper-body strike armor on frames 5..15
+  # Armored Poke: Tonnage Haymaker — 1 hit of upper-body strike armor on frames 5..15
   - move_id: 5_hp
     numeric_id: 3003
-    display_name: "Crucible Haymaker"
+    display_name: "Tonnage Haymaker"
     category: NORMAL
     input_motion: 5_HP
     hit_height: MID
@@ -177,7 +177,7 @@ moves:
         on_hit: true
         on_block: false
         on_whiff: false
-        target_move_ids: ["surge_dash_cancel", "super_l1_redline_boiler", "super_l2_furnace_overdrive"]
+        target_move_ids: ["surge_dash_cancel", "override_l1_flashpoint", "override_l2_root_override"]
     hitbox_keyframes:
       - frame: 16
         boxes:
@@ -222,7 +222,7 @@ moves:
 
   - move_id: 5_lk
     numeric_id: 3004
-    display_name: "Rivet Tap"
+    display_name: "Chassis Tap"
     category: NORMAL
     input_motion: 5_LK
     hit_height: LOW
@@ -248,7 +248,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["vapor_lariat", "vapor_lariat_ex", "slag_belch", "slag_belch_ex", "surge_dash_cancel", "super_l1_redline_boiler"]
+        target_move_ids: ["vapor_lariat", "vapor_lariat_ex", "thermal_vent", "thermal_vent_ex", "surge_dash_cancel", "override_l1_flashpoint"]
     hitbox_keyframes:
       - frame: 6
         boxes:
@@ -287,7 +287,7 @@ moves:
 
   - move_id: 5_mk
     numeric_id: 3005
-    display_name: "Foundry Knee"
+    display_name: "Piston Knee"
     category: NORMAL
     input_motion: 5_MK
     hit_height: MID
@@ -313,7 +313,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["slag_belch", "slag_belch_ex", "vapor_lariat", "vapor_lariat_ex", "surge_dash_cancel", "super_l1_redline_boiler", "super_l2_furnace_overdrive"]
+        target_move_ids: ["thermal_vent", "thermal_vent_ex", "vapor_lariat", "vapor_lariat_ex", "surge_dash_cancel", "override_l1_flashpoint", "override_l2_root_override"]
     hitbox_keyframes:
       - frame: 10
         boxes:
@@ -350,10 +350,10 @@ moves:
     vfx_anchor: "root_motion"
     sfx_cue: "HitMedium"
 
-  # Armored Poke: Slag Boot — 1 hit of strike armor on frames 5..14; huge reach, whiffs on crouchers if mistimed
+  # Armored Poke: Salvage Boot — 1 hit of strike armor on frames 5..14; huge reach, whiffs on crouchers if mistimed
   - move_id: 5_hk
     numeric_id: 3006
-    display_name: "Slag Boot"
+    display_name: "Salvage Boot"
     category: NORMAL
     input_motion: 5_HK
     hit_height: HIGH
@@ -379,7 +379,7 @@ moves:
         on_hit: true
         on_block: false
         on_whiff: false
-        target_move_ids: ["super_l1_redline_boiler", "super_l2_furnace_overdrive"]
+        target_move_ids: ["override_l1_flashpoint", "override_l2_root_override"]
     hitbox_keyframes:
       - frame: 15
         boxes:
@@ -454,7 +454,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["2_lp", "5_lp", "vapor_lariat", "vapor_lariat_ex", "slag_belch", "slag_belch_ex", "surge_dash_cancel", "super_l1_redline_boiler"]
+        target_move_ids: ["2_lp", "5_lp", "vapor_lariat", "vapor_lariat_ex", "thermal_vent", "thermal_vent_ex", "surge_dash_cancel", "override_l1_flashpoint"]
     hitbox_keyframes:
       - frame: 6
         boxes:
@@ -493,7 +493,7 @@ moves:
 
   - move_id: 2_mp
     numeric_id: 3008
-    display_name: "Slag Hammer"
+    display_name: "Servo Hammer"
     category: NORMAL
     input_motion: 2_MP
     hit_height: MID
@@ -519,7 +519,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["slag_belch", "slag_belch_ex", "vapor_lariat", "vapor_lariat_ex", "surge_dash_cancel", "super_l1_redline_boiler", "super_l2_furnace_overdrive"]
+        target_move_ids: ["thermal_vent", "thermal_vent_ex", "vapor_lariat", "vapor_lariat_ex", "surge_dash_cancel", "override_l1_flashpoint", "override_l2_root_override"]
     hitbox_keyframes:
       - frame: 9
         boxes:
@@ -558,7 +558,7 @@ moves:
 
   - move_id: 2_hp
     numeric_id: 3009
-    display_name: "Smelter Uppercut"
+    display_name: "Hydraulic Uppercut"
     category: NORMAL
     input_motion: 2_HP
     hit_height: MID
@@ -584,7 +584,7 @@ moves:
         on_hit: true
         on_block: false
         on_whiff: false
-        target_move_ids: ["vapor_lariat", "vapor_lariat_ex", "super_l1_redline_boiler", "super_l2_furnace_overdrive"]
+        target_move_ids: ["vapor_lariat", "vapor_lariat_ex", "override_l1_flashpoint", "override_l2_root_override"]
     hitbox_keyframes:
       - frame: 12
         boxes:
@@ -623,7 +623,7 @@ moves:
 
   - move_id: 2_lk
     numeric_id: 3010
-    display_name: "Ash Scrape"
+    display_name: "Tread Scrape"
     category: NORMAL
     input_motion: 2_LK
     hit_height: LOW
@@ -688,7 +688,7 @@ moves:
 
   - move_id: 2_mk
     numeric_id: 3011
-    display_name: "Cinder Stomp"
+    display_name: "Pneumatic Stomp"
     category: NORMAL
     input_motion: 2_MK
     hit_height: LOW
@@ -714,7 +714,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["slag_belch", "slag_belch_ex", "surge_dash_cancel", "super_l1_redline_boiler", "super_l2_furnace_overdrive"]
+        target_move_ids: ["thermal_vent", "thermal_vent_ex", "surge_dash_cancel", "override_l1_flashpoint", "override_l2_root_override"]
     hitbox_keyframes:
       - frame: 11
         boxes:
@@ -753,7 +753,7 @@ moves:
 
   - move_id: 2_hk
     numeric_id: 3012
-    display_name: "Iron Sweep"
+    display_name: "Titanium Sweep"
     category: NORMAL
     input_motion: 2_HK
     hit_height: LOW
@@ -816,7 +816,7 @@ moves:
 
   - move_id: j_lp
     numeric_id: 3013
-    display_name: "Air Rivet Punch"
+    display_name: "Air Actuator Jab"
     category: NORMAL
     input_motion: J_LP
     hit_height: HIGH
@@ -863,7 +863,7 @@ moves:
 
   - move_id: j_mp
     numeric_id: 3014
-    display_name: "Air Iron Elbow"
+    display_name: "Air Composite Elbow"
     category: NORMAL
     input_motion: J_MP
     hit_height: HIGH
@@ -910,7 +910,7 @@ moves:
 
   - move_id: j_hp
     numeric_id: 3015
-    display_name: "Air Furnace Hammer"
+    display_name: "Air Salvage Hammer"
     category: NORMAL
     input_motion: J_HP
     hit_height: HIGH
@@ -1004,7 +1004,7 @@ moves:
 
   - move_id: j_mk
     numeric_id: 3017
-    display_name: "Air Smelter Dropkick"
+    display_name: "Air Hydraulic Dropkick"
     category: NORMAL
     input_motion: J_MK
     hit_height: HIGH
@@ -1051,7 +1051,7 @@ moves:
 
   - move_id: j_hk
     numeric_id: 3018
-    display_name: "Crucible Body Splash"
+    display_name: "Tonnage Body Splash"
     category: NORMAL
     input_motion: J_HK
     hit_height: HIGH
@@ -1102,7 +1102,7 @@ moves:
 
   - move_id: universal_throw
     numeric_id: 3040
-    display_name: "Furnace Heave"
+    display_name: "Exo-Frame Heave"
     category: THROW
     input_motion: THROW
     hit_height: THROW
@@ -1659,7 +1659,7 @@ moves:
         on_hit: true
         on_block: false
         on_whiff: false
-        target_move_ids: ["super_l2_furnace_overdrive"]
+        target_move_ids: ["override_l2_root_override"]
     hitbox_keyframes:
       - frame: 15
         boxes:
@@ -1731,7 +1731,7 @@ moves:
         on_hit: true
         on_block: false
         on_whiff: false
-        target_move_ids: ["super_l2_furnace_overdrive"]
+        target_move_ids: ["override_l2_root_override"]
     hitbox_keyframes:
       - frame: 10
         boxes:
@@ -1762,10 +1762,10 @@ moves:
     vfx_anchor: "l_hand_socket"
     sfx_cue: "HitHeavy"
 
-  # Slag Belch (236P): Short-mid molten exhaust blast; incinerates projectiles & leaves 45f molten ground hazard
-  - move_id: slag_belch
+  # Thermal Vent (236P): Short-mid superheated exhaust blast; incinerates projectiles & leaves 45f ground heat distortion
+  - move_id: thermal_vent
     numeric_id: 3022
-    display_name: "Slag Belch"
+    display_name: "Thermal Vent"
     category: SPECIAL
     input_motion: 236_P
     hit_height: MID
@@ -1791,7 +1791,7 @@ moves:
         on_hit: true
         on_block: false
         on_whiff: false
-        target_move_ids: ["super_l2_furnace_overdrive"]
+        target_move_ids: ["override_l2_root_override"]
     hitbox_keyframes:
       - frame: 17
         boxes:
@@ -1821,10 +1821,10 @@ moves:
     vfx_anchor: "head_socket"
     sfx_cue: "HitHeavy"
 
-  # Overclock Slag Belch (236+2P): 2 Overclock cells, PROJECTILE invuln frames 1..20, +2 on block for point-blank grab pressure
-  - move_id: slag_belch_ex
+  # Overclock Thermal Vent (236+2P): 2 Overclock cells, PROJECTILE invuln frames 1..20, +2 on block for point-blank grab pressure
+  - move_id: thermal_vent_ex
     numeric_id: 3026
-    display_name: "Overclock Slag Belch"
+    display_name: "Overclock Thermal Vent"
     category: OVERCLOCK_SPECIAL
     input_motion: 236_2P
     hit_height: MID
@@ -1878,13 +1878,13 @@ moves:
     sfx_cue: "HitHeavy"
 
   # =========================================================================
-  # PENANCE SUPERS (LEVEL 1 / LEVEL 2 / LEVEL 3)
+  # OVERRIDE SUPERS (LEVEL 1 FLASHPOINT / LEVEL 2 ROOT OVERRIDE / LEVEL 3 FLATLINE)
   # =========================================================================
 
-  # Level 1 Penance Super (1000 milli-stocks): Invincible defensive reversal & anti-air burst (~2,000+ dmg)
-  - move_id: super_l1_redline_boiler
+  # Level 1 Override Super (1000 milli-stocks): Invincible defensive reversal & anti-air burst (~2,000+ dmg)
+  - move_id: override_l1_flashpoint
     numeric_id: 3030
-    display_name: "Redline Protocol: Boiler Detonation"
+    display_name: "Flashpoint: Thermal Purge"
     category: SUPER_L1
     input_motion: 236236_P
     hit_height: MID
@@ -1932,10 +1932,10 @@ moves:
     vfx_anchor: "head_socket"
     sfx_cue: "SuperActivateL1"
 
-  # Level 2 Penance Super (2000 milli-stocks): Advancing 3-hit-armored molten juggernaut charge (armor frames 4..18, FULL invuln 1..8, PROJECTILE invuln 9..22)
-  - move_id: super_l2_furnace_overdrive
+  # Level 2 Override Super (2000 milli-stocks): Advancing 3-hit-armored armored exo-frame charge (armor frames 4..18, FULL invuln 1..8, PROJECTILE invuln 9..22)
+  - move_id: override_l2_root_override
     numeric_id: 3031
-    display_name: "Augment Override: Slag Juggernaut"
+    display_name: "Root Override: Max-Load Frame"
     category: SUPER_L2
     input_motion: 236236_K
     hit_height: MID
@@ -1998,10 +1998,10 @@ moves:
     vfx_anchor: "r_hand_socket"
     sfx_cue: "SuperActivateL2"
 
-  # Level 3 Penance Super (3000 milli-stocks): Unblockable cinematic command grab; 4200 base dmg (escalates to 4500 Critical Rite below 25% HP)
-  - move_id: super_l3_crucible_rite
+  # Level 3 Override Super (3000 milli-stocks): Unblockable cinematic command grab; 4200 base dmg (escalates to 4500 Critical Flatline below 25% HP)
+  - move_id: override_l3_flatline
     numeric_id: 3032
-    display_name: "Execution Rite: Crucible Interment"
+    display_name: "Flatline: Core Compression"
     category: SUPER_L3
     input_motion: 214214_P
     hit_height: THROW

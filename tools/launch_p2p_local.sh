@@ -23,7 +23,7 @@ PORT_P1="${1:-7000}"
 PORT_P2="${2:-7001}"
 INPUT_DELAY="${3:-1}"
 
-echo "Launching PENANCE M1 Local UDP Rollback Test:"
+echo "Launching EXOSHELL M1 Local UDP Rollback Test:"
 echo "  P1 (VEX-09): 127.0.0.1:${PORT_P1} -> 127.0.0.1:${PORT_P2} (delay=${INPUT_DELAY}f)"
 echo "  P2 (KILN-4): 127.0.0.1:${PORT_P2} -> 127.0.0.1:${PORT_P1} (delay=${INPUT_DELAY}f)"
 

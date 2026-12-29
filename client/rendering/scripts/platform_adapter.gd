@@ -1,5 +1,5 @@
 extends RefCounted
-class_name PenancePlatformAdapter
+class_name ExoshellPlatformAdapter
 
 ## Day-1 Console-Readiness Platform Adapter Interface (`WS4`).
 ## Isolates profiles, cloud saves, achievements, and online lobbies so PS5,

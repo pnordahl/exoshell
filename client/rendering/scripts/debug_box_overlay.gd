@@ -1,5 +1,5 @@
 extends Node3D
-class_name PenanceDebugBoxOverlay
+class_name ExoshellDebugBoxOverlay
 
 ## WS4 Live Toggleable Debug Box Overlay Renderer.
 ## Renders Q16.16 simulation bounding boxes converted cleanly into Godot 3D world space:

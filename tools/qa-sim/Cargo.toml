@@ -4,7 +4,7 @@ version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish = false
-description = "Headless deterministic simulation runner, rollback sync harness, and zero-allocation verifier for PENANCE (WS7)."
+description = "Headless deterministic simulation runner, rollback sync harness, and zero-allocation verifier for EXOSHELL (WS7)."
 
 [lib]
 name = "qa_sim"
@@ -16,5 +16,5 @@ path = "src/main.rs"
 
 [dependencies]
 penance-contracts = { path = "../../contracts/penance-contracts" }
-penance-netcode = { path = "../../packages/netcode" }
+exoshell-netcode = { path = "../../packages/netcode" }
 sim-core = { path = "../../packages/sim-core" }

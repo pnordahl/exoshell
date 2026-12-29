@@ -1,11 +1,11 @@
 //! Deterministic tiered CPU behavior trees (`Rookie` through `Grandmaster`) for `WS7`.
 //!
-//! Strictly adheres to PENANCE determinism rules:
+//! Strictly adheres to EXOSHELL determinism rules:
 //! - Zero floating-point arithmetic (`#![deny(clippy::float_arithmetic)]`)
 //! - Zero OS entropy or wall-clock access (pure SplitMix64 seeded PRNG)
 //! - Zero per-tick heap allocations (`CpuAgent` is a flat `Copy` struct)
 //! - Archetype-aware tactical branches for all 4 vertical-slice fighters
-//!   (`vex-09`, `sister-null`, `kiln-4`, `archivist-kane`)
+//!   (`vex-09`, `null-0`, `kiln-4`, `optic-kane`)
 
 use penance_contracts::{
     FIXED_ONE, FacingDirection, Fnv1a64, InputPacket, MAX_FIGHTERS, OVERCLOCK_CELL_MILLI,
@@ -35,12 +35,12 @@ pub enum CpuTier {
     /// Entry-level CPU: slow reactions, minimal blocking, no anti-airs/techs/cancels.
     Rookie = 0,
     /// Developing CPU: basic guard, occasional specials and L1 supers, simple spacing.
-    Acolyte = 1,
+    Operator = 1,
     /// Intermediate CPU: solid defense, anti-airs, throw techs, basic cancels & Overclock.
     Veteran = 2,
     /// Advanced CPU: fast reactions, frame traps, whiff punishes, Perfect Deflect, safe meter use.
     Master = 3,
-    /// Tournament-caliber CPU: frame-sharp defense, optimal spacing, Critical Rite, Corner Meltdown Breach.
+    /// Tournament-caliber CPU: frame-sharp defense, optimal spacing, Critical Flatline, Corner Meltdown Breach.
     Grandmaster = 4,
 }
 
@@ -48,7 +48,7 @@ impl CpuTier {
     /// Complete ordered progression from `Rookie` to `Grandmaster`.
     pub const ALL: &'static [Self] = &[
         Self::Rookie,
-        Self::Acolyte,
+        Self::Operator,
         Self::Veteran,
         Self::Master,
         Self::Grandmaster,
@@ -59,18 +59,18 @@ impl CpuTier {
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::Rookie => "rookie",
-            Self::Acolyte => "acolyte",
+            Self::Operator => "operator",
             Self::Veteran => "veteran",
             Self::Master => "master",
             Self::Grandmaster => "grandmaster",
         }
     }
 
-    /// Parse a tier name (case-insensitive; accepts `"initiate"` as an alias for `Acolyte`).
+    /// Parse a tier name (case-insensitive; accepts `"initiate"` as an alias for `Operator`).
     pub fn parse_str(raw: &str) -> Option<Self> {
         match raw.trim().to_ascii_lowercase().as_str() {
             "rookie" | "0" => Some(Self::Rookie),
-            "acolyte" | "initiate" | "1" => Some(Self::Acolyte),
+            "operator" | "initiate" | "1" => Some(Self::Operator),
             "veteran" | "2" => Some(Self::Veteran),
             "master" | "3" => Some(Self::Master),
             "grandmaster" | "gm" | "4" => Some(Self::Grandmaster),
@@ -99,7 +99,7 @@ impl CpuTier {
                 idle_hesitation_bps: 4_200,
                 min_overclock_reserve: 6_000,
             },
-            Self::Acolyte => TierProfile {
+            Self::Operator => TierProfile {
                 reaction_delay_frames: 12,
                 guard_rate_bps: 4_800,
                 high_low_accuracy_bps: 5_500,
@@ -196,7 +196,7 @@ pub struct TierProfile {
     pub throw_rate_bps: u16,
     /// Probability (bps) of spending Overclock cells (EX, Surge Dash, Breach Impact).
     pub overclock_spend_bps: u16,
-    /// Probability (bps) of spending stocked Penance Super meters (L1/L2/L3).
+    /// Probability (bps) of spending stocked Override Super meters (L1/L2/L3).
     pub super_spend_bps: u16,
     /// Probability (bps) of executing staggered frame-trap pressure on block.
     pub frame_trap_bps: u16,
@@ -462,7 +462,7 @@ impl CpuAgent {
                         return InputPacket::new(next_frame, self.player_index, first);
                     }
                 }
-                // Or Rekka / Special cancel (including Sister Null's 236P/236K overhead/low rekka branch).
+                // Or Rekka / Special cancel (including NULL-0's 236P/236K overhead/low rekka branch).
                 if let Some(target_motion) =
                     pick_cancel_target_motion(cur_mv, self_ms, me, profile, self.next_u64())
                     && let Some(first) = self.enqueue_input_motion(target_motion, fwd, back)
@@ -484,8 +484,8 @@ impl CpuAgent {
                 && self.roll_bps(profile.frame_trap_bps)
                 && self.stagger_frames == 0
             {
-                // On block: if a Rekka/special follow-up cancel is available (e.g. Sister Null
-                // Apostasy Rekka low/overhead branch), mix into it; otherwise queue a 2f stagger.
+                // On block: if a Rekka/special follow-up cancel is available (e.g. NULL-0
+                // Vector Rekka low/overhead branch), mix into it; otherwise queue a 2f stagger.
                 if cur_mv.category == MoveCategory::Special
                     && let Some(target_motion) =
                         pick_cancel_target_motion(cur_mv, self_ms, me, profile, self.next_u64())
@@ -605,7 +605,7 @@ impl CpuAgent {
         if me.position.y > 0 && me.current_move_index == NO_MOVE_INDEX {
             // Descending or near apex -> throw air special (min height 0.4u = 26_214) or jump-in normal.
             if me.velocity.y <= 4_000 && dx <= 210_000 {
-                // Sister Null: Air 214P (Synapse Shredder)
+                // NULL-0: Air 214P (Synapse Shredder)
                 if me.position.y >= 26_214
                     && self_ms.find_by_motion(InputMotion::AirQcbP).is_some()
                     && self.roll_bps(profile.special_rate_bps)
@@ -614,7 +614,7 @@ impl CpuAgent {
                     self.last_node = BehaviorNodeKind::AirOffense;
                     return InputPacket::new(next_frame, self.player_index, first);
                 }
-                // Archivist Kane: Air 236K (Condemnation)
+                // OPTIC KANE: Air 236K (Vector Drop)
                 if me.position.y >= 26_214
                     && self_ms.find_by_motion(InputMotion::AirQcfK).is_some()
                     && self.roll_bps(profile.special_rate_bps)
@@ -724,7 +724,7 @@ impl CpuAgent {
         let opp_vulnerable = opp.action_id == universal_action::SYSTEM_LOCKOUT || opp_recovering;
 
         if opp_vulnerable && dx <= 140_000 && self.roll_bps(profile.whiff_punish_bps) {
-            // Level 3 Execution Rite (especially Critical Rite below 25% HP!).
+            // Level 3 Flatline (especially Critical Flatline below 25% HP!).
             if self.can_spend_super(me, opp, 3 * PENANCE_STOCK_MILLI, profile)
                 && let Some(idx_l3) = self_ms.find_by_category(MoveCategory::SuperL3)
                 && let Some(first) = self.enqueue_input_motion(
@@ -736,7 +736,7 @@ impl CpuAgent {
                 self.last_node = BehaviorNodeKind::WhiffPunish;
                 return InputPacket::new(next_frame, self.player_index, first);
             }
-            // Level 1 Redline Protocol punish.
+            // Level 1 Flashpoint punish.
             if self.can_spend_super(me, opp, PENANCE_STOCK_MILLI, profile)
                 && let Some(idx_l1) = self_ms.find_by_category(MoveCategory::SuperL1)
                 && let Some(first) = self.enqueue_input_motion(
@@ -755,7 +755,7 @@ impl CpuAgent {
         }
 
         // ------------------------------------------------------------------
-        // BT Branch 11: Neutral Hesitation (prominent in Rookie / Acolyte)
+        // BT Branch 11: Neutral Hesitation (prominent in Rookie / Operator)
         // ------------------------------------------------------------------
         if self.move_commit_frames > 0 {
             self.move_commit_frames -= 1;
@@ -849,7 +849,7 @@ impl CpuAgent {
             }
         }
 
-        // Sister Null Phase Drift mixup (214K) or Apostasy Rekka (236P)
+        // NULL-0 Phase Drift mixup (214K) or Vector Rekka (236P)
         if self_ms.fighter_id == 2 && self.roll_bps(profile.special_rate_bps) {
             let pick_drift = self.next_u64().is_multiple_of(3);
             let motion = if pick_drift && self_ms.find_by_motion(InputMotion::QcbK).is_some() {
@@ -922,9 +922,9 @@ impl CpuAgent {
 
         // Archetype mid-range specials:
         // - Vex-09: 214K Rail-Slide or 236P Arc Bolt
-        // - Sister Null: 236P Apostasy Rekka or 214K Phase Drift
-        // - Kiln-4: 236P Slag Belch or 623P Vapor Lariat
-        // - Archivist Kane: 236P Tithe Laser or 214P Servo Trap
+        // - NULL-0: 236P Vector Rekka or 214K Phase Drift
+        // - Kiln-4: 236P Thermal Vent or 623P Vapor Lariat
+        // - OPTIC KANE: 236P Scanline Beam or 214P Survey Trap
         if self.roll_bps(profile.special_rate_bps) {
             let preferred = match self_ms.fighter_id {
                 1 => {
@@ -998,7 +998,7 @@ impl CpuAgent {
         back: u16,
         profile: TierProfile,
     ) -> u16 {
-        // Zoners / Shotos (`vex-09`, `archivist-kane`) control far space with 236P / 214P.
+        // Zoners / Shotos (`vex-09`, `optic-kane`) control far space with 236P / 214P.
         let is_zoner_or_shoto = self_ms.fighter_id == 1 || self_ms.fighter_id == 4;
         if is_zoner_or_shoto && self.roll_bps(profile.special_rate_bps) {
             let prefer_trap = self_ms.fighter_id == 4
@@ -1065,7 +1065,7 @@ impl CpuAgent {
         if me.penance_millistocks < cost || profile.super_spend_bps == 0 {
             return false;
         }
-        // Critical Rite bonus below 25% HP makes L3 super top priority.
+        // Critical Flatline bonus below 25% HP makes L3 super top priority.
         if cost >= 3 * PENANCE_STOCK_MILLI && me.hp.saturating_mul(4) <= me.max_hp {
             return true;
         }
@@ -1370,9 +1370,9 @@ pub struct AiMatchReport {
     pub p1_meltdowns: u32,
     /// Count of Thermal Meltdown entries by P2.
     pub p2_meltdowns: u32,
-    /// Count of Penance Super activations (L1-L3) by P1.
+    /// Count of Override Super activations (L1-L3) by P1.
     pub p1_supers: u32,
-    /// Count of Penance Super activations (L1-L3) by P2.
+    /// Count of Override Super activations (L1-L3) by P2.
     pub p2_supers: u32,
     /// Count of Perfect Deflect triggers by P1.
     pub p1_perfect_deflects: u32,
@@ -1605,7 +1605,7 @@ mod tests {
         for &tier in CpuTier::ALL {
             assert_eq!(CpuTier::parse_str(tier.as_str()), Some(tier));
         }
-        assert_eq!(CpuTier::parse_str("initiate"), Some(CpuTier::Acolyte));
+        assert_eq!(CpuTier::parse_str("initiate"), Some(CpuTier::Operator));
         assert_eq!(CpuTier::parse_str("gm"), Some(CpuTier::Grandmaster));
         assert_eq!(CpuTier::parse_str("unknown"), None);
 

@@ -66,10 +66,10 @@ bg_color = Color(0.0, 0.0, 0.0, 0.0)
 bg_color = Color(0.84, 0.16, 0.18, 0.96)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_P1HealthFill"]
-bg_color = Color(0.94, 0.72, 0.22, 1.0)
+bg_color = Color(0.95, 0.95, 0.94, 1.0)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_P2HealthFill"]
-bg_color = Color(0.24, 0.79, 0.88, 1.0)
+bg_color = Color(0.95, 0.95, 0.94, 1.0)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_OverclockBg"]
 bg_color = Color(0.10, 0.11, 0.14, 0.96)
@@ -80,12 +80,12 @@ border_width_bottom = 1
 border_color = Color(0.54, 0.41, 0.18, 0.92)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_OverclockFill"]
-bg_color = Color(0.98, 0.63, 0.11, 1.0)
+bg_color = Color(1.0, 0.23, 0.04, 1.0)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_MeltdownFill"]
 bg_color = Color(0.90, 0.14, 0.22, 1.0)
 
-[sub_resource type="StyleBoxFlat" id="StyleBox_PenanceBg"]
+[sub_resource type="StyleBoxFlat" id="StyleBox_OverrideBg"]
 bg_color = Color(0.08, 0.11, 0.15, 0.96)
 border_width_left = 1
 border_width_top = 1
@@ -93,10 +93,10 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.19, 0.56, 0.68, 0.92)
 
-[sub_resource type="StyleBoxFlat" id="StyleBox_PenanceStockFill"]
-bg_color = Color(0.16, 0.84, 0.92, 1.0)
+[sub_resource type="StyleBoxFlat" id="StyleBox_OverrideStockFill"]
+bg_color = Color(0.0, 0.94, 1.0, 1.0)
 
-[sub_resource type="StyleBoxFlat" id="StyleBox_PenancePartialFill"]
+[sub_resource type="StyleBoxFlat" id="StyleBox_OverridePartialFill"]
 bg_color = Color(0.45, 0.92, 0.98, 0.92)
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_ButtonNormal"]
@@ -260,7 +260,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.95, 0.67, 0.22, 1.0)
 theme_override_font_sizes/font_size = 13
-text = "OVERCLOCK THERMAL CORE"
+text = "THERMAL CORE"
 
 [node name="P1OverclockStateLabel" type="Label" parent="TopBar/P1Panel/P1OverclockSection/P1OverclockHeader"]
 layout_mode = 2
@@ -488,7 +488,7 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.95, 0.67, 0.22, 1.0)
 theme_override_font_sizes/font_size = 13
-text = "OVERCLOCK THERMAL CORE"
+text = "THERMAL CORE"
 horizontal_alignment = 2
 
 [node name="P2OverclockCells" type="HBoxContainer" parent="TopBar/P2Panel/P2OverclockSection"]
@@ -684,7 +684,7 @@ theme_override_font_sizes/font_size = 15
 text = "ROUND DECIDED"
 horizontal_alignment = 1
 
-[node name="BottomPenanceRow" type="Control" parent="."]
+[node name="BottomOverrideRow" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 12
 anchor_top = 1.0
@@ -696,7 +696,7 @@ grow_horizontal = 2
 grow_vertical = 0
 mouse_filter = 2
 
-[node name="P1PenancePanel" type="PanelContainer" parent="BottomPenanceRow"]
+[node name="P1OverridePanel" type="PanelContainer" parent="BottomOverrideRow"]
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
@@ -708,107 +708,107 @@ grow_vertical = 0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBox_PanelDark")
 
-[node name="P1PenanceVBox" type="VBoxContainer" parent="BottomPenanceRow/P1PenancePanel"]
+[node name="P1OverrideVBox" type="VBoxContainer" parent="BottomOverrideRow/P1OverridePanel"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 5
 
-[node name="P1PenanceHeader" type="HBoxContainer" parent="BottomPenanceRow/P1PenancePanel/P1PenanceVBox"]
+[node name="P1OverrideHeader" type="HBoxContainer" parent="BottomOverrideRow/P1OverridePanel/P1OverrideVBox"]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="P1PenanceTitle" type="Label" parent="BottomPenanceRow/P1PenancePanel/P1PenanceVBox/P1PenanceHeader"]
+[node name="P1OverrideTitle" type="Label" parent="BottomOverrideRow/P1OverridePanel/P1OverrideVBox/P1OverrideHeader"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.28, 0.85, 0.94, 1.0)
 theme_override_font_sizes/font_size = 13
-text = "PENANCE SUPER GAUGE"
+text = "OVERRIDE GAUGE"
 
-[node name="P1PenanceValueLabel" type="Label" parent="BottomPenanceRow/P1PenancePanel/P1PenanceVBox/P1PenanceHeader"]
+[node name="P1OverrideValueLabel" type="Label" parent="BottomOverrideRow/P1OverridePanel/P1OverrideVBox/P1OverrideHeader"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.82, 0.95, 0.98, 1.0)
 theme_override_font_sizes/font_size = 13
 text = "0.00 / 3.00"
 horizontal_alignment = 2
 
-[node name="P1PenanceStocks" type="HBoxContainer" parent="BottomPenanceRow/P1PenancePanel/P1PenanceVBox"]
+[node name="P1OverrideStocks" type="HBoxContainer" parent="BottomOverrideRow/P1OverridePanel/P1OverrideVBox"]
 custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="Stock0" type="ProgressBar" parent="BottomPenanceRow/P1PenancePanel/P1PenanceVBox/P1PenanceStocks"]
+[node name="Stock0" type="ProgressBar" parent="BottomOverrideRow/P1OverridePanel/P1OverrideVBox/P1OverrideStocks"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
 mouse_filter = 2
-theme_override_styles/background = SubResource("StyleBox_PenanceBg")
-theme_override_styles/fill = SubResource("StyleBox_PenanceStockFill")
+theme_override_styles/background = SubResource("StyleBox_OverrideBg")
+theme_override_styles/fill = SubResource("StyleBox_OverrideStockFill")
 max_value = 1000.0
 value = 0.0
 show_percentage = false
 
-[node name="Stock1" type="ProgressBar" parent="BottomPenanceRow/P1PenancePanel/P1PenanceVBox/P1PenanceStocks"]
+[node name="Stock1" type="ProgressBar" parent="BottomOverrideRow/P1OverridePanel/P1OverrideVBox/P1OverrideStocks"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
 mouse_filter = 2
-theme_override_styles/background = SubResource("StyleBox_PenanceBg")
-theme_override_styles/fill = SubResource("StyleBox_PenanceStockFill")
+theme_override_styles/background = SubResource("StyleBox_OverrideBg")
+theme_override_styles/fill = SubResource("StyleBox_OverrideStockFill")
 max_value = 1000.0
 value = 0.0
 show_percentage = false
 
-[node name="Stock2" type="ProgressBar" parent="BottomPenanceRow/P1PenancePanel/P1PenanceVBox/P1PenanceStocks"]
+[node name="Stock2" type="ProgressBar" parent="BottomOverrideRow/P1OverridePanel/P1OverrideVBox/P1OverrideStocks"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
 mouse_filter = 2
-theme_override_styles/background = SubResource("StyleBox_PenanceBg")
-theme_override_styles/fill = SubResource("StyleBox_PenanceStockFill")
+theme_override_styles/background = SubResource("StyleBox_OverrideBg")
+theme_override_styles/fill = SubResource("StyleBox_OverrideStockFill")
 max_value = 1000.0
 value = 0.0
 show_percentage = false
 
-[node name="P1PenancePartialBar" type="ProgressBar" parent="BottomPenanceRow/P1PenancePanel/P1PenanceVBox"]
+[node name="P1OverridePartialBar" type="ProgressBar" parent="BottomOverrideRow/P1OverridePanel/P1OverrideVBox"]
 custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 mouse_filter = 2
-theme_override_styles/background = SubResource("StyleBox_PenanceBg")
-theme_override_styles/fill = SubResource("StyleBox_PenancePartialFill")
+theme_override_styles/background = SubResource("StyleBox_OverrideBg")
+theme_override_styles/fill = SubResource("StyleBox_OverridePartialFill")
 max_value = 1000.0
 value = 0.0
 show_percentage = false
 
-[node name="P1PenanceLevelRow" type="HBoxContainer" parent="BottomPenanceRow/P1PenancePanel/P1PenanceVBox"]
+[node name="P1OverrideLevelRow" type="HBoxContainer" parent="BottomOverrideRow/P1OverridePanel/P1OverrideVBox"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="Lv1ReadyLabel" type="Label" parent="BottomPenanceRow/P1PenancePanel/P1PenanceVBox/P1PenanceLevelRow"]
+[node name="Lv1ReadyLabel" type="Label" parent="BottomOverrideRow/P1OverridePanel/P1OverrideVBox/P1OverrideLevelRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.40, 0.44, 0.50, 0.85)
 theme_override_font_sizes/font_size = 11
-text = "LV1 REDLINE"
+text = "LV1 FLASHPOINT"
 
-[node name="Lv2ReadyLabel" type="Label" parent="BottomPenanceRow/P1PenancePanel/P1PenanceVBox/P1PenanceLevelRow"]
+[node name="Lv2ReadyLabel" type="Label" parent="BottomOverrideRow/P1OverridePanel/P1OverrideVBox/P1OverrideLevelRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.40, 0.44, 0.50, 0.85)
 theme_override_font_sizes/font_size = 11
-text = "LV2 OVERRIDE"
+text = "LV2 ROOT OVERRIDE"
 horizontal_alignment = 1
 
-[node name="Lv3ReadyLabel" type="Label" parent="BottomPenanceRow/P1PenancePanel/P1PenanceVBox/P1PenanceLevelRow"]
+[node name="Lv3ReadyLabel" type="Label" parent="BottomOverrideRow/P1OverridePanel/P1OverrideVBox/P1OverrideLevelRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.40, 0.44, 0.50, 0.85)
 theme_override_font_sizes/font_size = 11
-text = "LV3 EXECUTION"
+text = "LV3 FLATLINE"
 horizontal_alignment = 2
 
-[node name="P2PenancePanel" type="PanelContainer" parent="BottomPenanceRow"]
+[node name="P2OverridePanel" type="PanelContainer" parent="BottomOverrideRow"]
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
@@ -823,108 +823,108 @@ grow_vertical = 0
 mouse_filter = 2
 theme_override_styles/panel = SubResource("StyleBox_PanelDark")
 
-[node name="P2PenanceVBox" type="VBoxContainer" parent="BottomPenanceRow/P2PenancePanel"]
+[node name="P2OverrideVBox" type="VBoxContainer" parent="BottomOverrideRow/P2OverridePanel"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 5
 
-[node name="P2PenanceHeader" type="HBoxContainer" parent="BottomPenanceRow/P2PenancePanel/P2PenanceVBox"]
+[node name="P2OverrideHeader" type="HBoxContainer" parent="BottomOverrideRow/P2OverridePanel/P2OverrideVBox"]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="P2PenanceValueLabel" type="Label" parent="BottomPenanceRow/P2PenancePanel/P2PenanceVBox/P2PenanceHeader"]
+[node name="P2OverrideValueLabel" type="Label" parent="BottomOverrideRow/P2OverridePanel/P2OverrideVBox/P2OverrideHeader"]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.82, 0.95, 0.98, 1.0)
 theme_override_font_sizes/font_size = 13
 text = "0.00 / 3.00"
 
-[node name="P2PenanceTitle" type="Label" parent="BottomPenanceRow/P2PenancePanel/P2PenanceVBox/P2PenanceHeader"]
+[node name="P2OverrideTitle" type="Label" parent="BottomOverrideRow/P2OverridePanel/P2OverrideVBox/P2OverrideHeader"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.28, 0.85, 0.94, 1.0)
 theme_override_font_sizes/font_size = 13
-text = "PENANCE SUPER GAUGE"
+text = "OVERRIDE GAUGE"
 horizontal_alignment = 2
 
-[node name="P2PenanceStocks" type="HBoxContainer" parent="BottomPenanceRow/P2PenancePanel/P2PenanceVBox"]
+[node name="P2OverrideStocks" type="HBoxContainer" parent="BottomOverrideRow/P2OverridePanel/P2OverrideVBox"]
 custom_minimum_size = Vector2(0, 14)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 6
 
-[node name="Stock0" type="ProgressBar" parent="BottomPenanceRow/P2PenancePanel/P2PenanceVBox/P2PenanceStocks"]
+[node name="Stock0" type="ProgressBar" parent="BottomOverrideRow/P2OverridePanel/P2OverrideVBox/P2OverrideStocks"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
 mouse_filter = 2
-theme_override_styles/background = SubResource("StyleBox_PenanceBg")
-theme_override_styles/fill = SubResource("StyleBox_PenanceStockFill")
+theme_override_styles/background = SubResource("StyleBox_OverrideBg")
+theme_override_styles/fill = SubResource("StyleBox_OverrideStockFill")
 max_value = 1000.0
 value = 0.0
 fill_mode = 1
 show_percentage = false
 
-[node name="Stock1" type="ProgressBar" parent="BottomPenanceRow/P2PenancePanel/P2PenanceVBox/P2PenanceStocks"]
+[node name="Stock1" type="ProgressBar" parent="BottomOverrideRow/P2OverridePanel/P2OverrideVBox/P2OverrideStocks"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
 mouse_filter = 2
-theme_override_styles/background = SubResource("StyleBox_PenanceBg")
-theme_override_styles/fill = SubResource("StyleBox_PenanceStockFill")
+theme_override_styles/background = SubResource("StyleBox_OverrideBg")
+theme_override_styles/fill = SubResource("StyleBox_OverrideStockFill")
 max_value = 1000.0
 value = 0.0
 fill_mode = 1
 show_percentage = false
 
-[node name="Stock2" type="ProgressBar" parent="BottomPenanceRow/P2PenancePanel/P2PenanceVBox/P2PenanceStocks"]
+[node name="Stock2" type="ProgressBar" parent="BottomOverrideRow/P2OverridePanel/P2OverrideVBox/P2OverrideStocks"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 1
 mouse_filter = 2
-theme_override_styles/background = SubResource("StyleBox_PenanceBg")
-theme_override_styles/fill = SubResource("StyleBox_PenanceStockFill")
+theme_override_styles/background = SubResource("StyleBox_OverrideBg")
+theme_override_styles/fill = SubResource("StyleBox_OverrideStockFill")
 max_value = 1000.0
 value = 0.0
 fill_mode = 1
 show_percentage = false
 
-[node name="P2PenancePartialBar" type="ProgressBar" parent="BottomPenanceRow/P2PenancePanel/P2PenanceVBox"]
+[node name="P2OverridePartialBar" type="ProgressBar" parent="BottomOverrideRow/P2OverridePanel/P2OverrideVBox"]
 custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 mouse_filter = 2
-theme_override_styles/background = SubResource("StyleBox_PenanceBg")
-theme_override_styles/fill = SubResource("StyleBox_PenancePartialFill")
+theme_override_styles/background = SubResource("StyleBox_OverrideBg")
+theme_override_styles/fill = SubResource("StyleBox_OverridePartialFill")
 max_value = 1000.0
 value = 0.0
 fill_mode = 1
 show_percentage = false
 
-[node name="P2PenanceLevelRow" type="HBoxContainer" parent="BottomPenanceRow/P2PenancePanel/P2PenanceVBox"]
+[node name="P2OverrideLevelRow" type="HBoxContainer" parent="BottomOverrideRow/P2OverridePanel/P2OverrideVBox"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="Lv1ReadyLabel" type="Label" parent="BottomPenanceRow/P2PenancePanel/P2PenanceVBox/P2PenanceLevelRow"]
+[node name="Lv1ReadyLabel" type="Label" parent="BottomOverrideRow/P2OverridePanel/P2OverrideVBox/P2OverrideLevelRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.40, 0.44, 0.50, 0.85)
 theme_override_font_sizes/font_size = 11
-text = "LV1 REDLINE"
+text = "LV1 FLASHPOINT"
 
-[node name="Lv2ReadyLabel" type="Label" parent="BottomPenanceRow/P2PenancePanel/P2PenanceVBox/P2PenanceLevelRow"]
+[node name="Lv2ReadyLabel" type="Label" parent="BottomOverrideRow/P2OverridePanel/P2OverrideVBox/P2OverrideLevelRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.40, 0.44, 0.50, 0.85)
 theme_override_font_sizes/font_size = 11
-text = "LV2 OVERRIDE"
+text = "LV2 ROOT OVERRIDE"
 horizontal_alignment = 1
 
-[node name="Lv3ReadyLabel" type="Label" parent="BottomPenanceRow/P2PenancePanel/P2PenanceVBox/P2PenanceLevelRow"]
+[node name="Lv3ReadyLabel" type="Label" parent="BottomOverrideRow/P2OverridePanel/P2OverrideVBox/P2OverrideLevelRow"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_colors/font_color = Color(0.40, 0.44, 0.50, 0.85)
 theme_override_font_sizes/font_size = 11
-text = "LV3 EXECUTION"
+text = "LV3 FLATLINE"
 horizontal_alignment = 2
 
 [node name="TrainingFrameMeter" type="PanelContainer" parent="."]

@@ -1,8 +1,8 @@
 extends Node
-class_name PenanceAudioBackendAdapter
+class_name ExoshellAudioBackendAdapter
 
 ## Swap-ready thin audio backend adapter interface for WS5 (`client/audio`).
-## Wave 1 implementation: `PenanceSfxBusAdapter` (Godot 4.8+ native AudioServer).
+## Wave 1 implementation: `ExoshellSfxBusAdapter` (Godot 4.8+ native AudioServer).
 ## Phase 2/3 swap targets: FMOD Studio or Wwise subclasses overriding trigger hooks
 ## with zero changes to `sim-core`, `FrameSnapshot`, or arena scripts.
 

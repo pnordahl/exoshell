@@ -26,7 +26,7 @@ pub const SILENT_VOLUME_DB: f32 = -80.0;
 pub enum WaveformKind {
     /// Clean sinusoidal oscillator (sub-bass impact weight, smooth resonance).
     Sine,
-    /// Triangle oscillator (hollow brass/chime resonance, announcer tones).
+    /// Triangle oscillator (metallic/telemetry resonance, announcer tones).
     Triangle,
     /// Sawtooth oscillator (harsh industrial buzz, meltdown sirens, super swells).
     Sawtooth,

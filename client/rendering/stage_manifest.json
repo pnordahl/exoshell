@@ -5,49 +5,49 @@
   "fallback_scene_path": "res://rendering/scenes/greybox_arena.tscn",
   "silhouette_contrast_min_ratio": 3.0,
   "stages": {
-    "tithe_foundry": {
-      "stage_id": "tithe_foundry",
-      "display_name": "The Tithe Foundry",
+    "deck_09_rainfall": {
+      "stage_id": "deck_09_rainfall",
+      "display_name": "DECK 09 // RAINFALL",
       "tier": "L2_3D_BLOCKOUT",
       "fallback_tier": "L0_GREYBOX",
       "primary_format": "glTF 2.0",
-      "scene_path": "res://rendering/scenes/stage_tithe_foundry.tscn",
+      "scene_path": "res://rendering/scenes/stage_deck_09_rainfall.tscn",
       "fallback_scene_path": "res://rendering/scenes/greybox_arena.tscn",
-      "theme": "Industrial platform suspended above molten slag crucibles under acid rain.",
+      "theme": "Open-air Spire-Nine rooftop steel-mesh proving deck under torrential rain, hovering geometric surveillance drones, and Swiss-grid holographic telemetry monoliths.",
       "round_states": {
-        "1": "debtor_cages_hoist",
-        "2": "slag_chutes_and_steam_vents",
-        "3": "debt_ledger_catastrophic_default"
+        "1": "rooftop_downpour_drone_sweep",
+        "2": "nitrogen_coolant_purge_surge",
+        "3": "redline_lockdown_telemetry_alert"
       }
     },
-    "transit_line_zero": {
-      "stage_id": "transit_line_zero",
-      "display_name": "Transit Line Zero",
+    "maglev_00": {
+      "stage_id": "maglev_00",
+      "display_name": "MAGLEV 00",
       "tier": "L2_3D_BLOCKOUT",
       "fallback_tier": "L0_GREYBOX",
       "primary_format": "glTF 2.0",
-      "scene_path": "res://rendering/scenes/stage_transit_line_zero.tscn",
+      "scene_path": "res://rendering/scenes/stage_maglev_00.tscn",
       "fallback_scene_path": "res://rendering/scenes/greybox_arena.tscn",
-      "theme": "High-speed mag-lev freight roof racing through brutalist lower-slum viaducts.",
+      "theme": "Open roof of a high-speed magnetic-levitation industrial freight car racing through brutalist lower-sector transit tunnels under signal-orange maintenance gantries.",
       "round_states": {
-        "1": "viaduct_cruise_sweeps",
-        "2": "subspire_tunnel_overclock",
+        "1": "transit_viaduct_cruise",
+        "2": "subsector_tunnel_overclock",
         "3": "redline_emergency_transit"
       }
     },
-    "cathedral_cold_iron": {
-      "stage_id": "cathedral_cold_iron",
-      "display_name": "Cathedral of Cold Iron",
+    "test_bay_04": {
+      "stage_id": "test_bay_04",
+      "display_name": "TEST BAY 04",
       "tier": "L2_3D_BLOCKOUT",
       "fallback_tier": "L0_GREYBOX",
       "primary_format": "glTF 2.0",
-      "scene_path": "res://rendering/scenes/stage_cathedral_cold_iron.tscn",
+      "scene_path": "res://rendering/scenes/stage_test_bay_04.tscn",
       "fallback_scene_path": "res://rendering/scenes/greybox_arena.tscn",
-      "theme": "Echoing corporate basilica of fluted dark concrete, silver reliefs, choir monks, and cabled marble columns.",
+      "theme": "Sterile brutalist concrete calibration chamber with painted Swiss floor measurement grids, overhead floodlight banks, suspended matte-white synthetic chassis silhouettes, and fiber-optic wall conduits.",
       "round_states": {
-        "1": "synod_nave_vigil",
-        "2": "choir_litany_intensifies",
-        "3": "inquisition_columns_splintered"
+        "1": "calibration_bay_baseline",
+        "2": "diagnostic_array_active",
+        "3": "acoustic_panel_breach_strobes"
       }
     }
   }

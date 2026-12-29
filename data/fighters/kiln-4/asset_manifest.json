@@ -280,32 +280,32 @@
       "root_motion": true,
       "stepped_fps": 60
     },
-    "slag_belch": {
-      "asset_path": "assets/fighters/kiln-4/anims/slag_belch.glb",
+    "thermal_vent": {
+      "asset_path": "assets/fighters/kiln-4/anims/thermal_vent.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
-    "slag_belch_ex": {
-      "asset_path": "assets/fighters/kiln-4/anims/slag_belch_ex.glb",
+    "thermal_vent_ex": {
+      "asset_path": "assets/fighters/kiln-4/anims/thermal_vent_ex.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
-    "super_l1_redline_boiler": {
-      "asset_path": "assets/fighters/kiln-4/anims/super_l1_redline_boiler.glb",
+    "override_l1_flashpoint": {
+      "asset_path": "assets/fighters/kiln-4/anims/override_l1_flashpoint.glb",
       "blend_time": 0.0,
       "root_motion": true,
       "stepped_fps": 60
     },
-    "super_l2_furnace_overdrive": {
-      "asset_path": "assets/fighters/kiln-4/anims/super_l2_furnace_overdrive.glb",
+    "override_l2_root_override": {
+      "asset_path": "assets/fighters/kiln-4/anims/override_l2_root_override.glb",
       "blend_time": 0.0,
       "root_motion": true,
       "stepped_fps": 60
     },
-    "super_l3_crucible_rite": {
-      "asset_path": "assets/fighters/kiln-4/anims/super_l3_crucible_rite.glb",
+    "override_l3_flatline": {
+      "asset_path": "assets/fighters/kiln-4/anims/override_l3_flatline.glb",
       "blend_time": 0.0,
       "root_motion": true,
       "stepped_fps": 60

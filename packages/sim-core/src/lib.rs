@@ -4,7 +4,7 @@
 #![deny(clippy::float_cmp)]
 #![deny(missing_docs)]
 
-//! **PENANCE** deterministic 60 FPS combat simulation core (`WS1`).
+//! **EXOSHELL** deterministic 60 FPS combat simulation core (`WS1`).
 //!
 //! Enforces strict zero-float Q16.16 fixed-point arithmetic, zero heap
 //! allocations per tick, flat POD `GameState <= 64 KiB`, and rolling
@@ -30,11 +30,11 @@ pub use moves::{
 };
 pub use projectile::{
     ARC_BOLT_EX_SECOND_BOLT_DELAY, ARC_BOLT_EX_SPEED_FIXED, ARC_BOLT_MAX_FRAMES,
-    ARC_BOLT_SPEED_FIXED, MAX_PROJECTILES, MAX_SERVO_TRAPS_PER_FIGHTER, ProjectileEntity,
-    ProjectileKind, ProjectilePhase, SERVO_TRAP_BLAST_FRAMES, SERVO_TRAP_BLAST_HALF_WIDTH,
-    SERVO_TRAP_BLAST_HEIGHT, SERVO_TRAP_COUNTDOWN_FRAMES, SERVO_TRAP_DEPLOY_OFFSET_X,
-    SERVO_TRAP_DEPLOY_Y, SLAG_FIRE_DURATION_FRAMES, SLAG_FIRE_HIT_COOLDOWN_FRAMES,
-    TITHE_LASER_ACTIVE_FRAMES, projectile_flags,
+    ARC_BOLT_SPEED_FIXED, MAX_PROJECTILES, MAX_SURVEY_TRAPS_PER_FIGHTER, ProjectileEntity,
+    ProjectileKind, ProjectilePhase, SCANLINE_BEAM_ACTIVE_FRAMES, SURVEY_TRAP_BLAST_FRAMES,
+    SURVEY_TRAP_BLAST_HALF_WIDTH, SURVEY_TRAP_BLAST_HEIGHT, SURVEY_TRAP_COUNTDOWN_FRAMES,
+    SURVEY_TRAP_DEPLOY_OFFSET_X, SURVEY_TRAP_DEPLOY_Y, THERMAL_VENT_DURATION_FRAMES,
+    THERMAL_VENT_HIT_COOLDOWN_FRAMES, projectile_flags,
 };
 pub use sim::{step, step_with_movesets};
 pub use state::{
@@ -400,16 +400,16 @@ mod tests {
     }
 
     #[test]
-    fn penance_meter_gain_and_level_1_to_3_super_activation_and_critical_rite() {
+    fn override_meter_gain_and_level_1_to_3_super_activation_and_critical_flatline() {
         let mut gs = GameState::new_match(1, 3);
         gs.fighters[0].position.x = -45_000;
         gs.fighters[1].position.x = 45_000;
         gs.fighters[0].penance_millistocks = PENANCE_MAX_MILLISTOCKS;
-        // Put Vex-09 below 25% HP to test Critical Rite (4,500 dmg) on Level 3 Super!
+        // Put Vex-09 below 25% HP to test Critical Flatline (4,500 dmg) on Level 3 Super!
         gs.fighters[0].hp = 2_000;
         let p2_hp_before = gs.fighters[1].hp;
 
-        // Input 214214_K for Level 3 Execution Rite (costs 3,000 milli-stocks)
+        // Input 214214_K for Level 3 Flatline (costs 3,000 milli-stocks)
         run_frames(&mut gs, 1, input_bits::DOWN, 0);
         run_frames(&mut gs, 1, input_bits::LEFT, 0);
         run_frames(&mut gs, 1, input_bits::DOWN, 0);
@@ -422,7 +422,7 @@ mod tests {
                 .any(|e| e.sound_cue_id == SfxCueId::SuperActivateL3 as u16)
         );
 
-        // Advance past super freeze (26f) + startup (8f) to verify Critical Rite damage (4,500)
+        // Advance past super freeze (26f) + startup (8f) to verify Critical Flatline damage (4,500)
         run_frames(&mut gs, 40, 0, 0);
         assert_eq!(p2_hp_before - gs.fighters[1].hp, 4_500);
     }
@@ -554,7 +554,7 @@ mod tests {
     }
 
     #[test]
-    fn surge_dash_cancel_costs_3_cells_and_combo_scaling_and_penance_persist() {
+    fn surge_dash_cancel_costs_3_cells_and_combo_scaling_and_override_persist() {
         // Test Surge Dash Cancel (3,000 milli-cells) from 5_LP hit
         let mut gs = GameState::new_match(1, 3);
         gs.fighters[0].position.x = -40_000;
@@ -591,7 +591,7 @@ mod tests {
         assert_eq!(gs_combo.fighters[0].combo_count, 2);
         assert_eq!(hp0 - gs_combo.fighters[1].hp, 300 + 270);
 
-        // Penance Super Gauge persists across round boundaries (GDD §4.3)
+        // Override Super Gauge persists across round boundaries (GDD §4.3)
         let mut gs_round = GameState::new_match(1, 3);
         gs_round.fighters[0].penance_millistocks = 2_400;
         gs_round.fighters[0].hp = 1_500;
@@ -607,8 +607,8 @@ mod tests {
     }
 
     #[test]
-    fn level1_and_level2_penance_supers_and_kiln4_armor_and_command_grab() {
-        // Level 1 Redline Protocol (236236_P -> 1,000 mS)
+    fn level1_and_level2_override_supers_and_kiln4_armor_and_command_grab() {
+        // Level 1 Flashpoint (236236_P -> 1,000 mS)
         let mut gs_l1 = GameState::new_match(1, 3);
         gs_l1.fighters[0].penance_millistocks = 1_000;
         run_frames(&mut gs_l1, 1, input_bits::DOWN, 0);
@@ -622,7 +622,7 @@ mod tests {
                 .any(|e| e.sound_cue_id == SfxCueId::SuperActivateL1 as u16)
         );
 
-        // Level 2 Augment Override (214214_P -> 2,000 mS)
+        // Level 2 Root Override (214214_P -> 2,000 mS)
         let mut gs_l2 = GameState::new_match(1, 3);
         gs_l2.fighters[0].penance_millistocks = 2_000;
         run_frames(&mut gs_l2, 1, input_bits::DOWN, 0);
@@ -841,26 +841,30 @@ mod tests {
     }
 
     #[test]
-    fn slag_belch_ground_fire_lasts_exact_45_frames_hits_grounded_misses_air_and_incinerates() {
+    fn thermal_vent_ground_heat_lasts_exact_45_frames_hits_grounded_misses_air_and_incinerates() {
         // 1. Exact 45-frame active ground fire hazard duration
         let mut gs = GameState::new_match(3, 1);
         gs.fighters[0].position.x = -4 * FIXED_ONE;
         gs.fighters[1].position.x = 4 * FIXED_ONE;
 
         input_qcf_p(&mut gs, input_bits::LP);
-        // Slag Belch startup is 16f -> spawns on action_frame 17 (16 frames later)
+        // Thermal Vent startup is 16f -> spawns on action_frame 17 (16 frames later)
         run_frames(&mut gs, 16, 0, 0);
-        assert_eq!(gs.count_projectiles_by_kind(0, ProjectileKind::SlagFire), 1);
+        assert_eq!(
+            gs.count_projectiles_by_kind(0, ProjectileKind::ThermalVent),
+            1
+        );
         let mut active_ticks = 1u16; // spawn tick counts as active frame 1
-        while gs.count_projectiles_by_kind(0, ProjectileKind::SlagFire) > 0 && active_ticks < 60 {
+        while gs.count_projectiles_by_kind(0, ProjectileKind::ThermalVent) > 0 && active_ticks < 60
+        {
             run_frames(&mut gs, 1, 0, 0);
-            if gs.count_projectiles_by_kind(0, ProjectileKind::SlagFire) > 0 {
+            if gs.count_projectiles_by_kind(0, ProjectileKind::ThermalVent) > 0 {
                 active_ticks += 1;
             }
         }
         assert_eq!(
-            active_ticks, SLAG_FIRE_DURATION_FRAMES,
-            "Slag Belch ground fire must remain active for exact 45 frames"
+            active_ticks, THERMAL_VENT_DURATION_FRAMES,
+            "Thermal Vent ground fire must remain active for exact 45 frames"
         );
 
         // 2. Ground fire hits grounded opponent walking into it, but misses jumping opponent
@@ -870,7 +874,7 @@ mod tests {
         input_qcf_p(&mut gs_walk, input_bits::LP);
         run_frames(&mut gs_walk, 16, 0, 0);
         assert_eq!(
-            gs_walk.count_projectiles_by_kind(0, ProjectileKind::SlagFire),
+            gs_walk.count_projectiles_by_kind(0, ProjectileKind::ThermalVent),
             1
         );
         let hp_after_cast = gs_walk.fighters[1].hp;
@@ -878,7 +882,7 @@ mod tests {
         run_frames(&mut gs_walk, 20, 0, input_bits::LEFT);
         assert!(
             gs_walk.fighters[1].hp < hp_after_cast,
-            "Grounded opponent stepping into SlagFire must take burn damage"
+            "Grounded opponent stepping into ThermalVent must take burn damage"
         );
 
         let mut gs_jump = GameState::new_match(3, 1);
@@ -895,15 +899,15 @@ mod tests {
         run_frames(&mut gs_jump, 3, 0, 0);
         assert_eq!(
             gs_jump.fighters[1].hp, hp_air,
-            "GROUND_ONLY SlagFire must not hit airborne opponent"
+            "GROUND_ONLY ThermalVent must not hit airborne opponent"
         );
 
-        // 3. Slag Belch incinerates incoming enemy Arc Bolt
+        // 3. Thermal Vent incinerates incoming enemy Arc Bolt
         let mut gs_inc = GameState::new_match(3, 1);
         gs_inc.fighters[0].position.x = -2 * FIXED_ONE;
         gs_inc.fighters[1].position.x = 2 * FIXED_ONE;
         let kiln_hp = gs_inc.fighters[0].hp;
-        // P1 casts Slag Belch, P2 casts Arc Bolt at the same time
+        // P1 casts Thermal Vent, P2 casts Arc Bolt at the same time
         run_frames(&mut gs_inc, 1, input_bits::DOWN, input_bits::DOWN);
         run_frames(
             &mut gs_inc,
@@ -920,7 +924,7 @@ mod tests {
         run_frames(&mut gs_inc, 35, 0, 0);
         assert_eq!(
             gs_inc.fighters[0].hp, kiln_hp,
-            "Slag Belch must incinerate incoming Arc Bolt before it hits Kiln-4"
+            "Thermal Vent must incinerate incoming Arc Bolt before it hits Kiln-4"
         );
         assert_eq!(
             gs_inc.count_projectiles_by_kind(1, ProjectileKind::ArcBolt),
@@ -929,27 +933,27 @@ mod tests {
     }
 
     #[test]
-    fn tithe_laser_full_screen_scanline_and_servo_trap_120f_and_laser_detonation() {
-        // 1. Tithe Laser hits instantly from full-screen distance (-6u to +6u)
+    fn scanline_beam_full_screen_and_survey_trap_120f_and_laser_detonation() {
+        // 1. Scanline Beam hits instantly from full-screen distance (-6u to +6u)
         let mut gs_beam = GameState::new_match(4, 1);
         gs_beam.fighters[0].position.x = -6 * FIXED_ONE;
         gs_beam.fighters[1].position.x = 6 * FIXED_ONE;
         let hp_full = gs_beam.fighters[1].hp;
 
         input_qcf_p(&mut gs_beam, input_bits::LP);
-        // Tithe Laser startup = 18f -> spawns scanline on frame 19 (18 frames later)
+        // Scanline Beam startup = 18f -> spawns scanline on frame 19 (18 frames later)
         run_frames(&mut gs_beam, 18, 0, 0);
         assert_eq!(
-            gs_beam.count_projectiles_by_kind(0, ProjectileKind::TitheLaser),
+            gs_beam.count_projectiles_by_kind(0, ProjectileKind::ScanlineBeam),
             1
         );
         assert_eq!(
             hp_full - gs_beam.fighters[1].hp,
             850,
-            "Tithe Laser scanline must hit full-screen opponent on active frame"
+            "Scanline Beam scanline must hit full-screen opponent on active frame"
         );
 
-        // 2. Servo Trap deploys floating drone and detonates after EXACT 120-frame countdown
+        // 2. Survey Trap deploys floating drone and detonates after EXACT 120-frame countdown
         let mut gs_trap = GameState::new_match(4, 1);
         gs_trap.fighters[0].position.x = -3 * FIXED_ONE;
         // Place P2 right at the trap deployment X (-3u + 3u = 0)
@@ -957,26 +961,26 @@ mod tests {
         let hp_trap = gs_trap.fighters[1].hp;
 
         input_qcb_p(&mut gs_trap, input_bits::LP);
-        // Servo Trap startup = 16f -> deploys Armed drone on action_frame 17 (16 frames later)
+        // Survey Trap startup = 16f -> deploys Armed drone on action_frame 17 (16 frames later)
         run_frames(&mut gs_trap, 16, 0, 0);
         assert_eq!(
-            gs_trap.count_projectiles_by_kind(0, ProjectileKind::ServoTrap),
+            gs_trap.count_projectiles_by_kind(0, ProjectileKind::SurveyTrap),
             1
         );
         assert_eq!(gs_trap.projectiles[0].phase, ProjectilePhase::Armed);
         assert_eq!(
             gs_trap.projectiles[0].remaining_frames,
-            SERVO_TRAP_COUNTDOWN_FRAMES
+            SURVEY_TRAP_COUNTDOWN_FRAMES
         );
         assert_eq!(
             gs_trap.fighters[1].hp, hp_trap,
-            "Armed Servo Trap must not damage before countdown finishes"
+            "Armed Survey Trap must not damage before countdown finishes"
         );
 
         // 119 ticks later -> still Armed with 1 frame remaining
         run_frames(
             &mut gs_trap,
-            u64::from(SERVO_TRAP_COUNTDOWN_FRAMES) - 1,
+            u64::from(SURVEY_TRAP_COUNTDOWN_FRAMES) - 1,
             0,
             0,
         );
@@ -991,10 +995,10 @@ mod tests {
         assert_eq!(
             hp_trap - gs_trap.fighters[1].hp,
             850,
-            "Servo Trap must detonate on exact 120th countdown frame and deal blast damage"
+            "Survey Trap must detonate on exact 120th countdown frame and deal blast damage"
         );
 
-        // 3. Shooting an armed Servo Trap with Tithe Laser detonates it immediately!
+        // 3. Shooting an armed Survey Trap with Scanline Beam detonates it immediately!
         let mut gs_det = GameState::new_match(4, 1);
         gs_det.fighters[0].position.x = -3 * FIXED_ONE;
         gs_det.fighters[1].position.x = 0; // stands under trap, crouching under high? No, mid hits both
@@ -1007,14 +1011,14 @@ mod tests {
             "Trap must still have plenty of countdown left before laser trigger"
         );
 
-        // Move P2 slightly under the trap (y = 0) and fire Tithe Laser
+        // Move P2 slightly under the trap (y = 0) and fire Scanline Beam
         let hp_before_laser = gs_det.fighters[1].hp;
         input_qcf_p(&mut gs_det, input_bits::LP);
         run_frames(&mut gs_det, 18, 0, 0);
         assert_eq!(
             gs_det.projectiles[0].phase,
             ProjectilePhase::Detonating,
-            "Tithe Laser scanline must immediately detonate intersecting friendly Servo Trap"
+            "Scanline Beam scanline must immediately detonate intersecting friendly Survey Trap"
         );
         assert!(
             gs_det.projectiles[0].has_flag(projectile_flags::LASER_DETONATED),
@@ -1022,13 +1026,13 @@ mod tests {
         );
         assert!(
             gs_det.fighters[1].hp < hp_before_laser,
-            "Laser + detonated Servo Trap must connect on opponent"
+            "Laser + detonated Survey Trap must connect on opponent"
         );
     }
 
     #[test]
     fn air_specials_dive_descent_momentum_halt_once_per_jump_and_landing_recovery() {
-        // 1. Sister Null Air Synapse Shredder (AIR_214_P): 45-degree dive descent + landing recovery
+        // 1. NULL-0 Air Synapse Shredder (AIR_214_P): 45-degree dive descent + landing recovery
         let mut gs_null = GameState::new_match(2, 1);
         gs_null.fighters[0].position.x = -2 * FIXED_ONE;
         gs_null.fighters[1].position.x = 4 * FIXED_ONE;
@@ -1070,7 +1074,7 @@ mod tests {
             "Dive air special must transition cleanly to landing recovery"
         );
 
-        // 2. Archivist Kane Air Condemnation (AIR_236_K): halts momentum during startup+active, falls on recovery
+        // 2. OPTIC KANE Air Vector Drop (AIR_236_K): halts momentum during startup+active, falls on recovery
         let mut gs_kane = GameState::new_match(4, 1);
         gs_kane.fighters[0].position.x = -2 * FIXED_ONE;
         gs_kane.fighters[1].position.x = 4 * FIXED_ONE;
@@ -1079,7 +1083,7 @@ mod tests {
         let y_before = gs_kane.fighters[0].position.y;
         assert!(y_before > FIXED_ONE);
 
-        // Input AIR 236_K (Condemnation: startup 14, active 6, recovery 22)
+        // Input AIR 236_K (Vector Drop: startup 14, active 6, recovery 22)
         run_frames(&mut gs_kane, 1, input_bits::DOWN, 0);
         run_frames(&mut gs_kane, 1, input_bits::DOWN | input_bits::RIGHT, 0);
         run_frames(&mut gs_kane, 1, input_bits::RIGHT | input_bits::LK, 0);
@@ -1091,7 +1095,7 @@ mod tests {
         run_frames(&mut gs_kane, 18, 0, 0);
         assert_eq!(
             gs_kane.fighters[0].position.y, y_halt,
-            "Condemnation must halt aerial momentum throughout startup and active frames"
+            "Vector Drop must halt aerial momentum throughout startup and active frames"
         );
         assert_eq!(
             gs_kane.fighters[0].velocity,
@@ -1102,11 +1106,11 @@ mod tests {
         run_frames(&mut gs_kane, 5, 0, 0);
         assert!(
             gs_kane.fighters[0].position.y < y_halt,
-            "Gravity must resume during Condemnation recovery"
+            "Gravity must resume during Vector Drop recovery"
         );
         assert!(gs_kane.fighters[0].velocity.y < 0);
 
-        // 3. Once-per-jump air special limit prevents re-casting Condemnation before landing
+        // 3. Once-per-jump air special limit prevents re-casting Vector Drop before landing
         let mut gs_limit = GameState::new_match(4, 1);
         gs_limit.fighters[0].position.y = 3 * FIXED_ONE;
         gs_limit.fighters[0].velocity.y = 5_000;
@@ -1121,8 +1125,8 @@ mod tests {
     }
 
     #[test]
-    fn sister_null_rekka_branches_and_phase_drift_pushbox_pass_through() {
-        // 1. 3-stage Apostasy Rekka: Stage 1 (236P) -> Stage 2 Overhead (236K) -> Stage 3 (236P)
+    fn null_0_rekka_branches_and_phase_drift_pushbox_pass_through() {
+        // 1. 3-stage Vector Rekka: Stage 1 (236P) -> Stage 2 Overhead (236K) -> Stage 3 (236P)
         let mut gs = GameState::new_match(2, 1);
         gs.fighters[0].position.x = -40_000;
         gs.fighters[1].position.x = 40_000;
@@ -1159,7 +1163,7 @@ mod tests {
         );
         assert_eq!(
             gs.fighters[0].action_id, 2024,
-            "Apostasy Rekka Stage 1 must cancel into Stage 2 Overhead (236K)"
+            "Vector Rekka Stage 1 must cancel into Stage 2 Overhead (236K)"
         );
 
         // 2. Phase Drift (214K) slips cleanly through opponent pushbox to cross up!
@@ -1179,8 +1183,8 @@ mod tests {
     }
 
     #[test]
-    fn super_freeze_camera_hooks_cover_l1_l2_l3_and_critical_rite_via_state_and_snapshot() {
-        // Level 1: Redline Protocol (16f freeze)
+    fn super_freeze_camera_hooks_cover_l1_l2_l3_and_critical_flatline_via_state_and_snapshot() {
+        // Level 1: Flashpoint (16f freeze)
         let mut gs1 = GameState::new_match(1, 3);
         gs1.fighters[0].penance_millistocks = 1_000;
         run_frames(&mut gs1, 1, input_bits::DOWN, 0);
@@ -1194,7 +1198,7 @@ mod tests {
         assert_eq!(hook1.just_triggered, 1);
         assert_eq!(hook1.total_freeze_frames, SUPER_FREEZE_L1_FRAMES);
         assert_eq!(hook1.remaining_freeze_frames, SUPER_FREEZE_L1_FRAMES);
-        assert_eq!(hook1.is_critical_rite, 0);
+        assert_eq!(hook1.is_critical_flatline, 0);
         assert!(gs1.is_super_freeze_active());
 
         let cue1 = decode_super_freeze_from_snapshot(&snap1)
@@ -1212,7 +1216,7 @@ mod tests {
         );
         assert!(gs1.super_freeze_progress_bps() > 0);
 
-        // Level 2: Augment Override (20f freeze)
+        // Level 2: Root Override (20f freeze)
         let mut gs2 = GameState::new_match(1, 3);
         gs2.fighters[0].penance_millistocks = 2_000;
         run_frames(&mut gs2, 1, input_bits::DOWN, 0);
@@ -1228,7 +1232,7 @@ mod tests {
         assert_eq!(cue2.tier, SuperFreezeTier::Level2Augment);
         assert_eq!(cue2.freeze_frames, SUPER_FREEZE_L2_FRAMES);
 
-        // Level 3: Execution Rite (>25% HP -> 26f freeze)
+        // Level 3: Flatline (>25% HP -> 26f freeze)
         let mut gs3 = GameState::new_match(1, 3);
         gs3.fighters[0].penance_millistocks = PENANCE_MAX_MILLISTOCKS;
         run_frames(&mut gs3, 1, input_bits::DOWN, 0);
@@ -1237,18 +1241,18 @@ mod tests {
         let snap3 = run_frames(&mut gs3, 1, input_bits::LEFT | input_bits::HK, 0);
         assert_eq!(
             gs3.super_freeze_hook().tier,
-            SuperFreezeTier::Level3ExecutionRite
+            SuperFreezeTier::Level3Flatline
         );
-        assert_eq!(gs3.super_freeze_hook().is_critical_rite, 0);
+        assert_eq!(gs3.super_freeze_hook().is_critical_flatline, 0);
         assert_eq!(
             gs3.super_freeze_hook().total_freeze_frames,
             SUPER_FREEZE_L3_FRAMES
         );
         let cue3 = decode_super_freeze_from_snapshot(&snap3).expect("L3 cue decodes");
-        assert_eq!(cue3.tier, SuperFreezeTier::Level3ExecutionRite);
-        assert_eq!(cue3.is_critical_rite, 0);
+        assert_eq!(cue3.tier, SuperFreezeTier::Level3Flatline);
+        assert_eq!(cue3.is_critical_flatline, 0);
 
-        // Level 3 Critical Rite (<=25% HP -> 30f freeze + Critical Rite escalation)
+        // Level 3 Critical Flatline (<=25% HP -> 30f freeze + Critical Flatline escalation)
         let mut gs_crit = GameState::new_match(1, 3);
         gs_crit.fighters[0].penance_millistocks = PENANCE_MAX_MILLISTOCKS;
         gs_crit.fighters[0].hp = 2_000;
@@ -1258,17 +1262,17 @@ mod tests {
         let snap_crit = run_frames(&mut gs_crit, 1, input_bits::LEFT | input_bits::HK, 0);
         assert_eq!(
             gs_crit.super_freeze_hook().tier,
-            SuperFreezeTier::Level3CriticalRite
+            SuperFreezeTier::Level3CriticalFlatline
         );
-        assert_eq!(gs_crit.super_freeze_hook().is_critical_rite, 1);
+        assert_eq!(gs_crit.super_freeze_hook().is_critical_flatline, 1);
         assert_eq!(
             gs_crit.super_freeze_hook().total_freeze_frames,
             SUPER_FREEZE_CRITICAL_RITE_FRAMES
         );
         let cue_crit =
-            decode_super_freeze_from_snapshot(&snap_crit).expect("Critical Rite decodes");
-        assert_eq!(cue_crit.tier, SuperFreezeTier::Level3CriticalRite);
-        assert_eq!(cue_crit.is_critical_rite, 1);
+            decode_super_freeze_from_snapshot(&snap_crit).expect("Critical Flatline decodes");
+        assert_eq!(cue_crit.tier, SuperFreezeTier::Level3CriticalFlatline);
+        assert_eq!(cue_crit.is_critical_flatline, 1);
         assert_eq!(cue_crit.freeze_frames, SUPER_FREEZE_CRITICAL_RITE_FRAMES);
 
         // After freeze expires, hook returns cleanly to inactive
@@ -1284,24 +1288,24 @@ mod tests {
 
     #[test]
     fn phase2_thousand_tick_dual_run_determinism_with_projectiles_traps_air_specials_and_supers() {
-        let mut a = GameState::new_match(4, 2); // Archivist Kane vs Sister Null
+        let mut a = GameState::new_match(4, 2); // OPTIC KANE vs NULL-0
         let mut b = GameState::new_match(4, 2);
 
         for frame in 1..=1_000u64 {
-            // Exercise Servo Trap (214P), Tithe Laser (236P), Air Condemnation (AIR 236K),
-            // Air Synapse Shredder (AIR 214P), Phase Drift (214K), Apostasy Rekka (236P),
+            // Exercise Survey Trap (214P), Scanline Beam (236P), Air Vector Drop (AIR 236K),
+            // Air Synapse Shredder (AIR 214P), Phase Drift (214K), Vector Rekka (236P),
             // and L1-L3 Supers deterministically across 1,000 ticks.
             let p1_bits = match frame % 48 {
                 1 => input_bits::DOWN,
                 2 => input_bits::DOWN | input_bits::LEFT,
-                3 => input_bits::LEFT | input_bits::LP, // Servo Trap
+                3 => input_bits::LEFT | input_bits::LP, // Survey Trap
                 24 => input_bits::DOWN,
                 25 => input_bits::DOWN | input_bits::RIGHT,
-                26 => input_bits::RIGHT | input_bits::LP, // Tithe Laser (detonates trap!)
+                26 => input_bits::RIGHT | input_bits::LP, // Scanline Beam (detonates trap!)
                 35 => input_bits::UP | input_bits::RIGHT,
                 42 => input_bits::DOWN,
                 43 => input_bits::DOWN | input_bits::RIGHT,
-                44 => input_bits::RIGHT | input_bits::LK, // Air Condemnation
+                44 => input_bits::RIGHT | input_bits::LK, // Air Vector Drop
                 _ => 0,
             };
             let p2_bits = match frame % 40 {
@@ -1311,7 +1315,7 @@ mod tests {
                 12 => input_bits::RIGHT | input_bits::LP, // Air Synapse Shredder (facing left)
                 25 => input_bits::DOWN,
                 26 => input_bits::DOWN | input_bits::LEFT,
-                27 => input_bits::LEFT | input_bits::LP, // Apostasy Rekka
+                27 => input_bits::LEFT | input_bits::LP, // Vector Rekka
                 33 => input_bits::LEFT,
                 _ => 0,
             };
@@ -1340,14 +1344,13 @@ mod tests {
         let kiln =
             FighterMoveset::parse_yaml(include_str!("../../../data/fighters/kiln-4/fighter.yaml"))
                 .expect("kiln-4 yaml");
-        let null = FighterMoveset::parse_yaml(include_str!(
-            "../../../data/fighters/sister-null/fighter.yaml"
-        ))
-        .expect("sister-null yaml");
+        let null =
+            FighterMoveset::parse_yaml(include_str!("../../../data/fighters/null-0/fighter.yaml"))
+                .expect("null-0 yaml");
         let kane = FighterMoveset::parse_yaml(include_str!(
-            "../../../data/fighters/archivist-kane/fighter.yaml"
+            "../../../data/fighters/optic-kane/fighter.yaml"
         ))
-        .expect("archivist-kane yaml");
+        .expect("optic-kane yaml");
 
         assert_eq!(
             vex.get_move(vex.find_by_motion(InputMotion::QcfP).unwrap())
@@ -1359,7 +1362,7 @@ mod tests {
             kiln.get_move(kiln.find_by_motion(InputMotion::QcfP).unwrap())
                 .unwrap()
                 .projectile_spawn,
-            ProjectileSpawnKind::SlagFire
+            ProjectileSpawnKind::ThermalVent
         );
         assert_eq!(
             null.get_move(null.find_by_motion(InputMotion::AirQcbP).unwrap())
@@ -1376,13 +1379,13 @@ mod tests {
             kane.get_move(kane.find_by_motion(InputMotion::QcfP).unwrap())
                 .unwrap()
                 .projectile_spawn,
-            ProjectileSpawnKind::TitheLaser
+            ProjectileSpawnKind::ScanlineBeam
         );
         assert_eq!(
             kane.get_move(kane.find_by_motion(InputMotion::QcbP).unwrap())
                 .unwrap()
                 .projectile_spawn,
-            ProjectileSpawnKind::ServoTrap
+            ProjectileSpawnKind::SurveyTrap
         );
         assert_eq!(
             kane.get_move(kane.find_by_motion(InputMotion::AirQcfK).unwrap())

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """
-PENANCE — Nightly Balance Sweep & QA Verification Workflow (WS7 / Phase 2)
+EXOSHELL — Nightly Balance Sweep & QA Verification Workflow (WS7 / Phase 2)
 
 Runs deterministic headless CPU-vs-CPU matchups across all 16 (4x4) vertical-slice
-roster pairings (`vex-09`, `kiln-4`, `sister-null`, `archivist-kane`) using
+roster pairings (`vex-09`, `kiln-4`, `null-0`, `optic-kane`) using
 tiered deterministic behavior trees (`rookie` .. `grandmaster`), plus the full
 16-matchup infinite-combo and frame-trap fuzz assertion suite.
 
@@ -32,8 +32,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-ROSTER = ["vex-09", "kiln-4", "sister-null", "archivist-kane"]
-VALID_TIERS = ("rookie", "acolyte", "veteran", "master", "grandmaster")
+ROSTER = ["vex-09", "kiln-4", "null-0", "optic-kane"]
+VALID_TIERS = ("rookie", "operator", "veteran", "master", "grandmaster")
 
 PROFILE_PRESETS = {
     "smoke": {
@@ -382,7 +382,7 @@ def compute_balance_summary(matchup_results: list[dict]) -> dict:
 def render_markdown_report(report: dict) -> str:
     """Render a deterministic Markdown summary table for human / auditor review."""
     lines: list[str] = [
-        "# PENANCE — Nightly Balance Sweep & Fuzz Verification Report",
+        "# EXOSHELL — Nightly Balance Sweep & Fuzz Verification Report",
         "",
         f"- **Profile:** `{report['profile']}`",
         f"- **Tiers:** P1=`{report['p1_tier']}` vs P2=`{report['p2_tier']}`",
@@ -441,7 +441,7 @@ def render_markdown_report(report: dict) -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="PENANCE Nightly Headless 16-Matchup Balance Sweep & Fuzz Gate"
+        description="EXOSHELL Nightly Headless 16-Matchup Balance Sweep & Fuzz Gate"
     )
     parser.add_argument(
         "--profile",

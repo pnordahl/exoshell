@@ -1,9 +1,9 @@
 //! Phase 2 Integration Verification Gate (`WS7`).
 //!
 //! Proves:
-//! 1. All 4 vertical-slice fighters (`vex-09`, `kiln-4`, `sister-null`, `archivist-kane`)
+//! 1. All 4 vertical-slice fighters (`vex-09`, `kiln-4`, `null-0`, `optic-kane`)
 //!    parse cleanly from `data/fighters/<slug>/fighter.yaml` into `sim_core::FighterMoveset`.
-//! 2. Tiered CPU behavior trees (`Rookie`, `Acolyte`, `Veteran`, `Master`, `Grandmaster`)
+//! 2. Tiered CPU behavior trees (`Rookie`, `Operator`, `Veteran`, `Master`, `Grandmaster`)
 //!    execute deterministically with strictly `0` heap allocations inside the hot simulation
 //!    and AI evaluation tick loop.
 //! 3. Skill monotonicity: `Grandmaster` decisively defeats `Rookie` across reproducible seeds.
@@ -24,7 +24,7 @@ use qa_sim::fuzz::{
 };
 use qa_sim::harness::load_sim_moveset_from_yaml;
 
-const ROSTER: [&str; 4] = ["vex-09", "kiln-4", "sister-null", "archivist-kane"];
+const ROSTER: [&str; 4] = ["vex-09", "kiln-4", "null-0", "optic-kane"];
 
 struct Phase2CountingAllocator;
 

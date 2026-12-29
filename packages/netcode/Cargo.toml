@@ -1,10 +1,10 @@
 [package]
-name = "penance-netcode"
+name = "exoshell-netcode"
 version.workspace = true
 edition.workspace = true
 license.workspace = true
 publish = false
-description = "GGRS/GGPO rollback wrapper and forced 7-frame rollback sync-test harness for PENANCE (WS2)."
+description = "GGRS/GGPO rollback wrapper and forced 7-frame rollback sync-test harness for EXOSHELL (WS2)."
 
 [dependencies]
 penance-contracts = { path = "../../contracts/penance-contracts" }
