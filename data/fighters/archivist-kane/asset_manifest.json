@@ -28,14 +28,230 @@
       "root_motion": false,
       "stepped_fps": 60
     },
+    "walk_forward": {
+      "asset_path": "assets/fighters/archivist-kane/anims/walk_forward.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "walk_back": {
+      "asset_path": "assets/fighters/archivist-kane/anims/walk_back.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "crouch": {
+      "asset_path": "assets/fighters/archivist-kane/anims/crouch.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "jump_neutral": {
+      "asset_path": "assets/fighters/archivist-kane/anims/jump_neutral.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "jump_forward": {
+      "asset_path": "assets/fighters/archivist-kane/anims/jump_forward.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "jump_back": {
+      "asset_path": "assets/fighters/archivist-kane/anims/jump_back.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "block_high": {
+      "asset_path": "assets/fighters/archivist-kane/anims/block_high.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "block_low": {
+      "asset_path": "assets/fighters/archivist-kane/anims/block_low.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "hitstun": {
+      "asset_path": "assets/fighters/archivist-kane/anims/hitstun.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "knockdown": {
+      "asset_path": "assets/fighters/archivist-kane/anims/knockdown.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "system_lockout": {
+      "asset_path": "assets/fighters/archivist-kane/anims/system_lockout.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "5_lp": {
+      "asset_path": "assets/fighters/archivist-kane/anims/5_lp.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
     "5_mp": {
       "asset_path": "assets/fighters/archivist-kane/anims/5_mp.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
     },
+    "5_hp": {
+      "asset_path": "assets/fighters/archivist-kane/anims/5_hp.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "5_lk": {
+      "asset_path": "assets/fighters/archivist-kane/anims/5_lk.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "5_mk": {
+      "asset_path": "assets/fighters/archivist-kane/anims/5_mk.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "5_hk": {
+      "asset_path": "assets/fighters/archivist-kane/anims/5_hk.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "2_lp": {
+      "asset_path": "assets/fighters/archivist-kane/anims/2_lp.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "2_mp": {
+      "asset_path": "assets/fighters/archivist-kane/anims/2_mp.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "2_hp": {
+      "asset_path": "assets/fighters/archivist-kane/anims/2_hp.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "2_lk": {
+      "asset_path": "assets/fighters/archivist-kane/anims/2_lk.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "2_mk": {
+      "asset_path": "assets/fighters/archivist-kane/anims/2_mk.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "2_hk": {
+      "asset_path": "assets/fighters/archivist-kane/anims/2_hk.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "j_lp": {
+      "asset_path": "assets/fighters/archivist-kane/anims/j_lp.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "j_mp": {
+      "asset_path": "assets/fighters/archivist-kane/anims/j_mp.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "j_hp": {
+      "asset_path": "assets/fighters/archivist-kane/anims/j_hp.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "j_lk": {
+      "asset_path": "assets/fighters/archivist-kane/anims/j_lk.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "j_mk": {
+      "asset_path": "assets/fighters/archivist-kane/anims/j_mk.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "j_hk": {
+      "asset_path": "assets/fighters/archivist-kane/anims/j_hk.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "universal_throw": {
+      "asset_path": "assets/fighters/archivist-kane/anims/universal_throw.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "throw_tech": {
+      "asset_path": "assets/fighters/archivist-kane/anims/throw_tech.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "kinetic_guard": {
+      "asset_path": "assets/fighters/archivist-kane/anims/kinetic_guard.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "perfect_deflect": {
+      "asset_path": "assets/fighters/archivist-kane/anims/perfect_deflect.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "surge_dash_raw": {
+      "asset_path": "assets/fighters/archivist-kane/anims/surge_dash_raw.glb",
+      "blend_time": 0.0,
+      "root_motion": true,
+      "stepped_fps": 60
+    },
+    "surge_dash_cancel": {
+      "asset_path": "assets/fighters/archivist-kane/anims/surge_dash_cancel.glb",
+      "blend_time": 0.0,
+      "root_motion": true,
+      "stepped_fps": 60
+    },
+    "breach_impact": {
+      "asset_path": "assets/fighters/archivist-kane/anims/breach_impact.glb",
+      "blend_time": 0.0,
+      "root_motion": true,
+      "stepped_fps": 60
+    },
     "tithe_laser": {
       "asset_path": "assets/fighters/archivist-kane/anims/tithe_laser.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "tithe_laser_ex": {
+      "asset_path": "assets/fighters/archivist-kane/anims/tithe_laser_ex.glb",
       "blend_time": 0.0,
       "root_motion": false,
       "stepped_fps": 60
@@ -46,10 +262,40 @@
       "root_motion": false,
       "stepped_fps": 60
     },
+    "servo_trap_ex": {
+      "asset_path": "assets/fighters/archivist-kane/anims/servo_trap_ex.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
     "condemnation": {
       "asset_path": "assets/fighters/archivist-kane/anims/condemnation.glb",
       "blend_time": 0.0,
       "root_motion": false,
+      "stepped_fps": 60
+    },
+    "condemnation_ex": {
+      "asset_path": "assets/fighters/archivist-kane/anims/condemnation_ex.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "penance_l1_redline_protocol": {
+      "asset_path": "assets/fighters/archivist-kane/anims/penance_l1_redline_protocol.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "penance_l2_augment_override": {
+      "asset_path": "assets/fighters/archivist-kane/anims/penance_l2_augment_override.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "penance_l3_execution_rite": {
+      "asset_path": "assets/fighters/archivist-kane/anims/penance_l3_execution_rite.glb",
+      "blend_time": 0.0,
+      "root_motion": true,
       "stepped_fps": 60
     }
   }

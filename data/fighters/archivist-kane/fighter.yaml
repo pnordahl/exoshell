@@ -1,4 +1,10 @@
-# Archivist Kane — Zoner / Setplay Technomancer (WS3 Starter Definition)
+# Archivist Kane — Zoner / Setplay Technomancer (Phase 2 Complete Definition)
+# Pure Q16.16 fixed-point integer coordinates (1.0 world unit = 65536).
+# Standing body:  hurtbox 0.90w x 2.00h (58982 x 131072), pushbox 0.75w x 1.90h (49152 x 124518).
+# Crouching body: hurtbox 0.95w x 1.35h (62259 x 88474),  pushbox 0.75w x 1.25h (49152 x 81920).
+# Airborne body:  hurtbox 0.90w x 1.80h (58982 x 117965), pushbox 0.75w x 1.70h (49152 x 111411).
+# Disjointed cane pokes extend hitboxes far beyond Kane's body/forearm hurtboxes to define
+# long-range interrogator space control while carrying fair whiff-punish recovery windows.
 contract_version: 1
 fighter_id: archivist-kane
 numeric_id: 4
@@ -10,8 +16,65 @@ back_walk_fixed: 1835
 jump_arc_frames: 44
 asset_manifest_id: "archivist-kane"
 moves:
-  - move_id: 5_mp
+  # =========================================================================
+  # STANDING NORMALS (6-Button Grounded Footsies & Disjointed Cane Pokes)
+  # =========================================================================
+  - move_id: 5_lp
     numeric_id: 4001
+    display_name: "Cane Hilt Jab"
+    category: NORMAL
+    input_motion: 5_LP
+    hit_height: HIGH
+    startup_frames: 4
+    active_frames: 3
+    recovery_frames: 8
+    total_frames: 15
+    hitstop_frames: 7
+    blockstop_frames: 7
+    on_hit_adv: 4
+    on_block_adv: -1
+    damage: 280
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 55
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 5
+        end_frame: 7
+        on_hit: true
+        on_block: true
+        on_whiff: false
+        target_move_ids: ["5_lp", "2_lp", "5_lk", "2_lk", "tithe_laser", "tithe_laser_ex", "servo_trap", "servo_trap_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+    hitbox_keyframes:
+      - frame: 5
+        boxes:
+          - offset_x: 36045
+            offset_y: 85197
+            width: 45875
+            height: 19661
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 131072
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -24576
+            offset_y: 0
+            width: 49152
+            height: 124518
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "HitLight"
+
+  # Disjointed mid-range cane thrust (+2.20u reach vs +0.85u hilt hurtbox)
+  - move_id: 5_mp
+    numeric_id: 4002
     display_name: "Cane Audit Poke"
     category: NORMAL
     input_motion: 5_MP
@@ -38,7 +101,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["tithe_laser", "servo_trap"]
+        target_move_ids: ["tithe_laser", "tithe_laser_ex", "servo_trap", "servo_trap_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
     hitbox_keyframes:
       - frame: 8
         boxes:
@@ -48,6 +111,22 @@ moves:
             height: 19661
     hurtbox_keyframes:
       - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 131072
+      - frame: 8
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 131072
+          - offset_x: 29491
+            offset_y: 72090
+            width: 26214
+            height: 19661
+      - frame: 12
         boxes:
           - offset_x: -29491
             offset_y: 0
@@ -63,6 +142,1254 @@ moves:
     vfx_anchor: "r_hand_socket"
     sfx_cue: "HitMedium"
 
+  # Disjointed long-range two-handed cane lance (+2.80u reach vs +1.05u forearm hurtbox)
+  - move_id: 5_hp
+    numeric_id: 4003
+    display_name: "Long Ledger Lance"
+    category: NORMAL
+    input_motion: 5_HP
+    hit_height: MID
+    startup_frames: 11
+    active_frames: 4
+    recovery_frames: 22
+    total_frames: 37
+    hitstop_frames: 15
+    blockstop_frames: 13
+    on_hit_adv: 4
+    on_block_adv: -6
+    damage: 880
+    chip_damage: 0
+    hitstun_decay_bps: 1600
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 165
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 12
+        end_frame: 15
+        on_hit: true
+        on_block: true
+        on_whiff: false
+        target_move_ids: ["tithe_laser", "tithe_laser_ex", "servo_trap", "servo_trap_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+    hitbox_keyframes:
+      - frame: 12
+        boxes:
+          - offset_x: 58982
+            offset_y: 72090
+            width: 124518
+            height: 26214
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 131072
+      - frame: 12
+        boxes:
+          - offset_x: -26214
+            offset_y: 0
+            width: 62259
+            height: 131072
+          - offset_x: 36045
+            offset_y: 72090
+            width: 32768
+            height: 22938
+      - frame: 16
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 131072
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -24576
+            offset_y: 0
+            width: 49152
+            height: 124518
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "HitHeavy"
+
+  - move_id: 5_lk
+    numeric_id: 4004
+    display_name: "Inquisitor Shin Tap"
+    category: NORMAL
+    input_motion: 5_LK
+    hit_height: MID
+    startup_frames: 5
+    active_frames: 3
+    recovery_frames: 9
+    total_frames: 17
+    hitstop_frames: 7
+    blockstop_frames: 7
+    on_hit_adv: 3
+    on_block_adv: -2
+    damage: 300
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 60
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 6
+        end_frame: 8
+        on_hit: true
+        on_block: true
+        on_whiff: false
+        target_move_ids: ["tithe_laser", "tithe_laser_ex", "servo_trap", "servo_trap_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+    hitbox_keyframes:
+      - frame: 6
+        boxes:
+          - offset_x: 36045
+            offset_y: 26214
+            width: 52429
+            height: 26214
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 131072
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -24576
+            offset_y: 0
+            width: 49152
+            height: 124518
+    vfx_anchor: "root_motion"
+    sfx_cue: "HitLight"
+
+  # Disjointed mid-level cane hook (+2.35u reach vs +0.95u arm hurtbox)
+  - move_id: 5_mk
+    numeric_id: 4005
+    display_name: "Cane Hook Check"
+    category: NORMAL
+    input_motion: 5_MK
+    hit_height: MID
+    startup_frames: 9
+    active_frames: 4
+    recovery_frames: 17
+    total_frames: 30
+    hitstop_frames: 11
+    blockstop_frames: 10
+    on_hit_adv: 3
+    on_block_adv: -4
+    damage: 680
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 125
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 10
+        boxes:
+          - offset_x: 49152
+            offset_y: 45875
+            width: 104858
+            height: 26214
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 131072
+      - frame: 10
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 131072
+          - offset_x: 29491
+            offset_y: 45875
+            width: 32768
+            height: 22938
+      - frame: 14
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 131072
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -24576
+            offset_y: 0
+            width: 49152
+            height: 124518
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "HitMedium"
+
+  # Disjointed high-arcing cane whip (+2.80u reach vs +1.05u arm hurtbox; whiffs on low profiles)
+  - move_id: 5_hk
+    numeric_id: 4006
+    display_name: "Cane Vault Cleave"
+    category: NORMAL
+    input_motion: 5_HK
+    hit_height: HIGH
+    startup_frames: 13
+    active_frames: 5
+    recovery_frames: 24
+    total_frames: 42
+    hitstop_frames: 15
+    blockstop_frames: 13
+    on_hit_adv: 5
+    on_block_adv: -5
+    damage: 940
+    chip_damage: 0
+    hitstun_decay_bps: 1600
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 175
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 14
+        boxes:
+          - offset_x: 52429
+            offset_y: 78643
+            width: 131072
+            height: 39322
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 131072
+      - frame: 14
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 131072
+          - offset_x: 29491
+            offset_y: 72090
+            width: 39322
+            height: 26214
+      - frame: 19
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 131072
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -24576
+            offset_y: 0
+            width: 49152
+            height: 124518
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "HitHeavy"
+
+  # =========================================================================
+  # CROUCHING NORMALS (6-Button Low Cane Control & Disjointed Anti-Air)
+  # =========================================================================
+  - move_id: 2_lp
+    numeric_id: 4007
+    display_name: "Crouching Hilt Check"
+    category: NORMAL
+    input_motion: 2_LP
+    hit_height: MID
+    startup_frames: 4
+    active_frames: 3
+    recovery_frames: 8
+    total_frames: 15
+    hitstop_frames: 7
+    blockstop_frames: 7
+    on_hit_adv: 4
+    on_block_adv: -1
+    damage: 260
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 50
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 5
+        end_frame: 7
+        on_hit: true
+        on_block: true
+        on_whiff: false
+        target_move_ids: ["5_lp", "2_lp", "5_lk", "2_lk", "tithe_laser", "tithe_laser_ex", "servo_trap", "servo_trap_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+    hitbox_keyframes:
+      - frame: 5
+        boxes:
+          - offset_x: 36045
+            offset_y: 52429
+            width: 45875
+            height: 19661
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 62259
+            height: 88474
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -24576
+            offset_y: 0
+            width: 49152
+            height: 81920
+    vfx_anchor: "l_hand_socket"
+    sfx_cue: "HitLight"
+
+  # Disjointed crouching cane prod (+2.25u reach vs +0.90u wrist hurtbox)
+  - move_id: 2_mp
+    numeric_id: 4008
+    display_name: "Low Cane Thrust"
+    category: NORMAL
+    input_motion: 2_MP
+    hit_height: MID
+    startup_frames: 8
+    active_frames: 4
+    recovery_frames: 14
+    total_frames: 26
+    hitstop_frames: 11
+    blockstop_frames: 10
+    on_hit_adv: 4
+    on_block_adv: -2
+    damage: 600
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 110
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 9
+        end_frame: 12
+        on_hit: true
+        on_block: true
+        on_whiff: false
+        target_move_ids: ["tithe_laser", "tithe_laser_ex", "servo_trap", "servo_trap_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+    hitbox_keyframes:
+      - frame: 9
+        boxes:
+          - offset_x: 49152
+            offset_y: 45875
+            width: 98304
+            height: 22938
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 62259
+            height: 88474
+      - frame: 9
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 62259
+            height: 88474
+          - offset_x: 32768
+            offset_y: 45875
+            width: 26214
+            height: 19661
+      - frame: 13
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 62259
+            height: 88474
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -24576
+            offset_y: 0
+            width: 49152
+            height: 81920
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "HitMedium"
+
+  # Disjointed upward anti-air cane spire (+2.70u vertical hitbox vs +1.60u body hurtbox)
+  - move_id: 2_hp
+    numeric_id: 4009
+    display_name: "Anti-Air Cane Spire"
+    category: NORMAL
+    input_motion: 2_HP
+    hit_height: MID
+    startup_frames: 9
+    active_frames: 6
+    recovery_frames: 22
+    total_frames: 37
+    hitstop_frames: 14
+    blockstop_frames: 12
+    on_hit_adv: 3
+    on_block_adv: -10
+    damage: 860
+    chip_damage: 0
+    hitstun_decay_bps: 1600
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 160
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 10
+        end_frame: 13
+        on_hit: true
+        on_block: true
+        on_whiff: false
+        target_move_ids: ["tithe_laser", "tithe_laser_ex", "servo_trap", "servo_trap_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+    hitbox_keyframes:
+      - frame: 10
+        boxes:
+          - offset_x: 26214
+            offset_y: 78643
+            width: 65536
+            height: 98304
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 62259
+            height: 88474
+      - frame: 10
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 104858
+      - frame: 16
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 62259
+            height: 88474
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -24576
+            offset_y: 0
+            width: 49152
+            height: 91750
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "HitHeavy"
+
+  - move_id: 2_lk
+    numeric_id: 4010
+    display_name: "Crouching Heel Tap"
+    category: NORMAL
+    input_motion: 2_LK
+    hit_height: LOW
+    startup_frames: 5
+    active_frames: 3
+    recovery_frames: 9
+    total_frames: 17
+    hitstop_frames: 7
+    blockstop_frames: 7
+    on_hit_adv: 3
+    on_block_adv: -2
+    damage: 250
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 50
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 6
+        end_frame: 8
+        on_hit: true
+        on_block: true
+        on_whiff: false
+        target_move_ids: ["2_lp", "5_lp"]
+    hitbox_keyframes:
+      - frame: 6
+        boxes:
+          - offset_x: 32768
+            offset_y: 0
+            width: 52429
+            height: 19661
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 62259
+            height: 88474
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -24576
+            offset_y: 0
+            width: 49152
+            height: 81920
+    vfx_anchor: "root_motion"
+    sfx_cue: "HitLight"
+
+  # Disjointed low cane poke (+2.30u low reach vs +0.95u hilt hurtbox)
+  - move_id: 2_mk
+    numeric_id: 4011
+    display_name: "Disjointed Low Cane Sweep"
+    category: NORMAL
+    input_motion: 2_MK
+    hit_height: LOW
+    startup_frames: 9
+    active_frames: 3
+    recovery_frames: 19
+    total_frames: 31
+    hitstop_frames: 11
+    blockstop_frames: 10
+    on_hit_adv: 2
+    on_block_adv: -6
+    damage: 580
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 115
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 10
+        end_frame: 12
+        on_hit: true
+        on_block: true
+        on_whiff: false
+        target_move_ids: ["tithe_laser", "tithe_laser_ex", "servo_trap", "servo_trap_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+    hitbox_keyframes:
+      - frame: 10
+        boxes:
+          - offset_x: 45875
+            offset_y: 0
+            width: 104858
+            height: 22938
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 62259
+            height: 88474
+      - frame: 10
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 62259
+            height: 88474
+          - offset_x: 32768
+            offset_y: 13107
+            width: 29491
+            height: 19661
+      - frame: 13
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 62259
+            height: 88474
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -24576
+            offset_y: 0
+            width: 49152
+            height: 81920
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "HitMedium"
+
+  # Disjointed long-range knockdown cane sweep (+2.60u reach vs +1.10u arm hurtbox; -13 on block)
+  - move_id: 2_hk
+    numeric_id: 4012
+    display_name: "Ferrule Drag Sweep"
+    category: NORMAL
+    input_motion: 2_HK
+    hit_height: LOW
+    startup_frames: 11
+    active_frames: 4
+    recovery_frames: 27
+    total_frames: 42
+    hitstop_frames: 15
+    blockstop_frames: 13
+    on_hit_adv: 28
+    on_block_adv: -13
+    damage: 840
+    chip_damage: 0
+    hitstun_decay_bps: 1800
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 160
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 12
+        boxes:
+          - offset_x: 45875
+            offset_y: 0
+            width: 124518
+            height: 26214
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 62259
+            height: 88474
+      - frame: 12
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 62259
+            height: 75366
+          - offset_x: 32768
+            offset_y: 6554
+            width: 39322
+            height: 22938
+      - frame: 16
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 62259
+            height: 88474
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -24576
+            offset_y: 0
+            width: 49152
+            height: 81920
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "HitHeavy"
+
+  # =========================================================================
+  # AIR / JUMPING NORMALS (6-Button Jump-Ins & Disjointed Air-to-Air)
+  # =========================================================================
+  - move_id: j_lp
+    numeric_id: 4041
+    display_name: "Air Hilt Jab"
+    category: NORMAL
+    input_motion: J_LP
+    hit_height: HIGH
+    startup_frames: 5
+    active_frames: 8
+    recovery_frames: 10
+    total_frames: 23
+    hitstop_frames: 7
+    blockstop_frames: 7
+    on_hit_adv: 5
+    on_block_adv: 1
+    damage: 300
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 55
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 6
+        boxes:
+          - offset_x: 26214
+            offset_y: 39322
+            width: 45875
+            height: 32768
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 19661
+            width: 58982
+            height: 117965
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -24576
+            offset_y: 19661
+            width: 49152
+            height: 111411
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "HitLight"
+
+  # Disjointed horizontal air-to-air cane spear; cancels into Air Condemnation
+  - move_id: j_mp
+    numeric_id: 4042
+    display_name: "Air Cane Spear"
+    category: NORMAL
+    input_motion: J_MP
+    hit_height: HIGH
+    startup_frames: 7
+    active_frames: 6
+    recovery_frames: 14
+    total_frames: 27
+    hitstop_frames: 11
+    blockstop_frames: 10
+    on_hit_adv: 9
+    on_block_adv: 3
+    damage: 620
+    chip_damage: 0
+    hitstun_decay_bps: 1600
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 110
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 8
+        end_frame: 13
+        on_hit: true
+        on_block: true
+        on_whiff: false
+        target_move_ids: ["condemnation", "condemnation_ex"]
+    hitbox_keyframes:
+      - frame: 8
+        boxes:
+          - offset_x: 39322
+            offset_y: 45875
+            width: 91750
+            height: 32768
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 19661
+            width: 58982
+            height: 117965
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -24576
+            offset_y: 19661
+            width: 49152
+            height: 111411
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "HitMedium"
+
+  # Disjointed downward-angled cane jump-in
+  - move_id: j_hp
+    numeric_id: 4043
+    display_name: "Air Gavel Arc"
+    category: NORMAL
+    input_motion: J_HP
+    hit_height: HIGH
+    startup_frames: 9
+    active_frames: 6
+    recovery_frames: 16
+    total_frames: 31
+    hitstop_frames: 14
+    blockstop_frames: 12
+    on_hit_adv: 9
+    on_block_adv: 5
+    damage: 860
+    chip_damage: 0
+    hitstun_decay_bps: 1600
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 155
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 10
+        boxes:
+          - offset_x: 39322
+            offset_y: 13107
+            width: 98304
+            height: 52429
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 19661
+            width: 58982
+            height: 117965
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -24576
+            offset_y: 19661
+            width: 49152
+            height: 111411
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "HitHeavy"
+
+  - move_id: j_lk
+    numeric_id: 4044
+    display_name: "Air Knee Check"
+    category: NORMAL
+    input_motion: J_LK
+    hit_height: HIGH
+    startup_frames: 5
+    active_frames: 9
+    recovery_frames: 10
+    total_frames: 24
+    hitstop_frames: 7
+    blockstop_frames: 7
+    on_hit_adv: 6
+    on_block_adv: 2
+    damage: 320
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 60
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 6
+        boxes:
+          - offset_x: -19661
+            offset_y: 13107
+            width: 65536
+            height: 39322
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 19661
+            width: 58982
+            height: 117965
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -24576
+            offset_y: 19661
+            width: 49152
+            height: 111411
+    vfx_anchor: "root_motion"
+    sfx_cue: "HitLight"
+
+  - move_id: j_mk
+    numeric_id: 4045
+    display_name: "Air Ledger Heel"
+    category: NORMAL
+    input_motion: J_MK
+    hit_height: HIGH
+    startup_frames: 7
+    active_frames: 8
+    recovery_frames: 13
+    total_frames: 28
+    hitstop_frames: 11
+    blockstop_frames: 10
+    on_hit_adv: 8
+    on_block_adv: 4
+    damage: 600
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 110
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 8
+        boxes:
+          - offset_x: -22938
+            offset_y: 13107
+            width: 78643
+            height: 45875
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 19661
+            width: 58982
+            height: 117965
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -24576
+            offset_y: 19661
+            width: 49152
+            height: 111411
+    vfx_anchor: "root_motion"
+    sfx_cue: "HitMedium"
+
+  # Disjointed deep jump-in cane slash
+  - move_id: j_hk
+    numeric_id: 4046
+    display_name: "Air Cane Scythe"
+    category: NORMAL
+    input_motion: J_HK
+    hit_height: HIGH
+    startup_frames: 10
+    active_frames: 6
+    recovery_frames: 16
+    total_frames: 32
+    hitstop_frames: 14
+    blockstop_frames: 12
+    on_hit_adv: 10
+    on_block_adv: 6
+    damage: 900
+    chip_damage: 0
+    hitstun_decay_bps: 1600
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 165
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 11
+        boxes:
+          - offset_x: 32768
+            offset_y: 6554
+            width: 104858
+            height: 52429
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 19661
+            width: 58982
+            height: 117965
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -24576
+            offset_y: 19661
+            width: 49152
+            height: 111411
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "HitHeavy"
+
+  # =========================================================================
+  # UNIVERSAL MACROS & SYSTEM ACTIONS (Matching Vex-09 / Kiln-4 Conventions)
+  # =========================================================================
+  - move_id: universal_throw
+    numeric_id: 4013
+    display_name: "Inquisition Seizure"
+    category: THROW
+    input_motion: THROW
+    hit_height: THROW
+    startup_frames: 5
+    active_frames: 3
+    recovery_frames: 23
+    total_frames: 31
+    hitstop_frames: 10
+    blockstop_frames: 0
+    on_hit_adv: 22
+    on_block_adv: 0
+    damage: 1200
+    chip_damage: 0
+    hitstun_decay_bps: 2000
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 150
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 6
+        boxes:
+          - offset_x: 26214
+            offset_y: 39322
+            width: 39322
+            height: 52429
+            ground_only: true
+            air_only: false
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 131072
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -24576
+            offset_y: 0
+            width: 49152
+            height: 124518
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "ThrowConnect"
+
+  - move_id: throw_tech
+    numeric_id: 4014
+    display_name: "Throw Tech"
+    category: UNIVERSAL_MACRO
+    input_motion: THROW
+    hit_height: NONE
+    startup_frames: 1
+    active_frames: 9
+    recovery_frames: 14
+    total_frames: 24
+    hitstop_frames: 8
+    blockstop_frames: 0
+    on_hit_adv: 0
+    on_block_adv: 0
+    damage: 0
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 50
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes: []
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 131072
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -24576
+            offset_y: 0
+            width: 49152
+            height: 124518
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "ThrowTech"
+
+  - move_id: kinetic_guard
+    numeric_id: 4015
+    display_name: "Kinetic Guard"
+    category: UNIVERSAL_MACRO
+    input_motion: KINETIC_GUARD
+    hit_height: NONE
+    startup_frames: 1
+    active_frames: 12
+    recovery_frames: 24
+    total_frames: 37
+    hitstop_frames: 0
+    blockstop_frames: 8
+    on_hit_adv: 0
+    on_block_adv: 0
+    damage: 0
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    overclock_drain_per_sec_millicells: 500
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 40
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes: []
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 131072
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -24576
+            offset_y: 0
+            width: 49152
+            height: 124518
+    vfx_anchor: "head_socket"
+    sfx_cue: "KineticGuardHum"
+
+  - move_id: perfect_deflect
+    numeric_id: 4016
+    display_name: "Perfect Deflect"
+    category: UNIVERSAL_MACRO
+    input_motion: PERFECT_DEFLECT
+    hit_height: NONE
+    startup_frames: 1
+    active_frames: 2
+    recovery_frames: 12
+    total_frames: 15
+    hitstop_frames: 11
+    blockstop_frames: 11
+    on_hit_adv: 14
+    on_block_adv: 14
+    damage: 0
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    overclock_gain_millicells: 1500
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 120
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes: []
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 131072
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -24576
+            offset_y: 0
+            width: 49152
+            height: 124518
+    vfx_anchor: "head_socket"
+    sfx_cue: "PerfectDeflectClang"
+
+  - move_id: surge_dash_raw
+    numeric_id: 4017
+    display_name: "Surge Dash (Raw)"
+    category: UNIVERSAL_MACRO
+    input_motion: SURGE_DASH_RAW
+    hit_height: NONE
+    startup_frames: 1
+    active_frames: 12
+    recovery_frames: 7
+    total_frames: 20
+    hitstop_frames: 0
+    blockstop_frames: 0
+    on_hit_adv: 4
+    on_block_adv: 4
+    damage: 0
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 1000
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 0
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 6
+        end_frame: 13
+        on_hit: true
+        on_block: true
+        on_whiff: true
+        target_move_ids: ["5_lp", "5_mp", "5_hp", "5_lk", "2_lp", "2_mp", "2_mk", "universal_throw", "tithe_laser", "servo_trap", "penance_l1_redline_protocol", "penance_l3_execution_rite"]
+    hitbox_keyframes: []
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 124518
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -24576
+            offset_y: 0
+            width: 49152
+            height: 117965
+    vfx_anchor: "root_motion"
+    sfx_cue: "SurgeDashBurst"
+
+  - move_id: surge_dash_cancel
+    numeric_id: 4018
+    display_name: "Surge Dash (Cancel)"
+    category: UNIVERSAL_MACRO
+    input_motion: SURGE_DASH_CANCEL
+    hit_height: NONE
+    startup_frames: 1
+    active_frames: 10
+    recovery_frames: 7
+    total_frames: 18
+    hitstop_frames: 0
+    blockstop_frames: 0
+    on_hit_adv: 4
+    on_block_adv: 4
+    damage: 0
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 3000
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 0
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 4
+        end_frame: 11
+        on_hit: true
+        on_block: true
+        on_whiff: true
+        target_move_ids: ["5_lp", "5_mp", "5_hp", "5_lk", "2_lp", "2_mp", "2_mk", "universal_throw", "tithe_laser", "servo_trap", "penance_l1_redline_protocol", "penance_l3_execution_rite"]
+    hitbox_keyframes: []
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 124518
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -24576
+            offset_y: 0
+            width: 49152
+            height: 117965
+    vfx_anchor: "root_motion"
+    sfx_cue: "SurgeDashBurst"
+
+  - move_id: breach_impact
+    numeric_id: 4019
+    display_name: "Breach Impact"
+    category: UNIVERSAL_MACRO
+    input_motion: BREACH_IMPACT
+    hit_height: MID
+    startup_frames: 26
+    active_frames: 4
+    recovery_frames: 22
+    total_frames: 52
+    hitstop_frames: 22
+    blockstop_frames: 14
+    on_hit_adv: 32
+    on_block_adv: -3
+    damage: 900
+    chip_damage: 0
+    hitstun_decay_bps: 1800
+    overclock_cost_millicells: 1000
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 180
+    armor_hits: 2
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 27
+        boxes:
+          - offset_x: 39322
+            offset_y: 52429
+            width: 78643
+            height: 52429
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 131072
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -24576
+            offset_y: 0
+            width: 49152
+            height: 124518
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "BreachImpactConnect"
+
+  # =========================================================================
+  # SPECIALS & OVERCLOCK (EX) SPECIALS (Zoner / Setplay Technomancer Kit)
+  # =========================================================================
+
+  # Tithe Laser (236P): Instant-hit scanline shot fired from cane focus.
+  # High startup, full-screen horizontal reach; detonates active Servo Traps on beam intersect.
   - move_id: tithe_laser
     numeric_id: 4020
     display_name: "Tithe Laser"
@@ -85,7 +1412,13 @@ moves:
     penance_gain_millistocks: 140
     armor_hits: 0
     invulnerable_windows: []
-    cancel_windows: []
+    cancel_windows:
+      - start_frame: 19
+        end_frame: 22
+        on_hit: true
+        on_block: false
+        on_whiff: false
+        target_move_ids: ["penance_l3_execution_rite"]
     hitbox_keyframes:
       - frame: 19
         boxes:
@@ -110,6 +1443,69 @@ moves:
     vfx_anchor: "r_hand_socket"
     sfx_cue: "HitHeavy"
 
+  # Overclock Tithe Laser (236+2P): 2 Overclock cells, faster startup, dual-pulse full-screen beam,
+  # knockdown on hit, +2 on block, triggers immediate Servo Trap laser detonation.
+  - move_id: tithe_laser_ex
+    numeric_id: 4023
+    display_name: "Overclock Tithe Laser"
+    category: OVERCLOCK_SPECIAL
+    input_motion: 236_2P
+    hit_height: MID
+    startup_frames: 13
+    active_frames: 6
+    recovery_frames: 23
+    total_frames: 42
+    hitstop_frames: 14
+    blockstop_frames: 12
+    on_hit_adv: 22
+    on_block_adv: 2
+    damage: 1200
+    chip_damage: 210
+    hitstun_decay_bps: 1800
+    overclock_cost_millicells: 2000
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 120
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 14
+        end_frame: 19
+        on_hit: true
+        on_block: false
+        on_whiff: false
+        target_move_ids: ["penance_l2_augment_override", "penance_l3_execution_rite"]
+    hitbox_keyframes:
+      - frame: 14
+        boxes:
+          - offset_x: 65536
+            offset_y: 75366
+            width: 458752
+            height: 26214
+      - frame: 17
+        boxes:
+          - offset_x: 65536
+            offset_y: 75366
+            width: 458752
+            height: 26214
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 131072
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -24576
+            offset_y: 0
+            width: 49152
+            height: 124518
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "HitHeavy"
+
+  # Servo Trap (214P): Anchors a floating sensor drone at a fixed screen coordinate.
+  # Detonates automatically after a 120-frame countdown or immediately when struck by Tithe Laser.
   - move_id: servo_trap
     numeric_id: 4021
     display_name: "Servo Trap"
@@ -151,6 +1547,54 @@ moves:
     vfx_anchor: "head_socket"
     sfx_cue: "KineticGuardHum"
 
+  # Overclock Servo Trap (214+2P): 2 Overclock cells, rapid 11f deployment with PROJECTILE
+  # invulnerability frames 1..12; anchors high-yield 120f countdown / laser-detonable Servo Trap.
+  - move_id: servo_trap_ex
+    numeric_id: 4024
+    display_name: "Overclock Servo Trap"
+    category: OVERCLOCK_SPECIAL
+    input_motion: 214_2P
+    hit_height: NONE
+    startup_frames: 11
+    active_frames: 0
+    recovery_frames: 18
+    total_frames: 29
+    hitstop_frames: 0
+    blockstop_frames: 0
+    on_hit_adv: 0
+    on_block_adv: 0
+    damage: 0
+    chip_damage: 0
+    hitstun_decay_bps: 1600
+    overclock_cost_millicells: 2000
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 80
+    armor_hits: 0
+    invulnerable_windows:
+      - start_frame: 1
+        end_frame: 12
+        kind: PROJECTILE
+    cancel_windows: []
+    hitbox_keyframes: []
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 131072
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -24576
+            offset_y: 0
+            width: 49152
+            height: 124518
+    vfx_anchor: "head_socket"
+    sfx_cue: "KineticGuardHum"
+
+  # Condemnation (Air 236K): Overhead diagonal beam angled downwards, halting aerial momentum
+  # to bait anti-airs and control jump-in spacing.
   - move_id: condemnation
     numeric_id: 4022
     display_name: "Condemnation"
@@ -197,3 +1641,230 @@ moves:
             height: 111411
     vfx_anchor: "head_socket"
     sfx_cue: "HitMedium"
+
+  # Overclock Condemnation (Air 236+2K): 2 Overclock cells, faster air-stall downward diagonal beam,
+  # +2 on block, knockdown on hit, triggers laser detonation on ground Servo Traps below.
+  - move_id: condemnation_ex
+    numeric_id: 4025
+    display_name: "Overclock Condemnation"
+    category: OVERCLOCK_SPECIAL
+    input_motion: AIR_236_2K
+    hit_height: HIGH
+    startup_frames: 11
+    active_frames: 8
+    recovery_frames: 18
+    total_frames: 37
+    hitstop_frames: 14
+    blockstop_frames: 12
+    on_hit_adv: 22
+    on_block_adv: 2
+    damage: 1150
+    chip_damage: 190
+    hitstun_decay_bps: 1800
+    overclock_cost_millicells: 2000
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 110
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 12
+        boxes:
+          - offset_x: 39322
+            offset_y: 6554
+            width: 150733
+            height: 72090
+      - frame: 16
+        boxes:
+          - offset_x: 52429
+            offset_y: 0
+            width: 163840
+            height: 65536
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 19661
+            width: 58982
+            height: 117965
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -24576
+            offset_y: 19661
+            width: 49152
+            height: 111411
+    vfx_anchor: "head_socket"
+    sfx_cue: "HitHeavy"
+
+  # =========================================================================
+  # PENANCE SUPERS (Level 1, Level 2, Level 3 Execution Rite)
+  # =========================================================================
+
+  # Level 1 Penance Super (1000 milli-stocks): Invincible defensive reversal burst (f1..8 FULL invuln)
+  - move_id: penance_l1_redline_protocol
+    numeric_id: 4051
+    display_name: "Redline Protocol: Audit Surge"
+    category: SUPER_L1
+    input_motion: 236236_P
+    hit_height: MID
+    startup_frames: 7
+    active_frames: 8
+    recovery_frames: 34
+    total_frames: 49
+    hitstop_frames: 20
+    blockstop_frames: 16
+    on_hit_adv: 28
+    on_block_adv: -24
+    damage: 2000
+    chip_damage: 320
+    hitstun_decay_bps: 2200
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 1000
+    penance_gain_millistocks: 0
+    armor_hits: 0
+    invulnerable_windows:
+      - start_frame: 1
+        end_frame: 8
+        kind: FULL
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 8
+        boxes:
+          - offset_x: 19661
+            offset_y: 32768
+            width: 131072
+            height: 91750
+    hurtbox_keyframes:
+      - frame: 9
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 131072
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -24576
+            offset_y: 0
+            width: 49152
+            height: 124518
+    vfx_anchor: "head_socket"
+    sfx_cue: "SuperActivateL1"
+
+  # Level 2 Penance Super (2000 milli-stocks): Multi-hit full-screen servo-skull triple scanline barrage
+  - move_id: penance_l2_augment_override
+    numeric_id: 4052
+    display_name: "Augment Override: Panopticon Array"
+    category: SUPER_L2
+    input_motion: 214214_P
+    hit_height: MID
+    startup_frames: 10
+    active_frames: 16
+    recovery_frames: 34
+    total_frames: 60
+    hitstop_frames: 22
+    blockstop_frames: 16
+    on_hit_adv: 34
+    on_block_adv: -22
+    damage: 2800
+    chip_damage: 480
+    hitstun_decay_bps: 2400
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 2000
+    penance_gain_millistocks: 0
+    armor_hits: 0
+    invulnerable_windows:
+      - start_frame: 1
+        end_frame: 9
+        kind: STRIKE
+      - start_frame: 1
+        end_frame: 11
+        kind: PROJECTILE
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 11
+        boxes:
+          - offset_x: 52429
+            offset_y: 78643
+            width: 393216
+            height: 26214
+      - frame: 16
+        boxes:
+          - offset_x: 52429
+            offset_y: 52429
+            width: 393216
+            height: 26214
+      - frame: 21
+        boxes:
+          - offset_x: 52429
+            offset_y: 65536
+            width: 425984
+            height: 32768
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 131072
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -24576
+            offset_y: 0
+            width: 49152
+            height: 124518
+    vfx_anchor: "head_socket"
+    sfx_cue: "SuperActivateL2"
+
+  # Level 3 Penance Super (3000 milli-stocks): Cinematic Execution Rite (4000 base / 4500 Critical Rite <25% HP)
+  - move_id: penance_l3_execution_rite
+    numeric_id: 4053
+    display_name: "Execution Rite: Foreclosure Edict"
+    category: SUPER_L3
+    input_motion: 236236_K
+    hit_height: MID
+    startup_frames: 8
+    active_frames: 10
+    recovery_frames: 46
+    total_frames: 64
+    hitstop_frames: 28
+    blockstop_frames: 18
+    on_hit_adv: 44
+    on_block_adv: -34
+    damage: 4000
+    chip_damage: 650
+    hitstun_decay_bps: 2500
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 3000
+    penance_gain_millistocks: 0
+    armor_hits: 0
+    invulnerable_windows:
+      - start_frame: 1
+        end_frame: 12
+        kind: FULL
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 9
+        boxes:
+          - offset_x: 32768
+            offset_y: 26214
+            width: 229376
+            height: 98304
+    hurtbox_keyframes:
+      - frame: 13
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 131072
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -24576
+            offset_y: 0
+            width: 49152
+            height: 124518
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "SuperActivateL3"
