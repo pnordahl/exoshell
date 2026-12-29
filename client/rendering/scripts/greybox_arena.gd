@@ -34,6 +34,7 @@ const ACT_SYSTEM_LOCKOUT := 16
 @export var p1_fighter_id: int = 1
 @export var p2_fighter_id: int = 3
 @export var auto_step_simulation: bool = true
+@export var poll_debug_actions: bool = true
 @export var show_debug_boxes_on_start: bool = true
 
 @onready var fighter_p1_root: Node3D = $FighterP1_L0
@@ -133,7 +134,7 @@ func _process(delta: float) -> void:
 	_step_vfx_bursts(delta)
 
 func _poll_debug_input_actions() -> void:
-	if debug_overlay == null:
+	if not poll_debug_actions or debug_overlay == null:
 		return
 	if InputMap.has_action("debug_toggle_boxes") and Input.is_action_just_pressed("debug_toggle_boxes"):
 		debug_overlay.toggle_all()

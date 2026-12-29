@@ -84,3 +84,58 @@ func _run_assertions() -> void:
 	# 3. Verify clean reset
 	_main.hud.reset_positions_requested.emit()
 	_assert(int(_main._last_snapshot.get("frame_number", -1)) == 0, "Reset positions must reset sim frame to 0")
+
+	# 4. Verify controller InputMap & Pause/Debug menu navigation (no combat focus theft)
+	var accept_has_joy_a := false
+	for ev in InputMap.action_get_events("ui_accept"):
+		if ev is InputEventJoypadButton and ev.button_index == JOY_BUTTON_A:
+			accept_has_joy_a = true
+	_assert(accept_has_joy_a, "ui_accept must include JOY_BUTTON_A (A / Cross)")
+
+	var cancel_has_joy_b := false
+	for ev in InputMap.action_get_events("ui_cancel"):
+		if ev is InputEventJoypadButton and ev.button_index == JOY_BUTTON_B:
+			cancel_has_joy_b = true
+	_assert(cancel_has_joy_b, "ui_cancel must include JOY_BUTTON_B (B / Circle)")
+
+	_assert(_main.hud.get_viewport().gui_get_focus_owner() == null, "HUD must not steal controller focus during live combat")
+
+	# Pressing ui_cancel (B/Circle = MK) during live combat must NOT open pause
+	var ev_cancel := InputEventAction.new()
+	ev_cancel.action = "ui_cancel"
+	ev_cancel.pressed = true
+	_main.hud._input(ev_cancel)
+	_assert(not _main.hud.pause_menu_overlay.visible, "ui_cancel must not open Pause Menu during live combat")
+
+	# Pressing ui_pause (Start) opens Pause Menu with focus on Resume
+	var ev_pause := InputEventAction.new()
+	ev_pause.action = "ui_pause"
+	ev_pause.pressed = true
+	_main.hud._input(ev_pause)
+	_assert(_main.hud.pause_menu_overlay.visible, "ui_pause must open Pause Menu")
+	_assert(_main.hud.resume_button.has_focus(), "Resume button must grab controller focus on Pause open")
+
+	# Pressing ui_right on Frame Meter row toggles Frame Meter cleanly
+	_main.hud.pause_toggle_frame_meter_button.grab_focus()
+	var ev_right := InputEventAction.new()
+	ev_right.action = "ui_right"
+	ev_right.pressed = true
+	_main.hud._input(ev_right)
+	_assert(not _main.hud.frame_meter_strip.visible, "ui_right on Frame Meter pause button must toggle OFF")
+	_main.hud._input(ev_right)
+	_assert(_main.hud.frame_meter_strip.visible, "ui_right again must toggle Frame Meter back ON")
+
+	# Pressing ui_cancel (B/Circle) closes Pause Menu and releases focus cleanly
+	_main.hud._input(ev_cancel)
+	_assert(not _main.hud.pause_menu_overlay.visible, "ui_cancel while paused must close Pause Menu")
+	_assert(_main.hud.get_viewport().gui_get_focus_owner() == null, "Closing Pause Menu must release GUI focus back to combat")
+	_assert(_main._unpause_grace_frames > 0, "Closing Pause Menu must arm post-unpause input grace frames")
+
+	# Instant live shortcut ui_toggle_frame_meter (R3 / F2) toggles cleanly once
+	var ev_fm := InputEventAction.new()
+	ev_fm.action = "ui_toggle_frame_meter"
+	ev_fm.pressed = true
+	_main.hud._input(ev_fm)
+	_assert(not _main.hud.frame_meter_strip.visible, "ui_toggle_frame_meter shortcut must hide Frame Meter")
+	_main.hud._input(ev_fm)
+	_assert(_main.hud.frame_meter_strip.visible, "ui_toggle_frame_meter shortcut must show Frame Meter")

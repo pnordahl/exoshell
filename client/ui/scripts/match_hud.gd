@@ -123,6 +123,7 @@ const CALLOUT_DURATION_SECONDS := 1.6
 @export var sim_bridge_path: NodePath = NodePath("")
 @export var auto_discover_sim_bridge: bool = true
 @export var training_mode_enabled: bool = true
+@export var release_focus_during_combat: bool = false
 
 # Top bar: P1
 @onready var p1_name: Label = $TopBar/P1Panel/P1HeaderRow/P1Name
@@ -234,7 +235,12 @@ func _ready() -> void:
 	pause_menu_overlay.visible = false
 
 	# Mandatory Day-1 console gamepad initial focus (no pointer simulation).
-	pause_menu_button.grab_focus()
+	# In live combat (MainMatch), release focus while unpaused so D-Pad/A/B control
+	# the fighter cleanly; Start opens PauseMenuOverlay which immediately grabs focus.
+	if not release_focus_during_combat:
+		pause_menu_button.grab_focus()
+	else:
+		_release_gui_focus()
 
 	_try_bind_sim_bridge()
 	if _using_live_bridge:
@@ -287,8 +293,9 @@ func _process(delta: float) -> void:
 	_update_callout_timers(delta)
 	_update_warning_pulses()
 
-func _unhandled_input(event: InputEvent) -> void:
+func _input(event: InputEvent) -> void:
 	# 100% Unified InputMap routing (Day-1 Console Readiness Rule).
+	# Handled in _input so focused Control nodes do not swallow pause/toggle/L-R actions.
 	if event.is_action_pressed("ui_pause"):
 		if _is_paused:
 			close_pause_menu()
@@ -297,27 +304,37 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		return
 
-	if event.is_action_pressed("ui_cancel"):
-		if _is_paused:
-			close_pause_menu()
-		else:
-			open_pause_menu()
-		get_viewport().set_input_as_handled()
-		return
-
 	if _is_paused:
+		if event.is_action_pressed("ui_cancel"):
+			close_pause_menu()
+			get_viewport().set_input_as_handled()
+			return
+
 		var focused := get_viewport().gui_get_focus_owner()
-		if focused == pause_dummy_guard_button:
-			if event.is_action_pressed("ui_right"):
-				_cycle_dummy_guard(1)
+		if focused == null or not pause_menu_overlay.is_ancestor_of(focused):
+			if event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down") or event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right"):
+				resume_button.grab_focus()
 				get_viewport().set_input_as_handled()
 				return
-			if event.is_action_pressed("ui_left"):
-				_cycle_dummy_guard(-1)
+
+		if event.is_action_pressed("ui_left") or event.is_action_pressed("ui_right"):
+			var step_dir := 1 if event.is_action_pressed("ui_right") else -1
+			if focused == pause_dummy_guard_button:
+				_cycle_dummy_guard(step_dir)
+				get_viewport().set_input_as_handled()
+				return
+			if focused == pause_toggle_hitboxes_button:
+				_on_toggle_hitboxes_pressed()
+				get_viewport().set_input_as_handled()
+				return
+			if focused == pause_toggle_frame_meter_button:
+				_on_toggle_frame_meter_pressed()
 				get_viewport().set_input_as_handled()
 				return
 		return
 
+	# Live combat non-colliding Training shortcuts (Select/L3/R3 & Backspace/F1/F2).
+	# Note: ui_cancel (B/Circle = MK) intentionally does NOT open pause during live play.
 	if event.is_action_pressed("ui_reset_training"):
 		_on_reset_positions_pressed()
 		get_viewport().set_input_as_handled()
@@ -332,6 +349,19 @@ func _unhandled_input(event: InputEvent) -> void:
 		_on_toggle_frame_meter_pressed()
 		get_viewport().set_input_as_handled()
 		return
+
+func set_combat_focus_isolation(enabled: bool) -> void:
+	release_focus_during_combat = enabled
+	if enabled and not _is_paused:
+		_release_gui_focus()
+
+func _release_gui_focus() -> void:
+	var vp := get_viewport()
+	if vp == null:
+		return
+	var owner := vp.gui_get_focus_owner()
+	if owner != null:
+		owner.release_focus()
 
 func bind_sim_bridge(bridge: Node) -> void:
 	## Bind an active `PenanceSimBridge` node for live 60 FPS telemetry reads.
@@ -948,7 +978,9 @@ func close_pause_menu() -> void:
 		return
 	_is_paused = false
 	pause_menu_overlay.visible = false
-	if training_frame_meter.visible:
+	if release_focus_during_combat:
+		_release_gui_focus()
+	elif training_frame_meter.visible:
 		pause_menu_button.grab_focus()
 	pause_state_changed.emit(false)
 

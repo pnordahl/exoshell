@@ -1095,7 +1095,7 @@ horizontal_alignment = 1
 layout_mode = 2
 theme_override_colors/font_color = Color(0.68, 0.74, 0.82, 0.90)
 theme_override_font_sizes/font_size = 12
-text = "D-PAD / STICK: NAVIGATE  |  ACCEPT: TOGGLE  |  CANCEL: RESUME"
+text = "D-PAD / STICK: NAVIGATE  |  A / CROSS / L-R: TOGGLE  |  B / CIRCLE / START: RESUME"
 horizontal_alignment = 1
 
 [node name="ResumeButton" type="Button" parent="PauseMenuOverlay/PauseMenuCenter/PauseMenuPanel/PauseVBox"]

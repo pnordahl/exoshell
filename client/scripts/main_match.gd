@@ -36,6 +36,7 @@ const FIGHTER_SLUGS := {
 @onready var hud: Control = $HudLayer/MatchHUD
 
 var _is_paused: bool = false
+var _unpause_grace_frames: int = 0
 var _dummy_guard_mode: String = "NONE"
 var _guard_after_first_timer: int = 0
 var _p2p_active: bool = false
@@ -46,8 +47,10 @@ var _p2p_input_delay: int = 1
 var _last_snapshot: Dictionary = {}
 
 func _ready() -> void:
-	# MainMatch owns the single authoritative 60 FPS tick loop.
+	# MainMatch owns the single authoritative 60 FPS tick loop & HUD owns debug toggles.
 	arena.auto_step_simulation = false
+	arena.poll_debug_actions = false
+	hud.set_combat_focus_isolation(true)
 
 	# Connect WS6 HUD signals to WS4 Arena, WS5 Audio, and Training Dummy state.
 	hud.pause_state_changed.connect(_on_pause_state_changed)
@@ -144,10 +147,15 @@ func _physics_process(_delta: float) -> void:
 		_update_p2p_badge(bridge)
 		return
 
-	var p1_bits := int(arena.call("poll_player_input_bitmask", "p1"))
-	var p2_bits := int(arena.call("poll_player_input_bitmask", "p2"))
-	if p2_bits == 0 and _dummy_guard_mode != "NONE":
-		p2_bits = _compute_training_dummy_bits(_last_snapshot)
+	var p1_bits := 0
+	var p2_bits := 0
+	if _unpause_grace_frames > 0:
+		_unpause_grace_frames -= 1
+	else:
+		p1_bits = int(arena.call("poll_player_input_bitmask", "p1"))
+		p2_bits = int(arena.call("poll_player_input_bitmask", "p2"))
+		if p2_bits == 0 and _dummy_guard_mode != "NONE":
+			p2_bits = _compute_training_dummy_bits(_last_snapshot)
 
 	bridge.call("step_tick", p1_bits, p2_bits)
 	var snap: Dictionary = bridge.call("get_frame_snapshot")
@@ -215,6 +223,9 @@ func _compute_training_dummy_bits(snapshot: Dictionary) -> int:
 	return 0
 
 func _on_pause_state_changed(is_paused: bool) -> void:
+	if _is_paused and not is_paused:
+		# Swallow any held A/B face-button press for 4 frames after resuming combat.
+		_unpause_grace_frames = 4
 	_is_paused = is_paused
 
 func _on_hitbox_overlay_toggled(enabled: bool) -> void:
