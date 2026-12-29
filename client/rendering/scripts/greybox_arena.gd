@@ -184,6 +184,9 @@ func apply_snapshot(snapshot: Dictionary) -> void:
 		var impulses: Array = snapshot.get("camera_impulses", [])
 		if not impulses.is_empty():
 			combat_camera.apply_camera_impulses(impulses)
+		var super_hook: Dictionary = _resolve_super_camera_hook(snapshot, p1_pos, p2_pos)
+		if bool(super_hook.get("active", false)):
+			combat_camera.apply_super_camera_hook(super_hook)
 
 	var vfx_events: Array = snapshot.get("vfx_events", [])
 	if not vfx_events.is_empty():
@@ -269,22 +272,22 @@ func _build_l0_parametric_rig(slot_index: int, root: Node3D, resolved: Dictionar
 
 	var body_mat := StandardMaterial3D.new()
 	body_mat.albedo_color = base_color
-	body_mat.metallic = 0.62
-	body_mat.roughness = 0.36
+	body_mat.metallic = 0.42
+	body_mat.roughness = 0.34
 	body_mat.rim_enabled = true
-	body_mat.rim = 0.65
-	body_mat.rim_tint = 0.5
+	body_mat.rim = 0.95
+	body_mat.rim_tint = 0.35
 	body_mat.emission_enabled = true
-	body_mat.emission = rim_color * 0.08
-	body_mat.emission_energy_multiplier = 0.8
+	body_mat.emission = base_color.lerp(rim_color, 0.35) * 0.42
+	body_mat.emission_energy_multiplier = 1.0
 
 	var accent_mat := StandardMaterial3D.new()
 	accent_mat.albedo_color = accent_color
-	accent_mat.metallic = 0.45
-	accent_mat.roughness = 0.25
+	accent_mat.metallic = 0.35
+	accent_mat.roughness = 0.22
 	accent_mat.emission_enabled = true
 	accent_mat.emission = accent_color
-	accent_mat.emission_energy_multiplier = 1.4
+	accent_mat.emission_energy_multiplier = 1.85
 
 	# Core L0 parametric capsule centered so feet rest exactly on y = 0.
 	var body_mesh := CapsuleMesh.new()
@@ -343,14 +346,32 @@ func _build_l0_parametric_rig(slot_index: int, root: Node3D, resolved: Dictionar
 			blade_node.material_override = accent_mat
 			blade_node.position = Vector3(radius * 0.85, height * 0.50, side * 0.28)
 			rig_pivot.add_child(blade_node)
+	elif silhouette_style == "servo_skulls":
+		var skull_offsets := [
+			Vector3(-radius * 1.15, height * 0.98, 0.26),
+			Vector3(-radius * 0.72, height * 1.10, -0.26),
+			Vector3(radius * 0.92, height * 0.90, 0.28),
+		]
+		for i in range(skull_offsets.size()):
+			var skull_mesh := SphereMesh.new()
+			skull_mesh.radius = 0.13
+			skull_mesh.height = 0.26
+			var skull_node := MeshInstance3D.new()
+			skull_node.name = "ServoSkull_%d" % i
+			skull_node.mesh = skull_mesh
+			skull_node.material_override = accent_mat
+			skull_node.position = skull_offsets[i]
+			rig_pivot.add_child(skull_node)
 
 	_fighter_visuals[slot_index] = {
 		"pivot": rig_pivot,
 		"body_mat": body_mat,
 		"accent_mat": accent_mat,
+		"base_color": base_color,
 		"base_accent": accent_color,
 		"base_rim": rim_color,
 		"height": height,
+		"radius": radius,
 	}
 
 func _apply_fighter_visual(slot_index: int, root: Node3D, fighter: Dictionary, world_pos: Vector2) -> void:
@@ -410,10 +431,11 @@ func _apply_fighter_visual(slot_index: int, root: Node3D, fighter: Dictionary, w
 		accent_mat.emission_energy_multiplier = 2.6
 		body_mat.emission = cyan * 0.20
 	else:
+		var base_col: Color = vis.get("base_color", Color(0.60, 0.64, 0.72, 1.0))
 		accent_mat.albedo_color = base_accent
 		accent_mat.emission = base_accent
-		accent_mat.emission_energy_multiplier = 1.4
-		body_mat.emission = base_rim * 0.08
+		accent_mat.emission_energy_multiplier = 1.85
+		body_mat.emission = base_col.lerp(base_rim, 0.35) * 0.42
 
 func _spawn_vfx_events(vfx_events: Array) -> void:
 	if vfx_layer == null:
@@ -486,3 +508,55 @@ static func _vfx_color(effect_name: String) -> Color:
 			return Color(0.24, 0.92, 1.0, 0.9)
 		_:
 			return Color(1.0, 0.85, 0.55, 0.85)
+
+func _resolve_super_camera_hook(snapshot: Dictionary, p1_pos: Vector2, p2_pos: Vector2) -> Dictionary:
+	var bridge_hook: Variant = snapshot.get("super_camera_hook", null)
+	if bridge_hook is Dictionary and bool(bridge_hook.get("active", false)):
+		return bridge_hook
+
+	var super_level := 0
+	var cue_pos := Vector2.ZERO
+	var has_cue_pos := false
+	var sfx_events: Array = snapshot.get("sfx_events", [])
+	for evt_var in sfx_events:
+		if not (evt_var is Dictionary):
+			continue
+		var cue := str(evt_var.get("sound_cue_id", "None"))
+		var lvl := 0
+		if cue == "SuperActivateL3":
+			lvl = 3
+		elif cue == "SuperActivateL2":
+			lvl = 2
+		elif cue == "SuperActivateL1":
+			lvl = 1
+		if lvl > super_level:
+			super_level = lvl
+			if evt_var.has("location_world") and evt_var["location_world"] is Vector2:
+				cue_pos = evt_var["location_world"]
+				has_cue_pos = true
+			elif evt_var.has("location") and evt_var["location"] is Dictionary:
+				var loc: Dictionary = evt_var["location"]
+				cue_pos = Vector2(float(loc.get("x", 0)) / FIXED_ONE, float(loc.get("y", 0)) / FIXED_ONE)
+				has_cue_pos = true
+
+	if super_level <= 0:
+		return {"active": false, "super_level": 0}
+
+	var fighters: Array = snapshot.get("fighters", [])
+	var slot := 0
+	if has_cue_pos and p2_pos.distance_squared_to(cue_pos) + 0.001 < p1_pos.distance_squared_to(cue_pos):
+		slot = 1
+	var attacker: Dictionary = fighters[slot] if slot < fighters.size() else {}
+	var hp := int(attacker.get("hp", 10000))
+	var max_hp := int(attacker.get("max_hp", 10000))
+	var is_crit := super_level >= 3 and hp > 0 and max_hp > 0 and (hp * 4) <= max_hp
+	return {
+		"active": true,
+		"super_level": super_level,
+		"is_execution_rite": super_level >= 3,
+		"is_critical_rite": is_crit,
+		"attacker_slot": slot,
+		"attacker_position_world": p1_pos if slot == 0 else p2_pos,
+		"defender_position_world": p2_pos if slot == 0 else p1_pos,
+		"facing_sign": _extract_facing_sign(attacker),
+	}

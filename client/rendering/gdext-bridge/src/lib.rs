@@ -23,12 +23,12 @@ use penance_netcode::{
 };
 use sim_core::{FighterMoveset, GameState, default_moveset, step_with_movesets};
 use telemetry::{
-    CameraTraumaSummary, WorldRect, action_name, active_camera_impulses_slice,
+    CameraTraumaSummary, SuperCameraHook, WorldRect, action_name, active_camera_impulses_slice,
     active_hitboxes_slice, active_hurtboxes_slice, active_sfx_events_slice,
-    active_vfx_events_slice, bps_to_norm, clamp_player_index, facing_name, facing_sign,
-    fighter_slug, fixed_to_world, hp_ratio, is_system_lockout, overclock_millicells_to_cells,
-    penance_millistocks_to_stocks, sfx_cue_name, summarize_camera_impulses, vec2_fixed_to_world,
-    vfx_effect_name,
+    active_vfx_events_slice, bps_to_norm, clamp_player_index, detect_super_camera_hook,
+    facing_name, facing_sign, fighter_slug, fixed_to_world, hp_ratio, is_critical_rite_vitality,
+    is_system_lockout, overclock_millicells_to_cells, penance_millistocks_to_stocks, sfx_cue_name,
+    summarize_camera_impulses, vec2_fixed_to_world, vfx_effect_name,
 };
 
 struct PenanceExtension;
@@ -270,6 +270,19 @@ impl SimBridgeCore {
     #[inline]
     pub fn camera_trauma_summary(&self) -> CameraTraumaSummary {
         summarize_camera_impulses(&self.latest_snapshot)
+    }
+
+    /// Derive the read-only super-freeze / L3 Execution Rite camera hook from the latest snapshot.
+    #[inline]
+    pub fn super_camera_hook(&self) -> SuperCameraHook {
+        detect_super_camera_hook(&self.latest_snapshot)
+    }
+
+    /// Returns `true` when fighter vitality is at or below 25% (Critical Rite threshold).
+    #[inline]
+    pub fn is_critical_rite_eligible(&self, player_index: i64) -> bool {
+        let f = self.fighter(player_index);
+        is_critical_rite_vitality(f.hp, f.max_hp)
     }
 
     /// Returns `true` when either fighter currently has logical hit-stop freeze frames remaining.
@@ -699,6 +712,30 @@ impl PenanceSimBridge {
         Vector2::new(x, y)
     }
 
+    /// Return super-freeze level (`0` none, `1` L1, `2` L2, `3` L3 Execution Rite) from the latest immutable snapshot.
+    #[func]
+    pub fn get_super_freeze_level(&self) -> i64 {
+        i64::from(self.core.super_camera_hook().super_level)
+    }
+
+    /// Return `true` when a Level 3 Execution Rite camera sequence is triggered on the latest tick.
+    #[func]
+    pub fn is_execution_rite_triggered(&self) -> bool {
+        self.core.super_camera_hook().is_execution_rite
+    }
+
+    /// Return `true` when fighter vitality is at or below 25% (Critical Rite escalation eligible).
+    #[func]
+    pub fn is_critical_rite_eligible(&self, player_index: i64) -> bool {
+        self.core.is_critical_rite_eligible(player_index)
+    }
+
+    /// Return the read-only super-freeze / L3 Execution Rite camera hook dictionary for the latest tick.
+    #[func]
+    pub fn get_super_camera_hook(&self) -> VarDictionary {
+        super_camera_hook_to_dict(self.core.super_camera_hook())
+    }
+
     /// Export the complete immutable `FrameSnapshot` as a canonical Godot `Dictionary`
     /// matching `/contracts/mocks/sample_frame_snapshot.json` for seamless consumption
     /// by WS4 rendering, WS5 audio, and WS6 HUD nodes.
@@ -827,6 +864,32 @@ fn camera_impulse_to_dict(imp: &CameraImpulse) -> VarDictionary {
     d
 }
 
+fn super_camera_hook_to_dict(hook: SuperCameraHook) -> VarDictionary {
+    let mut d = VarDictionary::new();
+    let _ = d.insert("active", hook.active);
+    let _ = d.insert("super_level", i64::from(hook.super_level));
+    let _ = d.insert("is_execution_rite", hook.is_execution_rite);
+    let _ = d.insert("is_critical_rite", hook.is_critical_rite);
+    let _ = d.insert("attacker_slot", i64::from(hook.attacker_slot));
+    let _ = d.insert(
+        "attacker_position_world",
+        Vector2::new(
+            hook.attacker_position_world[0],
+            hook.attacker_position_world[1],
+        ),
+    );
+    let _ = d.insert(
+        "defender_position_world",
+        Vector2::new(
+            hook.defender_position_world[0],
+            hook.defender_position_world[1],
+        ),
+    );
+    let _ = d.insert("facing_sign", i64::from(hook.facing_sign));
+    let _ = d.insert("suggested_duration_sec", hook.suggested_duration_sec);
+    d
+}
+
 fn snapshot_to_dict(snap: &FrameSnapshot) -> VarDictionary {
     let mut root = VarDictionary::new();
     let _ = root.insert("contract_version", i64::from(snap.contract_version));
@@ -865,6 +928,9 @@ fn snapshot_to_dict(snap: &FrameSnapshot) -> VarDictionary {
 
     let trauma = summarize_camera_impulses(snap);
     let _ = root.insert("camera_trauma_norm", trauma.max_trauma_norm);
+
+    let super_hook = detect_super_camera_hook(snap);
+    let _ = root.insert("super_camera_hook", &super_camera_hook_to_dict(super_hook));
     root
 }
 
@@ -973,6 +1039,8 @@ mod tests {
         assert_eq!(core.fighter(0).fighter_id, 1);
         assert_eq!(core.fighter(1).fighter_id, 3);
         assert_eq!(core.fighter(42).fighter_id, 3);
+        assert!(!core.is_critical_rite_eligible(0));
+        assert!(!core.super_camera_hook().active);
     }
 
     #[test]

@@ -67,6 +67,30 @@ pub struct CameraTraumaSummary {
     pub impulse_count: usize,
 }
 
+/// Read-only cinematic super-freeze / L3 Execution Rite camera hook extracted
+/// strictly from an immutable `FrameSnapshot` (never mutates simulation state).
+#[derive(Copy, Clone, Debug, Default, PartialEq)]
+pub struct SuperCameraHook {
+    /// `true` when an L1/L2/L3 super activation or super-freeze flare is active this tick.
+    pub active: bool,
+    /// Super level (`0` = none, `1` = Redline Protocol, `2` = Augment Override, `3` = Execution Rite).
+    pub super_level: u8,
+    /// `true` when a Level 3 Execution Rite camera sequence should trigger.
+    pub is_execution_rite: bool,
+    /// `true` when Level 3 Execution Rite is activated at or below 25% remaining vitality (Critical Rite).
+    pub is_critical_rite: bool,
+    /// Attacking fighter slot index (`0` = P1, `1` = P2).
+    pub attacker_slot: u8,
+    /// Attacking fighter world-space position `[x, y]`.
+    pub attacker_position_world: [f32; 2],
+    /// Defending fighter world-space position `[x, y]`.
+    pub defender_position_world: [f32; 2],
+    /// Attacking fighter horizontal facing sign (`-1` or `+1`).
+    pub facing_sign: i32,
+    /// Recommended cinematic camera sequence duration in seconds.
+    pub suggested_duration_sec: f32,
+}
+
 /// Clamp an arbitrary Godot `i64` player slot into `0..MAX_FIGHTERS`.
 #[inline]
 pub fn clamp_player_index(player_index: i64) -> usize {
@@ -114,6 +138,12 @@ pub fn hp_ratio(hp: i32, max_hp: i32) -> f32 {
         return 0.0;
     }
     (hp as f32 / max_hp as f32).clamp(0.0, 1.0)
+}
+
+/// Returns `true` when fighter vitality is at or below 25% (Critical Rite threshold).
+#[inline]
+pub const fn is_critical_rite_vitality(hp: i32, max_hp: i32) -> bool {
+    hp > 0 && max_hp > 0 && (hp as i64) * 4 <= (max_hp as i64)
 }
 
 /// Map stable numeric `fighter_id` to canonical manifest slug.
@@ -301,6 +331,92 @@ pub fn summarize_camera_impulses(snapshot: &FrameSnapshot) -> CameraTraumaSummar
     }
 }
 
+/// Inspect an immutable `FrameSnapshot` and derive a read-only super-freeze /
+/// L3 Execution Rite camera choreography hook without mutating `sim-core` state.
+pub fn detect_super_camera_hook(snapshot: &FrameSnapshot) -> SuperCameraHook {
+    let mut super_level: u8 = 0;
+    let mut cue_location: Option<[f32; 2]> = None;
+
+    for evt in active_sfx_events_slice(snapshot) {
+        let lvl = match SfxCueId::from_u16(evt.sound_cue_id) {
+            Some(SfxCueId::SuperActivateL3) => 3,
+            Some(SfxCueId::SuperActivateL2) => 2,
+            Some(SfxCueId::SuperActivateL1) => 1,
+            _ => 0,
+        };
+        if lvl > super_level {
+            super_level = lvl;
+            cue_location = Some(vec2_fixed_to_world(evt.location));
+        }
+    }
+
+    let mut flare_critical = false;
+    let mut flare_super_level: u8 = 0;
+    for evt in active_vfx_events_slice(snapshot) {
+        if evt.effect_id == VfxEffectId::SuperFreezeFlare as u16 {
+            if evt.severity >= 10_000 {
+                flare_super_level = 3;
+                flare_critical = true;
+            } else if evt.severity >= 9_000 {
+                flare_super_level = 3;
+            } else if evt.severity >= 7_500 {
+                flare_super_level = 2;
+            } else {
+                flare_super_level = 1;
+            }
+            if cue_location.is_none() {
+                cue_location = Some(vec2_fixed_to_world(evt.location));
+            }
+            break;
+        }
+    }
+    if flare_super_level > super_level {
+        super_level = flare_super_level;
+    }
+
+    if super_level == 0 {
+        return SuperCameraHook::default();
+    }
+
+    let p0_pos = vec2_fixed_to_world(snapshot.fighters[0].position);
+    let p1_pos = vec2_fixed_to_world(snapshot.fighters[1].position);
+
+    let attacker_slot: usize = if let Some([cx, cy]) = cue_location {
+        let d0 = (p0_pos[0] - cx).powi(2) + (p0_pos[1] - cy).powi(2);
+        let d1 = (p1_pos[0] - cx).powi(2) + (p1_pos[1] - cy).powi(2);
+        if d1 + 1e-4 < d0 { 1 } else { 0 }
+    } else if snapshot.fighters[1].action_id >= 1_000 && snapshot.fighters[0].action_id < 1_000 {
+        1
+    } else {
+        0
+    };
+    let defender_slot = 1 - attacker_slot;
+    let attacker = &snapshot.fighters[attacker_slot];
+    let defender = &snapshot.fighters[defender_slot];
+
+    let is_execution_rite = super_level >= 3;
+    let is_critical_rite = is_execution_rite
+        && (flare_critical || is_critical_rite_vitality(attacker.hp, attacker.max_hp));
+    let suggested_duration_sec = match (super_level, is_critical_rite) {
+        (3, true) => 2.6,
+        (3, false) => 2.2,
+        (2, _) => 0.65,
+        _ => 0.45,
+    };
+
+    SuperCameraHook {
+        active: true,
+        super_level,
+        is_execution_rite,
+        is_critical_rite,
+        attacker_slot: attacker_slot as u8,
+        attacker_position_world: vec2_fixed_to_world(attacker.position),
+        defender_position_world: vec2_fixed_to_world(defender.position),
+        facing_sign: facing_sign(attacker.facing),
+        suggested_duration_sec,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -425,5 +541,67 @@ mod tests {
         assert_eq!(summary.max_decay_frames, 18);
         assert!((summary.net_direction_world[0] - 1.0).abs() < 1e-5);
         assert!((summary.net_direction_world[1] - (-0.5)).abs() < 1e-5);
+    }
+
+    #[test]
+    fn super_camera_hook_detects_l3_execution_and_critical_rite() {
+        let mut snap = FrameSnapshot::default();
+        snap.fighters[0].position = Vec2Fixed::from_int(-2, 0);
+        snap.fighters[0].hp = 10_000;
+        snap.fighters[0].max_hp = 10_000;
+        snap.fighters[0].facing = FacingDirection::FacingRight;
+
+        snap.fighters[1].position = Vec2Fixed::from_int(2, 0);
+        snap.fighters[1].hp = 2_000; // 20% vitality -> Critical Rite eligible
+        snap.fighters[1].max_hp = 10_000;
+        snap.fighters[1].facing = FacingDirection::FacingLeft;
+
+        // No super active initially.
+        let idle_hook = detect_super_camera_hook(&snap);
+        assert!(!idle_hook.active);
+        assert_eq!(idle_hook.super_level, 0);
+
+        // P1 triggers standard L3 Execution Rite (above 25% HP).
+        snap.sfx_event_count = 1;
+        snap.sfx_events[0] = SfxEvent {
+            sound_cue_id: SfxCueId::SuperActivateL3 as u16,
+            intensity_bps: BASIS_POINTS_ONE,
+            location: Vec2Fixed::from_int(-2, 1),
+        };
+        let p1_l3 = detect_super_camera_hook(&snap);
+        assert!(p1_l3.active);
+        assert_eq!(p1_l3.super_level, 3);
+        assert!(p1_l3.is_execution_rite);
+        assert!(!p1_l3.is_critical_rite);
+        assert_eq!(p1_l3.attacker_slot, 0);
+        assert_eq!(p1_l3.facing_sign, 1);
+        assert!((p1_l3.suggested_duration_sec - 2.2).abs() < 1e-5);
+
+        // P2 triggers Critical Rite (<= 25% HP).
+        snap.sfx_events[0].location = Vec2Fixed::from_int(2, 1);
+        let p2_crit = detect_super_camera_hook(&snap);
+        assert!(p2_crit.active);
+        assert_eq!(p2_crit.super_level, 3);
+        assert!(p2_crit.is_execution_rite);
+        assert!(p2_crit.is_critical_rite);
+        assert_eq!(p2_crit.attacker_slot, 1);
+        assert_eq!(p2_crit.facing_sign, -1);
+        assert!((p2_crit.suggested_duration_sec - 2.6).abs() < 1e-5);
+
+        // VFX fallback when only SuperFreezeFlare is emitted.
+        snap.sfx_event_count = 0;
+        snap.vfx_event_count = 1;
+        snap.vfx_events[0] = VfxEvent {
+            effect_id: VfxEffectId::SuperFreezeFlare as u16,
+            severity: 9_500,
+            location: Vec2Fixed::from_int(-2, 1),
+            mirror: 0,
+            reserved: [0; 3],
+        };
+        let flare_hook = detect_super_camera_hook(&snap);
+        assert!(flare_hook.active);
+        assert_eq!(flare_hook.super_level, 3);
+        assert!(flare_hook.is_execution_rite);
+        assert_eq!(flare_hook.attacker_slot, 0);
     }
 }

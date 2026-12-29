@@ -177,8 +177,105 @@ func _run_assertions() -> void:
 	]:
 		_assert_true(InputMap.has_action(req_action), "Missing InputMap action: " + req_action)
 
+	# 7. Verify Phase 2 AssetManifest stage indirection + L0_GREYBOX fallback
+	var stage_ids := ["tithe_foundry", "transit_line_zero", "cathedral_cold_iron"]
+	var expected_scenes := {
+		"tithe_foundry": "res://rendering/scenes/stage_tithe_foundry.tscn",
+		"transit_line_zero": "res://rendering/scenes/stage_transit_line_zero.tscn",
+		"cathedral_cold_iron": "res://rendering/scenes/stage_cathedral_cold_iron.tscn",
+	}
+	for sid in stage_ids:
+		var stage_res: Dictionary = _arena.asset_manifest.resolve("stage:%s" % sid)
+		_assert_true(bool(stage_res.get("manifest_loaded", false)), "Stage manifest entry must load: " + sid)
+		_assert_true(stage_res.get("resolved_tier", "") == "L2_3D_BLOCKOUT", "Stage must resolve to L2_3D_BLOCKOUT: " + sid)
+		_assert_true(stage_res.get("resolved_scene_path", "") == expected_scenes[sid], "Unexpected scene path for stage: " + sid)
+		_assert_true(not bool(stage_res.get("use_greybox_fallback", true)), "L2 stage should not fall back when scene exists: " + sid)
+
+	var fallback_stage: Dictionary = _arena.asset_manifest.resolve("stage:nonexistent_stage_xyz")
+	_assert_true(fallback_stage.get("resolved_tier", "") == "L0_GREYBOX", "Unknown stage must fall back to L0_GREYBOX")
+	_assert_true(bool(fallback_stage.get("use_greybox_fallback", false)), "Unknown stage must flag use_greybox_fallback=true")
+	_assert_true(fallback_stage.get("resolved_scene_path", "") == "res://rendering/scenes/greybox_arena.tscn", "Unknown stage fallback scene must be greybox_arena.tscn")
+
+	# 8. Verify Phase 2 read-only PenanceSimBridge super-freeze hooks (zero sim mutation)
+	if _arena.is_live_sim_active():
+		var bridge: Node = _arena.sim_bridge
+		_arena.reset_match(1, 3)
+		var hook_idle: Dictionary = bridge.call("get_super_camera_hook")
+		_assert_true(not bool(hook_idle.get("active", true)), "Idle match should not have active super camera hook")
+		_assert_true(int(bridge.call("get_super_freeze_level")) == 0, "Idle match super freeze level must be 0")
+		_assert_true(not bool(bridge.call("is_execution_rite_triggered")), "Idle match execution rite must be false")
+		_assert_true(not bool(bridge.call("is_critical_rite_eligible", 0)), "Full-HP fighter must not be Critical Rite eligible")
+		var snap_with_hook: Dictionary = bridge.call("get_frame_snapshot")
+		_assert_true(snap_with_hook.has("super_camera_hook"), "FrameSnapshot dict must expose read-only super_camera_hook")
+
+	# 9. Verify L3 Execution Rite & Critical Rite cinematic camera choreography
+	cam.set_fighter_positions(Vector2(-2.0, 0.0), Vector2(2.0, 0.0))
+	cam.snap_to_targets()
+	var pose_freeze: Dictionary = cam.sample_execution_rite_pose(0.10, Vector2(-2.0, 0.0), Vector2(2.0, 0.0), 1.0, false)
+	var pose_orbit: Dictionary = cam.sample_execution_rite_pose(0.42, Vector2(-2.0, 0.0), Vector2(2.0, 0.0), 1.0, false)
+	var pose_climax: Dictionary = cam.sample_execution_rite_pose(0.68, Vector2(-2.0, 0.0), Vector2(2.0, 0.0), 1.0, true)
+	var pose_return: Dictionary = cam.sample_execution_rite_pose(0.95, Vector2(-2.0, 0.0), Vector2(2.0, 0.0), 1.0, true)
+	_assert_true(pose_freeze.get("phase", "") == "freeze_flash", "Execution Rite t=0.10 must be freeze_flash")
+	_assert_true(pose_orbit.get("phase", "") == "orbit_sweep", "Execution Rite t=0.42 must be orbit_sweep")
+	_assert_true(pose_climax.get("phase", "") == "impact_climax", "Execution Rite t=0.68 must be impact_climax")
+	_assert_true(pose_return.get("phase", "") == "return_blend", "Execution Rite t=0.95 must be return_blend")
+	_assert_true(float(pose_freeze.get("fov", 38.0)) < 32.0, "Execution Rite freeze_flash must tighten FOV")
+	_assert_true(float(pose_climax.get("fov", 38.0)) > 40.0, "Critical Rite impact_climax must widen FOV punch")
+
+	cam.trigger_execution_rite(0, Vector2(-2.0, 0.0), Vector2(2.0, 0.0), 1.0, true)
+	_assert_true(cam.is_cinematic_active(), "Camera must enter active cinematic mode on trigger_execution_rite")
+	var cin_state: Dictionary = cam.get_cinematic_state()
+	_assert_true(cin_state.get("sequence_name", "") == "critical_rite", "Critical Rite sequence name expected")
+	for _f in range(180):
+		cam.step_camera(1.0 / 60.0)
+	_assert_true(not cam.is_cinematic_active(), "Critical Rite cinematic must complete and return cleanly to 2.5D gameplay")
+	_assert_true(absf(cam.fov - cam.base_fov) < 0.25, "Camera FOV must restore cleanly to base_fov after cinematic")
+
+	# 10. Load & validate all 3 Phase 2 L2 stage scenes, round-state hooks, wall-bounce hooks, and L3 previews
+	for sid in stage_ids:
+		var stage_res: Dictionary = _arena.asset_manifest.resolve("stage:%s" % sid)
+		var scene_path: String = str(stage_res.get("resolved_scene_path", ""))
+		var stage_packed: PackedScene = load(scene_path)
+		_assert_true(stage_packed != null, "L2 stage scene must load cleanly: " + scene_path)
+		if stage_packed == null:
+			continue
+		var stage_inst: Node = stage_packed.instantiate()
+		root.add_child(stage_inst)
+		stage_inst.auto_step_simulation = false
+		_assert_true(stage_inst.has_method("set_round_state"), "Stage missing set_round_state: " + sid)
+		_assert_true(stage_inst.has_method("get_round_state_info"), "Stage missing get_round_state_info: " + sid)
+		_assert_true(stage_inst.has_method("trigger_wall_bounce_damage"), "Stage missing trigger_wall_bounce_damage: " + sid)
+		_assert_true(stage_inst.has_method("trigger_execution_rite_camera"), "Stage missing trigger_execution_rite_camera: " + sid)
+		_assert_true(stage_inst.has_method("set_execution_rite_preview"), "Stage missing set_execution_rite_preview: " + sid)
+		_assert_true(stage_inst.has_method("set_fighter_showcase_pose"), "Stage missing set_fighter_showcase_pose: " + sid)
+		_assert_true(stage_inst.has_method("get_fighter_screen_rects"), "Stage missing get_fighter_screen_rects: " + sid)
+
+		stage_inst.call("set_fighter_showcase_pose", Vector2(-2.2, 0.0), Vector2(2.2, 0.0), 1, 3)
+		stage_inst.call("set_round_state", 1, false)
+		var r1_info: Dictionary = stage_inst.call("get_round_state_info")
+		_assert_true(int(r1_info.get("round_number", 0)) == 1 and not bool(r1_info.get("is_final_round", true)), "Stage R1 state mismatch: " + sid)
+
+		stage_inst.call("set_round_state", 2, false)
+		var r2_info: Dictionary = stage_inst.call("get_round_state_info")
+		_assert_true(int(r2_info.get("round_number", 0)) == 2 and not bool(r2_info.get("is_final_round", true)), "Stage R2 state mismatch: " + sid)
+
+		stage_inst.call("trigger_wall_bounce_damage", -1)
+		stage_inst.call("trigger_wall_bounce_damage", 1)
+		stage_inst.call("set_round_state", 3, true)
+		var r3_info: Dictionary = stage_inst.call("get_round_state_info")
+		_assert_true(bool(r3_info.get("is_final_round", false)), "Stage Final Round flag mismatch: " + sid)
+		_assert_true(bool(r3_info.get("left_wall_damaged", false)) and bool(r3_info.get("right_wall_damaged", false)), "Stage wall bounce flags mismatch: " + sid)
+
+		var preview_pose: Dictionary = stage_inst.call("set_execution_rite_preview", 0.45, 0, true)
+		_assert_true(preview_pose.get("phase", "") == "orbit_sweep", "Stage L3 preview pose phase mismatch: " + sid)
+		stage_inst.call("set_debug_boxes_enabled", false)
+		var rects: Array = stage_inst.call("get_fighter_screen_rects")
+		_assert_true(rects.size() == 2, "Stage must project 2 fighter screen rects: " + sid)
+
+		stage_inst.queue_free()
+
 	if _failures.is_empty():
-		print("[WS4 Verify] ALL CHECKS PASSED (live GDExtension, 60fps tick, AssetManifest, RED/GREEN/YELLOW debug boxes, dynamic 2.5D camera, InputMap).")
+		print("[WS4 Verify] ALL CHECKS PASSED (live GDExtension, 60fps tick, AssetManifest fighter+stage indirection, 3 L2 stages + round-state & wall-bounce hooks, L3 Execution/Critical Rite camera, RED/GREEN/YELLOW debug boxes, InputMap).")
 		quit(0)
 	else:
 		printerr("[WS4 Verify] FAILED with %d error(s)." % _failures.size())

@@ -17,6 +17,8 @@ const TIER_ORDER := {
 
 const DEFAULT_MANIFEST_ROOT_REL := "../data/fighters"
 const DEFAULT_ASSET_ROOT_REL := ".."
+const STAGE_MANIFEST_RES_PATH := "res://rendering/stage_manifest.json"
+const FALLBACK_STAGE_SCENE_RES_PATH := "res://rendering/scenes/greybox_arena.tscn"
 
 const FIGHTER_ID_TO_SLUG := {
 	1: "vex-09",
@@ -26,42 +28,42 @@ const FIGHTER_ID_TO_SLUG := {
 }
 
 ## Parametric L0_GREYBOX silhouette descriptors per fighter archetype
-## (follows docs/04-aaa-art-pipeline.md Rule 3: Asymmetric Iconic Silhouettes).
+## (follows docs/04-aaa-art-pipeline.md Rule 1 >=3:1 separation & Rule 3: Asymmetric Iconic Silhouettes).
 const L0_PARAMETRIC_PROFILES := {
 	"vex-09": {
 		"display_name": "VEX-09",
 		"capsule_radius": 0.36,
 		"capsule_height": 1.80,
-		"base_color": Color(0.20, 0.23, 0.29, 1.0),
-		"accent_color": Color(0.98, 0.58, 0.14, 1.0),
-		"rim_color": Color(0.32, 0.86, 1.0, 1.0),
+		"base_color": Color(0.62, 0.66, 0.74, 1.0),
+		"accent_color": Color(1.0, 0.64, 0.18, 1.0),
+		"rim_color": Color(0.45, 0.90, 1.0, 1.0),
 		"silhouette_style": "piston_arm",
 	},
 	"sister-null": {
 		"display_name": "SISTER NULL",
 		"capsule_radius": 0.33,
 		"capsule_height": 1.76,
-		"base_color": Color(0.16, 0.17, 0.24, 1.0),
-		"accent_color": Color(0.30, 0.90, 1.0, 1.0),
-		"rim_color": Color(0.85, 0.92, 1.0, 1.0),
+		"base_color": Color(0.58, 0.62, 0.72, 1.0),
+		"accent_color": Color(0.36, 0.94, 1.0, 1.0),
+		"rim_color": Color(0.90, 0.96, 1.0, 1.0),
 		"silhouette_style": "twin_blades",
 	},
 	"kiln-4": {
 		"display_name": "KILN-4",
 		"capsule_radius": 0.45,
 		"capsule_height": 2.02,
-		"base_color": Color(0.26, 0.20, 0.18, 1.0),
-		"accent_color": Color(0.95, 0.36, 0.10, 1.0),
-		"rim_color": Color(1.0, 0.68, 0.26, 1.0),
+		"base_color": Color(0.66, 0.56, 0.48, 1.0),
+		"accent_color": Color(1.0, 0.46, 0.14, 1.0),
+		"rim_color": Color(1.0, 0.76, 0.34, 1.0),
 		"silhouette_style": "smokestacks",
 	},
 	"archivist-kane": {
 		"display_name": "ARCHIVIST KANE",
 		"capsule_radius": 0.35,
 		"capsule_height": 1.88,
-		"base_color": Color(0.20, 0.19, 0.26, 1.0),
-		"accent_color": Color(0.76, 0.88, 1.0, 1.0),
-		"rim_color": Color(0.55, 0.82, 1.0, 1.0),
+		"base_color": Color(0.60, 0.59, 0.70, 1.0),
+		"accent_color": Color(0.82, 0.92, 1.0, 1.0),
+		"rim_color": Color(0.62, 0.88, 1.0, 1.0),
 		"silhouette_style": "servo_skulls",
 	},
 }
@@ -69,6 +71,8 @@ const L0_PARAMETRIC_PROFILES := {
 var _manifest_root_dir: String
 var _asset_root_dir: String
 var _manifest_cache: Dictionary = {}
+var _stage_manifest_cache: Dictionary = {}
+var _stage_manifest_loaded: bool = false
 
 func _init(manifest_root_rel: String = DEFAULT_MANIFEST_ROOT_REL, asset_root_rel: String = DEFAULT_ASSET_ROOT_REL) -> void:
 	var project_root := ProjectSettings.globalize_path("res://")
@@ -82,8 +86,11 @@ static func slug_for_fighter_id(fighter_id: int) -> String:
 ## Accepted forms:
 ## - `"fighter:<slug>"` or `"<slug>"` -> resolves fighter rig asset
 ## - `"fighter:<slug>/action:<action_name>"` -> resolves action animation asset
+## - `"stage:<stage_id>"` -> resolves stage scene asset with `L0_GREYBOX` fallback
 func resolve(asset_id: String) -> Dictionary:
 	var normalized := asset_id.strip_edges().to_lower()
+	if normalized.begins_with("stage:"):
+		return resolve_stage(normalized.trim_prefix("stage:"))
 	if normalized.contains("/action:"):
 		var parts := normalized.split("/action:", false, 1)
 		var fighter_part := parts[0].trim_prefix("fighter:")
@@ -91,6 +98,50 @@ func resolve(asset_id: String) -> Dictionary:
 		return resolve_action(fighter_part, action_part)
 	var fighter_slug := normalized.trim_prefix("fighter:")
 	return resolve_fighter_rig(fighter_slug)
+
+func list_stage_ids() -> PackedStringArray:
+	var manifest := _load_stage_manifest()
+	var stages: Dictionary = manifest.get("stages", {})
+	var ids := PackedStringArray()
+	for k in stages.keys():
+		ids.append(str(k))
+	return ids
+
+func resolve_stage(stage_id: String) -> Dictionary:
+	var norm_id := stage_id.strip_edges().to_lower()
+	var manifest := _load_stage_manifest()
+	var stages: Dictionary = manifest.get("stages", {})
+	var entry: Dictionary = stages.get(norm_id, {})
+
+	var fallback_tier := str(entry.get("fallback_tier", manifest.get("fallback_tier", "L0_GREYBOX")))
+	var fallback_scene := str(entry.get("fallback_scene_path", manifest.get("fallback_scene_path", FALLBACK_STAGE_SCENE_RES_PATH)))
+	var primary_format := str(entry.get("primary_format", manifest.get("primary_format", "glTF 2.0")))
+	var declared_tier := str(entry.get("tier", fallback_tier))
+	var declared_scene := str(entry.get("scene_path", ""))
+
+	var stage_scene_ready := (
+		not entry.is_empty()
+		and not declared_scene.is_empty()
+		and ResourceLoader.exists(declared_scene)
+	)
+	var resolved_tier := declared_tier if stage_scene_ready else fallback_tier
+	var resolved_scene := declared_scene if stage_scene_ready else fallback_scene
+
+	return {
+		"asset_id": "stage:%s" % norm_id,
+		"stage_id": norm_id,
+		"display_name": str(entry.get("display_name", "Greybox Arena (Fallback)")),
+		"manifest_loaded": not entry.is_empty(),
+		"manifest_tier": declared_tier,
+		"resolved_tier": resolved_tier,
+		"fallback_tier": fallback_tier,
+		"primary_format": primary_format,
+		"declared_scene_path": declared_scene,
+		"resolved_scene_path": resolved_scene,
+		"use_greybox_fallback": not stage_scene_ready,
+		"round_states": entry.get("round_states", {}),
+		"silhouette_contrast_min_ratio": float(manifest.get("silhouette_contrast_min_ratio", 3.0)),
+	}
 
 func resolve_fighter_rig(fighter_slug: String) -> Dictionary:
 	var slug := fighter_slug if L0_PARAMETRIC_PROFILES.has(fighter_slug) else "vex-09"
@@ -176,3 +227,18 @@ func _resolve_declared_asset_path(declared_rel_path: String) -> String:
 	if declared_rel_path.is_empty():
 		return ""
 	return _asset_root_dir.path_join(declared_rel_path).simplify_path()
+
+func _load_stage_manifest() -> Dictionary:
+	if _stage_manifest_loaded:
+		return _stage_manifest_cache
+	_stage_manifest_loaded = true
+	if not FileAccess.file_exists(STAGE_MANIFEST_RES_PATH):
+		_stage_manifest_cache = {}
+		return _stage_manifest_cache
+	var raw := FileAccess.get_file_as_string(STAGE_MANIFEST_RES_PATH)
+	var parsed: Variant = JSON.parse_string(raw)
+	if parsed is Dictionary:
+		_stage_manifest_cache = parsed
+	else:
+		_stage_manifest_cache = {}
+	return _stage_manifest_cache
