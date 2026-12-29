@@ -1,20 +1,150 @@
 extends Node3D
+class_name PenanceGreyboxArena
 
-## WS4 Phase 0 Greybox Arena Driver.
-## Consumes immutable `FrameSnapshot` mocks (or live `PenanceSimBridge` when compiled)
-## and translates Q16.16 fixed-point positions strictly at the visual boundary.
+## WS4 Phase 1 Greybox Arena Presentation Driver.
+## - Drives live deterministic 60 FPS ticks through `PenanceSimBridge` inside
+##   `_physics_process` without EVER mutating simulation state directly.
+## - Polls 100% of player and debug inputs via Godot `InputMap` (Day-1 Console
+##   Readiness: zero raw mouse polling or hardcoded keyboard scancodes).
+## - Resolves L0_GREYBOX parametric fighter capsules through `PenanceAssetManifest`
+##   indirection (never hardcoding asset paths).
+## - Renders toggleable RED/GREEN/YELLOW debug box overlays and drives a smooth
+##   dynamic 2.5D fighting-game tracking camera with trauma shake.
+
+signal snapshot_updated(snapshot: Dictionary)
+signal sfx_events_emitted(sfx_events: Array)
+signal vfx_events_emitted(vfx_events: Array)
+
+const AssetManifestScript := preload("res://scripts/asset_manifest_resolver.gd")
+const CombatCameraScript := preload("res://scripts/combat_camera.gd")
+const DebugBoxOverlayScript := preload("res://scripts/debug_box_overlay.gd")
 
 const FIXED_ONE := 65536.0
 const MOCK_REL_PATH := "../../contracts/mocks/sample_frame_snapshot.json"
 
-@onready var fighter_p1: MeshInstance3D = $FighterP1_L0
-@onready var fighter_p2: MeshInstance3D = $FighterP2_L0
-@onready var combat_camera: Camera3D = $CombatCamera
+## Action IDs matching `penance_contracts::universal_action`.
+const ACT_CROUCH := 3
+const ACT_SURGE_DASH := 11
+const ACT_KINETIC_GUARD := 12
+const ACT_PERFECT_DEFLECT := 13
+const ACT_BREACH_IMPACT := 14
+const ACT_THROW_STARTUP := 15
+const ACT_SYSTEM_LOCKOUT := 16
 
+@export var p1_fighter_id: int = 1
+@export var p2_fighter_id: int = 3
+@export var auto_step_simulation: bool = true
+@export var show_debug_boxes_on_start: bool = true
+
+@onready var fighter_p1_root: Node3D = $FighterP1_L0
+@onready var fighter_p2_root: Node3D = $FighterP2_L0
+@onready var combat_camera: CombatCameraScript = $CombatCamera
+@onready var debug_overlay: DebugBoxOverlayScript = $DebugBoxOverlay
+@onready var vfx_layer: Node3D = $VfxLayer
+
+var asset_manifest: AssetManifestScript
+var sim_bridge: Node = null
 var latest_snapshot: Dictionary = {}
+var resolved_rigs: Array[Dictionary] = [{}, {}]
+
+var _fighter_visuals: Array[Dictionary] = [{}, {}]
+var _active_vfx_bursts: Array[Dictionary] = []
+var _injected_inputs_pending: bool = false
+var _injected_p1_bits: int = 0
+var _injected_p2_bits: int = 0
+var _visual_time: float = 0.0
 
 func _ready() -> void:
-	load_mock_snapshot()
+	asset_manifest = AssetManifestScript.new()
+	if debug_overlay != null:
+		debug_overlay.set_overlay_enabled(show_debug_boxes_on_start)
+
+	_init_sim_bridge()
+
+	if sim_bridge != null:
+		var initial_snap: Dictionary = sim_bridge.call("get_frame_snapshot")
+		_rebuild_fighter_rigs_from_snapshot(initial_snap)
+		apply_snapshot(initial_snap)
+		if combat_camera != null:
+			combat_camera.snap_to_targets()
+	else:
+		load_mock_snapshot()
+		if combat_camera != null:
+			combat_camera.snap_to_targets()
+
+func _init_sim_bridge() -> void:
+	if has_node("SimBridge"):
+		sim_bridge = get_node("SimBridge")
+		return
+
+	if ClassDB.class_exists(&"PenanceSimBridge"):
+		var inst: Variant = ClassDB.instantiate(&"PenanceSimBridge")
+		if inst is Node:
+			sim_bridge = inst
+			sim_bridge.name = "SimBridge"
+			add_child(sim_bridge)
+			sim_bridge.call("reset_match", p1_fighter_id, p2_fighter_id)
+
+func is_live_sim_active() -> bool:
+	return sim_bridge != null
+
+func reset_match(new_p1_id: int = -1, new_p2_id: int = -1) -> void:
+	if new_p1_id > 0:
+		p1_fighter_id = new_p1_id
+	if new_p2_id > 0:
+		p2_fighter_id = new_p2_id
+
+	if sim_bridge != null:
+		sim_bridge.call("reset_match", p1_fighter_id, p2_fighter_id)
+		var snap: Dictionary = sim_bridge.call("get_frame_snapshot")
+		_rebuild_fighter_rigs_from_snapshot(snap)
+		apply_snapshot(snap)
+		if combat_camera != null:
+			combat_camera.snap_to_targets()
+
+## Inject deterministic bitmasks for a single physics tick (used by automated QA/harness).
+func inject_next_tick_inputs(p1_bits: int, p2_bits: int) -> void:
+	_injected_inputs_pending = true
+	_injected_p1_bits = p1_bits
+	_injected_p2_bits = p2_bits
+
+func _physics_process(_delta: float) -> void:
+	_poll_debug_input_actions()
+
+	if not auto_step_simulation or sim_bridge == null:
+		return
+
+	var p1_bits := 0
+	var p2_bits := 0
+	if _injected_inputs_pending:
+		p1_bits = _injected_p1_bits
+		p2_bits = _injected_p2_bits
+		_injected_inputs_pending = false
+	else:
+		p1_bits = poll_player_input_bitmask("p1")
+		p2_bits = poll_player_input_bitmask("p2")
+
+	sim_bridge.call("step_tick", p1_bits, p2_bits)
+	var snap: Dictionary = sim_bridge.call("get_frame_snapshot")
+	apply_snapshot(snap)
+
+func _process(delta: float) -> void:
+	_visual_time += delta
+	_step_vfx_bursts(delta)
+
+func _poll_debug_input_actions() -> void:
+	if debug_overlay == null:
+		return
+	if InputMap.has_action("debug_toggle_boxes") and Input.is_action_just_pressed("debug_toggle_boxes"):
+		debug_overlay.toggle_all()
+	if InputMap.has_action("debug_toggle_hitboxes") and Input.is_action_just_pressed("debug_toggle_hitboxes"):
+		debug_overlay.toggle_hitboxes()
+	if InputMap.has_action("debug_toggle_hurtboxes") and Input.is_action_just_pressed("debug_toggle_hurtboxes"):
+		debug_overlay.toggle_hurtboxes()
+	if InputMap.has_action("debug_toggle_pushboxes") and Input.is_action_just_pressed("debug_toggle_pushboxes"):
+		debug_overlay.toggle_pushboxes()
+	if InputMap.has_action("debug_reset_match") and Input.is_action_just_pressed("debug_reset_match"):
+		reset_match()
 
 func _resolve_mock_path() -> String:
 	return ProjectSettings.globalize_path("res://").path_join(MOCK_REL_PATH).simplify_path()
@@ -27,43 +157,331 @@ func load_mock_snapshot() -> void:
 	var raw := FileAccess.get_file_as_string(mock_path)
 	var parsed: Variant = JSON.parse_string(raw)
 	if parsed is Dictionary:
-		latest_snapshot = parsed
-		apply_snapshot(latest_snapshot)
+		_rebuild_fighter_rigs_from_snapshot(parsed)
+		apply_snapshot(parsed)
 
 func apply_snapshot(snapshot: Dictionary) -> void:
+	latest_snapshot = snapshot
 	var fighters: Array = snapshot.get("fighters", [])
 	if fighters.size() < 2:
 		return
 
-	var p1_pos: Dictionary = fighters[0].get("position", {"x": 0, "y": 0})
-	var p2_pos: Dictionary = fighters[1].get("position", {"x": 0, "y": 0})
+	var f1: Dictionary = fighters[0]
+	var f2: Dictionary = fighters[1]
 
-	var x1 := float(p1_pos.get("x", 0)) / FIXED_ONE
-	var y1 := float(p1_pos.get("y", 0)) / FIXED_ONE
-	var x2 := float(p2_pos.get("x", 0)) / FIXED_ONE
-	var y2 := float(p2_pos.get("y", 0)) / FIXED_ONE
+	var p1_pos := _extract_world_pos(f1)
+	var p2_pos := _extract_world_pos(f2)
 
-	fighter_p1.position = Vector3(x1, y1 + 0.9, 0.0)
-	fighter_p2.position = Vector3(x2, y2 + 1.0, 0.0)
+	_apply_fighter_visual(0, fighter_p1_root, f1, p1_pos)
+	_apply_fighter_visual(1, fighter_p2_root, f2, p2_pos)
 
-	# Center 2.5D camera horizontally on fighter midpoint within arena bounds.
-	var mid_x := clampf((x1 + x2) * 0.5, -4.5, 4.5)
-	combat_camera.position.x = mid_x
+	if debug_overlay != null:
+		debug_overlay.update_from_snapshot(snapshot)
+
+	if combat_camera != null:
+		combat_camera.set_fighter_positions(p1_pos, p2_pos)
+		var impulses: Array = snapshot.get("camera_impulses", [])
+		if not impulses.is_empty():
+			combat_camera.apply_camera_impulses(impulses)
+
+	var vfx_events: Array = snapshot.get("vfx_events", [])
+	if not vfx_events.is_empty():
+		_spawn_vfx_events(vfx_events)
+		vfx_events_emitted.emit(vfx_events)
+
+	var sfx_events: Array = snapshot.get("sfx_events", [])
+	if not sfx_events.is_empty():
+		sfx_events_emitted.emit(sfx_events)
+
+	snapshot_updated.emit(snapshot)
+
+## Unified InputMap polling only (Day-1 Console Readiness Rule).
+## Never polls raw mouse positions or hardcoded keyboard scancodes.
+func poll_player_input_bitmask(prefix: String) -> int:
+	var bits := 0
+	if _action_pressed(prefix + "_up"): bits |= (1 << 0)
+	if _action_pressed(prefix + "_down"): bits |= (1 << 1)
+	if _action_pressed(prefix + "_left"): bits |= (1 << 2)
+	if _action_pressed(prefix + "_right"): bits |= (1 << 3)
+	if _action_pressed(prefix + "_lp"): bits |= (1 << 4)
+	if _action_pressed(prefix + "_mp"): bits |= (1 << 5)
+	if _action_pressed(prefix + "_hp"): bits |= (1 << 6)
+	if _action_pressed(prefix + "_lk"): bits |= (1 << 7)
+	if _action_pressed(prefix + "_mk"): bits |= (1 << 8)
+	if _action_pressed(prefix + "_hk"): bits |= (1 << 9)
+	if _action_pressed(prefix + "_macro_throw"): bits |= (1 << 10)
+	if _action_pressed(prefix + "_macro_parry"): bits |= (1 << 11)
+	if _action_pressed(prefix + "_macro_breach"): bits |= (1 << 12)
+	if _action_pressed(prefix + "_macro_dash"): bits |= (1 << 13)
+	return bits
 
 func poll_p1_input_bitmask() -> int:
-	# Unified InputMap polling only (Day-1 Console Readiness Rule).
-	var bits := 0
-	if Input.is_action_pressed("p1_up"): bits |= (1 << 0)
-	if Input.is_action_pressed("p1_down"): bits |= (1 << 1)
-	if Input.is_action_pressed("p1_left"): bits |= (1 << 2)
-	if Input.is_action_pressed("p1_right"): bits |= (1 << 3)
-	if Input.is_action_pressed("p1_lp"): bits |= (1 << 4)
-	if Input.is_action_pressed("p1_mp"): bits |= (1 << 5)
-	if Input.is_action_pressed("p1_hp"): bits |= (1 << 6)
-	if Input.is_action_pressed("p1_lk"): bits |= (1 << 7)
-	if Input.is_action_pressed("p1_mk"): bits |= (1 << 8)
-	if Input.is_action_pressed("p1_hk"): bits |= (1 << 9)
-	if Input.is_action_pressed("p1_macro_throw"): bits |= (1 << 10)
-	if Input.is_action_pressed("p1_macro_parry"): bits |= (1 << 11)
-	if Input.is_action_pressed("p1_macro_breach"): bits |= (1 << 12)
-	return bits
+	return poll_player_input_bitmask("p1")
+
+func poll_p2_input_bitmask() -> int:
+	return poll_player_input_bitmask("p2")
+
+static func _action_pressed(action_name: String) -> bool:
+	return InputMap.has_action(action_name) and Input.is_action_pressed(action_name)
+
+static func _extract_world_pos(fighter: Dictionary) -> Vector2:
+	if fighter.has("position_world") and fighter["position_world"] is Vector2:
+		return fighter["position_world"]
+	var pos: Dictionary = fighter.get("position", {"x": 0, "y": 0})
+	return Vector2(float(pos.get("x", 0)) / FIXED_ONE, float(pos.get("y", 0)) / FIXED_ONE)
+
+static func _extract_facing_sign(fighter: Dictionary) -> float:
+	if fighter.has("facing_sign"):
+		return -1.0 if int(fighter.get("facing_sign", 1)) < 0 else 1.0
+	var facing_str := str(fighter.get("facing", "FacingRight"))
+	return -1.0 if facing_str == "FacingLeft" else 1.0
+
+func _rebuild_fighter_rigs_from_snapshot(snapshot: Dictionary) -> void:
+	var fighters: Array = snapshot.get("fighters", [])
+	var roots: Array[Node3D] = [fighter_p1_root, fighter_p2_root]
+	for idx in range(mini(fighters.size(), 2)):
+		var f: Dictionary = fighters[idx]
+		var slug := str(f.get("fighter_slug", ""))
+		if slug.is_empty():
+			slug = AssetManifestScript.slug_for_fighter_id(int(f.get("fighter_id", 1)))
+		var resolved := asset_manifest.resolve("fighter:%s" % slug)
+		resolved_rigs[idx] = resolved
+		_build_l0_parametric_rig(idx, roots[idx], resolved)
+
+func _build_l0_parametric_rig(slot_index: int, root: Node3D, resolved: Dictionary) -> void:
+	if root == null:
+		return
+	for child in root.get_children():
+		child.queue_free()
+
+	var profile: Dictionary = resolved.get("parametric", {})
+	var radius := float(profile.get("capsule_radius", 0.38))
+	var height := float(profile.get("capsule_height", 1.85))
+	var base_color: Color = profile.get("base_color", Color(0.20, 0.23, 0.28, 1.0))
+	var accent_color: Color = profile.get("accent_color", Color(0.95, 0.56, 0.14, 1.0))
+	var rim_color: Color = profile.get("rim_color", Color(0.32, 0.86, 1.0, 1.0))
+	var silhouette_style := str(profile.get("silhouette_style", "piston_arm"))
+
+	var rig_pivot := Node3D.new()
+	rig_pivot.name = "RigPivot"
+	root.add_child(rig_pivot)
+
+	var body_mat := StandardMaterial3D.new()
+	body_mat.albedo_color = base_color
+	body_mat.metallic = 0.62
+	body_mat.roughness = 0.36
+	body_mat.rim_enabled = true
+	body_mat.rim = 0.65
+	body_mat.rim_tint = 0.5
+	body_mat.emission_enabled = true
+	body_mat.emission = rim_color * 0.08
+	body_mat.emission_energy_multiplier = 0.8
+
+	var accent_mat := StandardMaterial3D.new()
+	accent_mat.albedo_color = accent_color
+	accent_mat.metallic = 0.45
+	accent_mat.roughness = 0.25
+	accent_mat.emission_enabled = true
+	accent_mat.emission = accent_color
+	accent_mat.emission_energy_multiplier = 1.4
+
+	# Core L0 parametric capsule centered so feet rest exactly on y = 0.
+	var body_mesh := CapsuleMesh.new()
+	body_mesh.radius = radius
+	body_mesh.height = height
+	body_mesh.radial_segments = 24
+	body_mesh.rings = 8
+
+	var body_node := MeshInstance3D.new()
+	body_node.name = "ParametricCapsule"
+	body_node.mesh = body_mesh
+	body_node.material_override = body_mat
+	body_node.position = Vector3(0.0, height * 0.5, 0.0)
+	rig_pivot.add_child(body_node)
+
+	# Forward-facing emissive visor bar to guarantee instant facing readability.
+	var visor_mesh := BoxMesh.new()
+	visor_mesh.size = Vector3(radius * 0.85, 0.11, radius * 1.1)
+	var visor_node := MeshInstance3D.new()
+	visor_node.name = "FacingVisor"
+	visor_node.mesh = visor_mesh
+	visor_node.material_override = accent_mat
+	visor_node.position = Vector3(radius * 0.58, height * 0.79, 0.0)
+	rig_pivot.add_child(visor_node)
+
+	# Asymmetric L0 silhouette landmarks per docs/04-aaa-art-pipeline.md Rule 3.
+	if silhouette_style == "piston_arm":
+		var arm_mesh := BoxMesh.new()
+		arm_mesh.size = Vector3(0.56, 0.24, 0.26)
+		var arm_node := MeshInstance3D.new()
+		arm_node.name = "HydraulicPistonArm"
+		arm_node.mesh = arm_mesh
+		arm_node.material_override = accent_mat
+		arm_node.position = Vector3(radius * 0.92, height * 0.56, 0.20)
+		rig_pivot.add_child(arm_node)
+	elif silhouette_style == "smokestacks":
+		for side in [-1.0, 1.0]:
+			var stack_mesh := CylinderMesh.new()
+			stack_mesh.top_radius = 0.09
+			stack_mesh.bottom_radius = 0.12
+			stack_mesh.height = 0.55
+			var stack_node := MeshInstance3D.new()
+			stack_node.name = "DorsalSmokestack_%d" % int(side + 2.0)
+			stack_node.mesh = stack_mesh
+			stack_node.material_override = accent_mat
+			stack_node.position = Vector3(-radius * 0.55, height * 0.92, side * 0.22)
+			stack_node.rotation_degrees = Vector3(0.0, 0.0, 14.0)
+			rig_pivot.add_child(stack_node)
+	elif silhouette_style == "twin_blades":
+		for side in [-1.0, 1.0]:
+			var blade_mesh := BoxMesh.new()
+			blade_mesh.size = Vector3(0.68, 0.08, 0.05)
+			var blade_node := MeshInstance3D.new()
+			blade_node.name = "ElectroBlade_%d" % int(side + 2.0)
+			blade_node.mesh = blade_mesh
+			blade_node.material_override = accent_mat
+			blade_node.position = Vector3(radius * 0.85, height * 0.50, side * 0.28)
+			rig_pivot.add_child(blade_node)
+
+	_fighter_visuals[slot_index] = {
+		"pivot": rig_pivot,
+		"body_mat": body_mat,
+		"accent_mat": accent_mat,
+		"base_accent": accent_color,
+		"base_rim": rim_color,
+		"height": height,
+	}
+
+func _apply_fighter_visual(slot_index: int, root: Node3D, fighter: Dictionary, world_pos: Vector2) -> void:
+	if root == null:
+		return
+
+	var facing_sign := _extract_facing_sign(fighter)
+	var action_id := int(fighter.get("action_id", 0))
+	var hitstop := int(fighter.get("hitstop_remaining", 0))
+	var in_meltdown := int(fighter.get("in_meltdown", 0)) != 0
+	var in_lockout := bool(fighter.get("in_system_lockout", action_id == ACT_SYSTEM_LOCKOUT))
+
+	# Decoupled hit-stop visual micro-vibration (never modifies sim-core position).
+	var vib_x := 0.0
+	if hitstop > 0:
+		vib_x = (0.045 if (hitstop % 2) == 0 else -0.045) * facing_sign
+
+	root.position = Vector3(world_pos.x + vib_x, world_pos.y, 0.0)
+
+	var vis: Dictionary = _fighter_visuals[slot_index]
+	if vis.is_empty():
+		return
+
+	var pivot: Node3D = vis["pivot"]
+	var crouch_scale_y := 0.68 if action_id == ACT_CROUCH else 1.0
+	pivot.scale = Vector3(facing_sign, crouch_scale_y, 1.0)
+
+	# Emissive Cyber-Tells per docs/04-aaa-art-pipeline.md Rule 2.
+	var accent_mat: StandardMaterial3D = vis["accent_mat"]
+	var body_mat: StandardMaterial3D = vis["body_mat"]
+	var base_accent: Color = vis["base_accent"]
+	var base_rim: Color = vis["base_rim"]
+
+	if in_lockout or in_meltdown:
+		var flicker := 0.65 + 0.35 * sin(_visual_time * 32.0)
+		var crimson := Color(1.0, 0.12, 0.14, 1.0)
+		accent_mat.albedo_color = crimson
+		accent_mat.emission = crimson
+		accent_mat.emission_energy_multiplier = 2.6 * flicker
+		body_mat.emission = crimson * 0.25 * flicker
+	elif action_id == ACT_BREACH_IMPACT:
+		var white_gold := Color(1.0, 0.94, 0.62, 1.0)
+		accent_mat.albedo_color = white_gold
+		accent_mat.emission = white_gold
+		accent_mat.emission_energy_multiplier = 3.2
+		body_mat.emission = white_gold * 0.22
+	elif action_id == ACT_SURGE_DASH:
+		var sodium := Color(1.0, 0.62, 0.12, 1.0)
+		accent_mat.albedo_color = sodium
+		accent_mat.emission = sodium
+		accent_mat.emission_energy_multiplier = 2.8
+		body_mat.emission = sodium * 0.18
+	elif action_id == ACT_KINETIC_GUARD or action_id == ACT_PERFECT_DEFLECT or action_id == ACT_THROW_STARTUP:
+		var cyan := Color(0.20, 0.94, 1.0, 1.0)
+		accent_mat.albedo_color = cyan
+		accent_mat.emission = cyan
+		accent_mat.emission_energy_multiplier = 2.6
+		body_mat.emission = cyan * 0.20
+	else:
+		accent_mat.albedo_color = base_accent
+		accent_mat.emission = base_accent
+		accent_mat.emission_energy_multiplier = 1.4
+		body_mat.emission = base_rim * 0.08
+
+func _spawn_vfx_events(vfx_events: Array) -> void:
+	if vfx_layer == null:
+		return
+	for evt_var in vfx_events:
+		if not (evt_var is Dictionary):
+			continue
+		var evt: Dictionary = evt_var
+		var effect_name := str(evt.get("effect_id", "None"))
+		if effect_name == "None":
+			continue
+
+		var loc_world := Vector2.ZERO
+		if evt.has("location_world") and evt["location_world"] is Vector2:
+			loc_world = evt["location_world"]
+		elif evt.has("location") and evt["location"] is Dictionary:
+			var l: Dictionary = evt["location"]
+			loc_world = Vector2(float(l.get("x", 0)) / FIXED_ONE, float(l.get("y", 0)) / FIXED_ONE)
+
+		var color := _vfx_color(effect_name)
+		var mesh := SphereMesh.new()
+		mesh.radius = 0.18
+		mesh.height = 0.36
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.albedo_color = color
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+
+		var node := MeshInstance3D.new()
+		node.mesh = mesh
+		node.material_override = mat
+		node.position = Vector3(loc_world.x, loc_world.y, 0.35)
+		vfx_layer.add_child(node)
+		_active_vfx_bursts.append({
+			"node": node,
+			"mat": mat,
+			"age": 0.0,
+			"lifetime": 0.24,
+			"base_color": color,
+		})
+
+func _step_vfx_bursts(delta: float) -> void:
+	var idx := _active_vfx_bursts.size() - 1
+	while idx >= 0:
+		var burst: Dictionary = _active_vfx_bursts[idx]
+		burst["age"] = float(burst["age"]) + delta
+		var t := float(burst["age"]) / float(burst["lifetime"])
+		var node: MeshInstance3D = burst["node"]
+		if t >= 1.0 or not is_instance_valid(node):
+			if is_instance_valid(node):
+				node.queue_free()
+			_active_vfx_bursts.remove_at(idx)
+		else:
+			var s := lerpf(0.6, 2.4, t)
+			node.scale = Vector3(s, s, s)
+			var mat: StandardMaterial3D = burst["mat"]
+			var c: Color = burst["base_color"]
+			mat.albedo_color = Color(c.r, c.g, c.b, 1.0 - t)
+		idx -= 1
+
+static func _vfx_color(effect_name: String) -> Color:
+	match effect_name:
+		"HitSparkHeavy", "MeltdownSteamVent":
+			return Color(1.0, 0.22, 0.16, 0.9)
+		"HitSparkMedium", "OverclockFlash":
+			return Color(1.0, 0.68, 0.18, 0.9)
+		"BreachImpactArc":
+			return Color(1.0, 0.96, 0.65, 0.95)
+		"KineticGuardBarrier", "PerfectDeflectBurst", "BlockSpark":
+			return Color(0.24, 0.92, 1.0, 0.9)
+		_:
+			return Color(1.0, 0.85, 0.55, 0.85)
