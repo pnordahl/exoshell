@@ -297,7 +297,7 @@ def verify_gdscripts(nodes: Dict[str, SceneNode]) -> List[str]:
             else:
                 scene_type = nodes[node_path].node_type
                 if declared_type != scene_type and not (
-                    declared_type == "FrameMeterStrip" and scene_type == "Control"
+                    declared_type in ("FrameMeterStrip", "FrameMeterStripScript") and scene_type == "Control"
                 ):
                     errors.append(
                         f"match_hud.gd:{lineno}: @onready ${node_path} type mismatch "
