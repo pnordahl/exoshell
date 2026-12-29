@@ -1394,4 +1394,100 @@ mod tests {
             AirMoveBehavior::MomentumHalt
         );
     }
+
+    #[test]
+    fn airborne_hitstun_knockdown_lockout_and_ko_fall_under_gravity() {
+        // 1. NULL-0 jumping into OPTIC KANE Scanline Beam falls under gravity during hitstun
+        //    instead of hanging frozen in midair.
+        let mut gs = GameState::new_match(2, 4);
+        gs.fighters[0].position = penance_contracts::Vec2Fixed::from_raw(-2 * FIXED_ONE, 90_000);
+        gs.fighters[0].velocity = penance_contracts::Vec2Fixed::from_raw(0, 6_000);
+        gs.fighters[1].position = penance_contracts::Vec2Fixed::from_raw(2 * FIXED_ONE, 0);
+
+        // Kane fires Scanline Beam (236P facing left -> DOWN, DOWN+LEFT, LEFT+LP)
+        run_frames(&mut gs, 1, 0, input_bits::DOWN);
+        run_frames(&mut gs, 1, 0, input_bits::DOWN | input_bits::LEFT);
+        run_frames(&mut gs, 1, 0, input_bits::LEFT | input_bits::LP);
+
+        // Advance until beam hits airborne Null-0 (re-pin altitude right before spawn if needed)
+        let mut hit_airborne = false;
+        let mut y_at_hit = 0;
+        for _ in 0..30 {
+            if gs.fighters[0].action_id == universal_action::JUMP_NEUTRAL
+                || gs.fighters[0].position.y < 85_000
+            {
+                // Keep Null-0 clearly airborne in the beam corridor until contact
+                if gs.fighters[0].stun_remaining == 0 && gs.fighters[0].hitstop_remaining == 0 {
+                    gs.fighters[0].position.y = 90_000;
+                    gs.fighters[0].velocity.y = 0;
+                }
+            }
+            run_frames(&mut gs, 1, 0, 0);
+            if gs.fighters[0].stun_remaining > 0 && gs.fighters[0].position.y > 0 {
+                hit_airborne = true;
+                y_at_hit = gs.fighters[0].position.y;
+                break;
+            }
+        }
+        assert!(
+            hit_airborne,
+            "Scanline Beam must connect with airborne NULL-0"
+        );
+
+        // Wait out hitstop; on the very first post-hitstop frame while still in stun, gravity must pull Null-0 down!
+        let hitstop = gs.fighters[0].hitstop_remaining;
+        if hitstop > 0 {
+            run_frames(&mut gs, u64::from(hitstop), 0, 0);
+        }
+        assert!(
+            gs.fighters[0].stun_remaining > 2,
+            "NULL-0 must still be in hitstun after hitstop"
+        );
+        run_frames(&mut gs, 2, 0, 0);
+        assert!(
+            gs.fighters[0].position.y < y_at_hit,
+            "Gravity must pull airborne fighter downward during hitstun (before={}, after={})",
+            y_at_hit,
+            gs.fighters[0].position.y
+        );
+        assert!(gs.fighters[0].velocity.y < 0);
+
+        // Within 20 ticks, Null-0 must touch down cleanly on the floor.
+        run_frames(&mut gs, 20, 0, 0);
+        assert_eq!(
+            gs.fighters[0].position.y, 0,
+            "Airborne hitstun fighter must land cleanly on the floor"
+        );
+        assert_eq!(gs.fighters[0].velocity.y, 0);
+
+        // 2. Airborne System Lockout (82f) falls cleanly to the ground during lockout.
+        let mut gs_lock = GameState::new_match(2, 4);
+        gs_lock.fighters[0].position =
+            penance_contracts::Vec2Fixed::from_raw(-STAGE_HALF_WIDTH_FIXED, 140_000);
+        gs_lock.fighters[0].action_id = universal_action::SYSTEM_LOCKOUT;
+        gs_lock.fighters[0].stun_remaining = SYSTEM_LOCKOUT_FRAMES;
+        run_frames(&mut gs_lock, 20, 0, 0);
+        assert_eq!(
+            gs_lock.fighters[0].position.y, 0,
+            "Airborne System Lockout fighter must fall to floor instead of hovering for 82f"
+        );
+        assert!(
+            gs_lock.fighters[0].stun_remaining > 0,
+            "System Lockout must continue grounded after touchdown"
+        );
+
+        // 3. Airborne KO falls cleanly to the floor instead of staying frozen permanently in midair.
+        let mut gs_ko = GameState::new_match(2, 4);
+        gs_ko.fighters[0].position = penance_contracts::Vec2Fixed::from_raw(-FIXED_ONE, 150_000);
+        gs_ko.fighters[0].hp = 0;
+        gs_ko.fighters[0].action_id = sim_action::KO;
+        gs_ko.fighters[0].stun_remaining = 120;
+        run_frames(&mut gs_ko, 25, 0, 0);
+        assert_eq!(
+            gs_ko.fighters[0].position.y, 0,
+            "Midair KO fighter must fall to floor instead of freezing permanently airborne"
+        );
+        assert_eq!(gs_ko.fighters[0].velocity.y, 0);
+        assert_eq!(gs_ko.fighters[0].action_id, sim_action::KO);
+    }
 }

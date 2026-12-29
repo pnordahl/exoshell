@@ -54,4 +54,8 @@ if [[ ! -f "$ROOT_DIR/client/.godot/extension_list.cfg" ]]; then
 fi
 
 echo "[EXOSHELL] Launching Godot 4.8 Forward+ client via: $GODOT_BIN"
-exec "$GODOT_BIN" --path "$ROOT_DIR/client" "${EXTRA_ARGS[@]}"
+if [[ ${#EXTRA_ARGS[@]} -gt 0 ]]; then
+  exec "$GODOT_BIN" --path "$ROOT_DIR/client" "${EXTRA_ARGS[@]}"
+else
+  exec "$GODOT_BIN" --path "$ROOT_DIR/client"
+fi

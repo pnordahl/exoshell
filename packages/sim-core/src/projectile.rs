@@ -1256,7 +1256,8 @@ fn apply_projectile_connection(
     state.fighters[def_idx].dash_timer = 0;
     state.fighters[def_idx].surge_dash_buff = 0;
     state.fighters[def_idx].air_special_used = 0;
-    state.fighters[def_idx].velocity = Vec2Fixed::ZERO;
+    state.fighters[def_idx].velocity.x = 0;
+    state.fighters[def_idx].velocity.y = state.fighters[def_idx].velocity.y.min(0);
     state.fighters[def_idx].action_frame = 1;
 
     if state.fighters[def_idx].hp == 0 {

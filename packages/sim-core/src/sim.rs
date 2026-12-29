@@ -175,8 +175,12 @@ fn step_fighter(
     // 2. Skip normal stepping while locked in active throw hold/thrown grapple.
     if state.fighters[idx].action_id == sim_action::THROW_HOLD
         || state.fighters[idx].action_id == sim_action::THROWN
-        || state.fighters[idx].action_id == sim_action::KO
     {
+        return;
+    }
+    if state.fighters[idx].action_id == sim_action::KO {
+        step_airborne_stun_gravity(state, idx);
+        state.fighters[idx].action_frame = state.fighters[idx].action_frame.saturating_add(1);
         return;
     }
 
@@ -202,6 +206,7 @@ fn step_fighter(
     if state.fighters[idx].stun_remaining > 0 {
         state.fighters[idx].stun_remaining -= 1;
         state.fighters[idx].action_frame = state.fighters[idx].action_frame.saturating_add(1);
+        step_airborne_stun_gravity(state, idx);
         if state.fighters[idx].stun_remaining == 0 {
             let prev_action = state.fighters[idx].action_id;
             // Leaving stun -> reset opponent's combo counter & grant wakeup/post-stun throw invuln.
@@ -222,7 +227,11 @@ fn step_fighter(
                 state.fighters[idx].meltdown_timer = 0;
                 state.fighters[idx].overclock_millicells = OVERCLOCK_MAX_MILLICELLS;
             }
-            state.fighters[idx].action_id = universal_action::IDLE;
+            state.fighters[idx].action_id = if state.fighters[idx].position.y > 0 {
+                universal_action::JUMP_NEUTRAL
+            } else {
+                universal_action::IDLE
+            };
             state.fighters[idx].action_frame = 1;
         }
         return;
@@ -983,7 +992,32 @@ fn step_airborne_arc_with_landing(state: &mut GameState, idx: usize, landing_fra
     }
 }
 
+/// Apply gravity to an airborne fighter locked in hitstun, knockdown, system lockout, or KO
+/// so they fall cleanly to the floor instead of remaining suspended in midair.
+fn step_airborne_stun_gravity(state: &mut GameState, idx: usize) {
+    if state.fighters[idx].position.y <= 0 && state.fighters[idx].velocity.y == 0 {
+        return;
+    }
+    state.fighters[idx].velocity.x = 0;
+    state.fighters[idx].velocity.y = state.fighters[idx].velocity.y.saturating_add(GRAVITY_FIXED);
+    integrate_position(state, idx);
+    if state.fighters[idx].position.y == 0 {
+        state.fighters[idx].velocity = Vec2Fixed::ZERO;
+        let loc = state.fighters[idx].position;
+        state.push_sfx(SfxEvent {
+            sound_cue_id: SfxCueId::FootstepMetal as u16,
+            intensity_bps: 5_000,
+            location: loc,
+        });
+    }
+}
+
 fn enter_landing_recovery(state: &mut GameState, idx: usize, landing_frames: u8) {
+    state.fighters[idx].current_move_index = NO_MOVE_INDEX;
+    state.fighters[idx].armor_remaining = 0;
+    state.fighters[idx].move_hit_state = 0;
+    state.fighters[idx].move_spawned_projectile = 0;
+    state.fighters[idx].surge_dash_buff = 0;
     state.fighters[idx].velocity = Vec2Fixed::ZERO;
     state.fighters[idx].action_id = sim_action::LANDING;
     state.fighters[idx].action_frame = 1;
