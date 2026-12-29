@@ -100,9 +100,10 @@ func _run_assertions() -> void:
 		]:
 			_assert_true(f0.has(key), "Fighter snapshot missing key: " + key)
 
-		# Land after jump and drain overclock to confirm Meltdown + SFX + camera trauma
-		for step_i in range(60):
-			var b := (1 << 12) if (step_i % 2) == 0 else 0
+		# Land after jump and drain overclock via Breach Impact whenever idle
+		# to confirm Meltdown + SFX + camera trauma across Phase 0 & Phase 1 sim-core.
+		for _step_i in range(400):
+			var b := (1 << 12) if int(bridge.call("get_fighter_action_id", 0)) == 0 else 0
 			bridge.call("step_tick", b, 0)
 			if int(bridge.call("get_sfx_event_count")) > 0:
 				saw_sfx = true
@@ -110,6 +111,7 @@ func _run_assertions() -> void:
 				saw_trauma = true
 			if bool(bridge.call("is_fighter_in_meltdown", 0)):
 				saw_meltdown = true
+				break
 		_assert_true(saw_sfx, "Expected SFX events from live simulation")
 		_assert_true(saw_meltdown, "Thermal Meltdown must trigger on Overclock depletion")
 		_assert_true(saw_trauma, "Camera trauma must be exposed on Meltdown impulse")

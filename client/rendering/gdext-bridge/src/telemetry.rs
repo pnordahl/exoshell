@@ -167,6 +167,13 @@ pub const fn action_name(action_id: u32) -> &'static str {
         universal_action::BREACH_IMPACT => "breach_impact",
         universal_action::THROW_STARTUP => "throw_startup",
         universal_action::SYSTEM_LOCKOUT => "system_lockout",
+        17 => "dash_forward",
+        18 => "dash_back",
+        19 => "landing",
+        20 => "throw_hold",
+        21 => "thrown",
+        22 => "throw_tech",
+        23 => "ko",
         _ if action_id >= 1_000 => "fighter_move",
         _ => "unknown",
     }
@@ -375,6 +382,9 @@ mod tests {
             action_name(universal_action::SYSTEM_LOCKOUT),
             "system_lockout"
         );
+        assert_eq!(action_name(17), "dash_forward");
+        assert_eq!(action_name(22), "throw_tech");
+        assert_eq!(action_name(23), "ko");
         assert_eq!(action_name(1002), "fighter_move");
 
         let mut f = FighterSnapshot::default();

@@ -688,10 +688,11 @@ mod tests {
             OVERCLOCK_MAX_MILLICELLS
         );
 
-        // Drain all 6 cells via alternating Breach Impact & Neutral ticks so meltdown triggers.
+        // Drain all 6 cells by issuing Breach Impact whenever idle so both
+        // Phase 0 (1f) and Phase 1 (26f) Breach Impact durations trigger Meltdown cleanly.
         let mut saw_meltdown = false;
-        for step_idx in 0..20 {
-            let p1_bits = if step_idx % 2 == 0 {
+        for _ in 0..400 {
+            let p1_bits = if core.fighter(0).action_id == universal_action::IDLE {
                 input_bits::MACRO_BREACH
             } else {
                 0
