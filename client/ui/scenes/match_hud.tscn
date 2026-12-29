@@ -1,6 +1,151 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scripts/match_hud.gd" id="1_hud"]
+[ext_resource type="Script" path="res://scripts/frame_meter_strip.gd" id="2_meter"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_PanelDark"]
+content_margin_left = 14.0
+content_margin_top = 10.0
+content_margin_right = 14.0
+content_margin_bottom = 10.0
+bg_color = Color(0.065, 0.075, 0.095, 0.90)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.48, 0.39, 0.22, 0.92)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_PanelClock"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 12.0
+content_margin_bottom = 6.0
+bg_color = Color(0.05, 0.055, 0.075, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.86, 0.62, 0.19, 0.95)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_PanelAlert"]
+content_margin_left = 24.0
+content_margin_top = 12.0
+content_margin_right = 24.0
+content_margin_bottom = 12.0
+bg_color = Color(0.14, 0.03, 0.05, 0.94)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.95, 0.22, 0.25, 1.0)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_BarBg"]
+bg_color = Color(0.09, 0.10, 0.13, 0.95)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.38, 0.32, 0.21, 0.90)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_BarTransparentBg"]
+bg_color = Color(0.0, 0.0, 0.0, 0.0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_HealthTrailFill"]
+bg_color = Color(0.84, 0.16, 0.18, 0.96)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_P1HealthFill"]
+bg_color = Color(0.94, 0.72, 0.22, 1.0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_P2HealthFill"]
+bg_color = Color(0.24, 0.79, 0.88, 1.0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_OverclockBg"]
+bg_color = Color(0.10, 0.11, 0.14, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.54, 0.41, 0.18, 0.92)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_OverclockFill"]
+bg_color = Color(0.98, 0.63, 0.11, 1.0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_MeltdownFill"]
+bg_color = Color(0.90, 0.14, 0.22, 1.0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_PenanceBg"]
+bg_color = Color(0.08, 0.11, 0.15, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.19, 0.56, 0.68, 0.92)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_PenanceStockFill"]
+bg_color = Color(0.16, 0.84, 0.92, 1.0)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_PenancePartialFill"]
+bg_color = Color(0.45, 0.92, 0.98, 0.92)
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_ButtonNormal"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+bg_color = Color(0.11, 0.13, 0.17, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.42, 0.36, 0.24, 0.90)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_ButtonFocus"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+bg_color = Color(0.22, 0.17, 0.08, 0.98)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.98, 0.72, 0.18, 1.0)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBox_ButtonPressed"]
+content_margin_left = 14.0
+content_margin_top = 7.0
+content_margin_right = 14.0
+content_margin_bottom = 7.0
+bg_color = Color(0.32, 0.22, 0.07, 1.0)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1.0, 0.84, 0.36, 1.0)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
 
 [node name="MatchHUD" type="Control"]
 layout_mode = 3
@@ -16,64 +161,771 @@ layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
 offset_left = 32.0
-offset_top = 24.0
+offset_top = 20.0
 offset_right = -32.0
-offset_bottom = 132.0
-theme_override_constants/separation = 24
+offset_bottom = 176.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
 
 [node name="P1Panel" type="VBoxContainer" parent="TopBar"]
 layout_mode = 2
 size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 6
 
-[node name="P1Name" type="Label" parent="TopBar/P1Panel"]
+[node name="P1HeaderRow" type="HBoxContainer" parent="TopBar/P1Panel"]
 layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="P1Name" type="Label" parent="TopBar/P1Panel/P1HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.96, 0.89, 0.72, 1.0)
+theme_override_font_sizes/font_size = 22
 text = "VEX-09"
 
-[node name="P1HealthBar" type="ProgressBar" parent="TopBar/P1Panel"]
+[node name="P1HPValue" type="Label" parent="TopBar/P1Panel/P1HeaderRow"]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.88, 0.92, 0.92)
+theme_override_font_sizes/font_size = 16
+text = "10000 / 10000"
+vertical_alignment = 1
+
+[node name="P1RoundPips" type="HBoxContainer" parent="TopBar/P1Panel/P1HeaderRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 2
+
+[node name="P1RoundPip1" type="ColorRect" parent="TopBar/P1Panel/P1HeaderRow/P1RoundPips"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.22, 0.24, 0.29, 1.0)
+
+[node name="P1RoundPip2" type="ColorRect" parent="TopBar/P1Panel/P1HeaderRow/P1RoundPips"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.22, 0.24, 0.29, 1.0)
+
+[node name="P1HealthStack" type="Control" parent="TopBar/P1Panel"]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="P1DamageTrailBar" type="ProgressBar" parent="TopBar/P1Panel/P1HealthStack"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBox_BarBg")
+theme_override_styles/fill = SubResource("StyleBox_HealthTrailFill")
 max_value = 10000.0
 value = 10000.0
+fill_mode = 1
+show_percentage = false
 
-[node name="P1OverclockBar" type="ProgressBar" parent="TopBar/P1Panel"]
-layout_mode = 2
-max_value = 6000.0
-value = 6000.0
+[node name="P1HealthBar" type="ProgressBar" parent="TopBar/P1Panel/P1HealthStack"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBox_BarTransparentBg")
+theme_override_styles/fill = SubResource("StyleBox_P1HealthFill")
+max_value = 10000.0
+value = 10000.0
+fill_mode = 1
+show_percentage = false
 
-[node name="P1PenanceBar" type="ProgressBar" parent="TopBar/P1Panel"]
+[node name="P1OverclockSection" type="VBoxContainer" parent="TopBar/P1Panel"]
 layout_mode = 2
-max_value = 3000.0
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="P1OverclockHeader" type="HBoxContainer" parent="TopBar/P1Panel/P1OverclockSection"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="P1OverclockLabel" type="Label" parent="TopBar/P1Panel/P1OverclockSection/P1OverclockHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.67, 0.22, 1.0)
+theme_override_font_sizes/font_size = 13
+text = "OVERCLOCK THERMAL CORE"
+
+[node name="P1OverclockStateLabel" type="Label" parent="TopBar/P1Panel/P1OverclockSection/P1OverclockHeader"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.80, 0.36, 1.0)
+theme_override_font_sizes/font_size = 13
+text = "6.00 / 6 CELLS"
+horizontal_alignment = 2
+
+[node name="P1OverclockCells" type="HBoxContainer" parent="TopBar/P1Panel/P1OverclockSection"]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Cell0" type="ProgressBar" parent="TopBar/P1Panel/P1OverclockSection/P1OverclockCells"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBox_OverclockBg")
+theme_override_styles/fill = SubResource("StyleBox_OverclockFill")
+max_value = 1000.0
+value = 1000.0
+fill_mode = 1
+show_percentage = false
+
+[node name="Cell1" type="ProgressBar" parent="TopBar/P1Panel/P1OverclockSection/P1OverclockCells"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBox_OverclockBg")
+theme_override_styles/fill = SubResource("StyleBox_OverclockFill")
+max_value = 1000.0
+value = 1000.0
+fill_mode = 1
+show_percentage = false
+
+[node name="Cell2" type="ProgressBar" parent="TopBar/P1Panel/P1OverclockSection/P1OverclockCells"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBox_OverclockBg")
+theme_override_styles/fill = SubResource("StyleBox_OverclockFill")
+max_value = 1000.0
+value = 1000.0
+fill_mode = 1
+show_percentage = false
+
+[node name="Cell3" type="ProgressBar" parent="TopBar/P1Panel/P1OverclockSection/P1OverclockCells"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBox_OverclockBg")
+theme_override_styles/fill = SubResource("StyleBox_OverclockFill")
+max_value = 1000.0
+value = 1000.0
+fill_mode = 1
+show_percentage = false
+
+[node name="Cell4" type="ProgressBar" parent="TopBar/P1Panel/P1OverclockSection/P1OverclockCells"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBox_OverclockBg")
+theme_override_styles/fill = SubResource("StyleBox_OverclockFill")
+max_value = 1000.0
+value = 1000.0
+fill_mode = 1
+show_percentage = false
+
+[node name="Cell5" type="ProgressBar" parent="TopBar/P1Panel/P1OverclockSection/P1OverclockCells"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBox_OverclockBg")
+theme_override_styles/fill = SubResource("StyleBox_OverclockFill")
+max_value = 1000.0
+value = 1000.0
+fill_mode = 1
+show_percentage = false
+
+[node name="P1MeltdownBar" type="ProgressBar" parent="TopBar/P1Panel/P1OverclockSection"]
+visible = false
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBox_BarBg")
+theme_override_styles/fill = SubResource("StyleBox_MeltdownFill")
+max_value = 600.0
 value = 0.0
+show_percentage = false
 
-[node name="RoundTimerLabel" type="Label" parent="TopBar"]
-custom_minimum_size = Vector2(96, 0)
+[node name="CenterClockPanel" type="PanelContainer" parent="TopBar"]
+custom_minimum_size = Vector2(148, 0)
 layout_mode = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_PanelClock")
+
+[node name="ClockVBox" type="VBoxContainer" parent="TopBar/CenterClockPanel"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 2
+
+[node name="RoundNumberLabel" type="Label" parent="TopBar/CenterClockPanel/ClockVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.85, 0.72, 0.44, 1.0)
+theme_override_font_sizes/font_size = 13
+text = "ROUND 1"
+horizontal_alignment = 1
+
+[node name="RoundTimerLabel" type="Label" parent="TopBar/CenterClockPanel/ClockVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.94, 0.84, 1.0)
+theme_override_font_sizes/font_size = 44
 text = "99"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="SourceBadgeLabel" type="Label" parent="TopBar/CenterClockPanel/ClockVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.54, 0.78, 0.84, 0.92)
+theme_override_font_sizes/font_size = 11
+text = "MOCK PREVIEW"
+horizontal_alignment = 1
+
 [node name="P2Panel" type="VBoxContainer" parent="TopBar"]
 layout_mode = 2
 size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 6
 
-[node name="P2Name" type="Label" parent="TopBar/P2Panel"]
+[node name="P2HeaderRow" type="HBoxContainer" parent="TopBar/P2Panel"]
 layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="P2RoundPips" type="HBoxContainer" parent="TopBar/P2Panel/P2HeaderRow"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="P2RoundPip1" type="ColorRect" parent="TopBar/P2Panel/P2HeaderRow/P2RoundPips"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.22, 0.24, 0.29, 1.0)
+
+[node name="P2RoundPip2" type="ColorRect" parent="TopBar/P2Panel/P2HeaderRow/P2RoundPips"]
+custom_minimum_size = Vector2(18, 18)
+layout_mode = 2
+mouse_filter = 2
+color = Color(0.22, 0.24, 0.29, 1.0)
+
+[node name="P2HPValue" type="Label" parent="TopBar/P2Panel/P2HeaderRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.88, 0.92, 0.92)
+theme_override_font_sizes/font_size = 16
+text = "11500 / 11500"
+vertical_alignment = 1
+
+[node name="P2Name" type="Label" parent="TopBar/P2Panel/P2HeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.75, 0.92, 0.96, 1.0)
+theme_override_font_sizes/font_size = 22
 text = "KILN-4"
 horizontal_alignment = 2
 
-[node name="P2HealthBar" type="ProgressBar" parent="TopBar/P2Panel"]
+[node name="P2HealthStack" type="Control" parent="TopBar/P2Panel"]
+custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
+mouse_filter = 2
+
+[node name="P2DamageTrailBar" type="ProgressBar" parent="TopBar/P2Panel/P2HealthStack"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBox_BarBg")
+theme_override_styles/fill = SubResource("StyleBox_HealthTrailFill")
 max_value = 11500.0
 value = 11500.0
+show_percentage = false
 
-[node name="P2OverclockBar" type="ProgressBar" parent="TopBar/P2Panel"]
-layout_mode = 2
-max_value = 6000.0
-value = 6000.0
+[node name="P2HealthBar" type="ProgressBar" parent="TopBar/P2Panel/P2HealthStack"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBox_BarTransparentBg")
+theme_override_styles/fill = SubResource("StyleBox_P2HealthFill")
+max_value = 11500.0
+value = 11500.0
+show_percentage = false
 
-[node name="P2PenanceBar" type="ProgressBar" parent="TopBar/P2Panel"]
+[node name="P2OverclockSection" type="VBoxContainer" parent="TopBar/P2Panel"]
 layout_mode = 2
-max_value = 3000.0
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="P2OverclockHeader" type="HBoxContainer" parent="TopBar/P2Panel/P2OverclockSection"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="P2OverclockStateLabel" type="Label" parent="TopBar/P2Panel/P2OverclockSection/P2OverclockHeader"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.80, 0.36, 1.0)
+theme_override_font_sizes/font_size = 13
+text = "6.00 / 6 CELLS"
+
+[node name="P2OverclockLabel" type="Label" parent="TopBar/P2Panel/P2OverclockSection/P2OverclockHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.95, 0.67, 0.22, 1.0)
+theme_override_font_sizes/font_size = 13
+text = "OVERCLOCK THERMAL CORE"
+horizontal_alignment = 2
+
+[node name="P2OverclockCells" type="HBoxContainer" parent="TopBar/P2Panel/P2OverclockSection"]
+custom_minimum_size = Vector2(0, 16)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="Cell0" type="ProgressBar" parent="TopBar/P2Panel/P2OverclockSection/P2OverclockCells"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBox_OverclockBg")
+theme_override_styles/fill = SubResource("StyleBox_OverclockFill")
+max_value = 1000.0
+value = 1000.0
+show_percentage = false
+
+[node name="Cell1" type="ProgressBar" parent="TopBar/P2Panel/P2OverclockSection/P2OverclockCells"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBox_OverclockBg")
+theme_override_styles/fill = SubResource("StyleBox_OverclockFill")
+max_value = 1000.0
+value = 1000.0
+show_percentage = false
+
+[node name="Cell2" type="ProgressBar" parent="TopBar/P2Panel/P2OverclockSection/P2OverclockCells"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBox_OverclockBg")
+theme_override_styles/fill = SubResource("StyleBox_OverclockFill")
+max_value = 1000.0
+value = 1000.0
+show_percentage = false
+
+[node name="Cell3" type="ProgressBar" parent="TopBar/P2Panel/P2OverclockSection/P2OverclockCells"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBox_OverclockBg")
+theme_override_styles/fill = SubResource("StyleBox_OverclockFill")
+max_value = 1000.0
+value = 1000.0
+show_percentage = false
+
+[node name="Cell4" type="ProgressBar" parent="TopBar/P2Panel/P2OverclockSection/P2OverclockCells"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBox_OverclockBg")
+theme_override_styles/fill = SubResource("StyleBox_OverclockFill")
+max_value = 1000.0
+value = 1000.0
+show_percentage = false
+
+[node name="Cell5" type="ProgressBar" parent="TopBar/P2Panel/P2OverclockSection/P2OverclockCells"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBox_OverclockBg")
+theme_override_styles/fill = SubResource("StyleBox_OverclockFill")
+max_value = 1000.0
+value = 1000.0
+show_percentage = false
+
+[node name="P2MeltdownBar" type="ProgressBar" parent="TopBar/P2Panel/P2OverclockSection"]
+visible = false
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBox_BarBg")
+theme_override_styles/fill = SubResource("StyleBox_MeltdownFill")
+max_value = 600.0
 value = 0.0
+show_percentage = false
+
+[node name="CalloutsLayer" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="P1CombatTelemetry" type="VBoxContainer" parent="CalloutsLayer"]
+layout_mode = 1
+offset_left = 40.0
+offset_top = 196.0
+offset_right = 420.0
+offset_bottom = 340.0
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="P1ComboLabel" type="Label" parent="CalloutsLayer/P1CombatTelemetry"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.99, 0.78, 0.20, 1.0)
+theme_override_font_sizes/font_size = 38
+text = "2 HITS"
+
+[node name="P1ComboDamageLabel" type="Label" parent="CalloutsLayer/P1CombatTelemetry"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.88, 0.78, 0.92)
+theme_override_font_sizes/font_size = 16
+text = "DAMAGE: 0"
+
+[node name="P1CalloutLabel" type="Label" parent="CalloutsLayer/P1CombatTelemetry"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.24, 0.90, 0.96, 1.0)
+theme_override_font_sizes/font_size = 24
+text = "COUNTER HIT!"
+
+[node name="P2CombatTelemetry" type="VBoxContainer" parent="CalloutsLayer"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -420.0
+offset_top = 196.0
+offset_right = -40.0
+offset_bottom = 340.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="P2ComboLabel" type="Label" parent="CalloutsLayer/P2CombatTelemetry"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.26, 0.88, 0.96, 1.0)
+theme_override_font_sizes/font_size = 38
+text = "2 HITS"
+horizontal_alignment = 2
+
+[node name="P2ComboDamageLabel" type="Label" parent="CalloutsLayer/P2CombatTelemetry"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.92, 0.88, 0.78, 0.92)
+theme_override_font_sizes/font_size = 16
+text = "DAMAGE: 0"
+horizontal_alignment = 2
+
+[node name="P2CalloutLabel" type="Label" parent="CalloutsLayer/P2CombatTelemetry"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.68, 0.18, 1.0)
+theme_override_font_sizes/font_size = 24
+text = "PERFECT DEFLECT!"
+horizontal_alignment = 2
+
+[node name="MatchStatusBanner" type="PanelContainer" parent="CalloutsLayer"]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -280.0
+offset_top = 200.0
+offset_right = 280.0
+offset_bottom = 292.0
+grow_horizontal = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_PanelAlert")
+
+[node name="StatusVBox" type="VBoxContainer" parent="CalloutsLayer/MatchStatusBanner"]
+layout_mode = 2
+mouse_filter = 2
+alignment = 1
+theme_override_constants/separation = 4
+
+[node name="MatchStatusTitle" type="Label" parent="CalloutsLayer/MatchStatusBanner/StatusVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1.0, 0.92, 0.80, 1.0)
+theme_override_font_sizes/font_size = 34
+text = "K.O."
+horizontal_alignment = 1
+
+[node name="MatchStatusSubtitle" type="Label" parent="CalloutsLayer/MatchStatusBanner/StatusVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.62, 0.45, 1.0)
+theme_override_font_sizes/font_size = 15
+text = "ROUND DECIDED"
+horizontal_alignment = 1
+
+[node name="BottomPenanceRow" type="Control" parent="."]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -114.0
+offset_bottom = -18.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="P1PenancePanel" type="PanelContainer" parent="BottomPenanceRow"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 32.0
+offset_top = -96.0
+offset_right = 472.0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_PanelDark")
+
+[node name="P1PenanceVBox" type="VBoxContainer" parent="BottomPenanceRow/P1PenancePanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="P1PenanceHeader" type="HBoxContainer" parent="BottomPenanceRow/P1PenancePanel/P1PenanceVBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="P1PenanceTitle" type="Label" parent="BottomPenanceRow/P1PenancePanel/P1PenanceVBox/P1PenanceHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.28, 0.85, 0.94, 1.0)
+theme_override_font_sizes/font_size = 13
+text = "PENANCE SUPER GAUGE"
+
+[node name="P1PenanceValueLabel" type="Label" parent="BottomPenanceRow/P1PenancePanel/P1PenanceVBox/P1PenanceHeader"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.95, 0.98, 1.0)
+theme_override_font_sizes/font_size = 13
+text = "0.00 / 3.00"
+horizontal_alignment = 2
+
+[node name="P1PenanceStocks" type="HBoxContainer" parent="BottomPenanceRow/P1PenancePanel/P1PenanceVBox"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Stock0" type="ProgressBar" parent="BottomPenanceRow/P1PenancePanel/P1PenanceVBox/P1PenanceStocks"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBox_PenanceBg")
+theme_override_styles/fill = SubResource("StyleBox_PenanceStockFill")
+max_value = 1000.0
+value = 0.0
+show_percentage = false
+
+[node name="Stock1" type="ProgressBar" parent="BottomPenanceRow/P1PenancePanel/P1PenanceVBox/P1PenanceStocks"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBox_PenanceBg")
+theme_override_styles/fill = SubResource("StyleBox_PenanceStockFill")
+max_value = 1000.0
+value = 0.0
+show_percentage = false
+
+[node name="Stock2" type="ProgressBar" parent="BottomPenanceRow/P1PenancePanel/P1PenanceVBox/P1PenanceStocks"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBox_PenanceBg")
+theme_override_styles/fill = SubResource("StyleBox_PenanceStockFill")
+max_value = 1000.0
+value = 0.0
+show_percentage = false
+
+[node name="P1PenancePartialBar" type="ProgressBar" parent="BottomPenanceRow/P1PenancePanel/P1PenanceVBox"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBox_PenanceBg")
+theme_override_styles/fill = SubResource("StyleBox_PenancePartialFill")
+max_value = 1000.0
+value = 0.0
+show_percentage = false
+
+[node name="P1PenanceLevelRow" type="HBoxContainer" parent="BottomPenanceRow/P1PenancePanel/P1PenanceVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Lv1ReadyLabel" type="Label" parent="BottomPenanceRow/P1PenancePanel/P1PenanceVBox/P1PenanceLevelRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.40, 0.44, 0.50, 0.85)
+theme_override_font_sizes/font_size = 11
+text = "LV1 REDLINE"
+
+[node name="Lv2ReadyLabel" type="Label" parent="BottomPenanceRow/P1PenancePanel/P1PenanceVBox/P1PenanceLevelRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.40, 0.44, 0.50, 0.85)
+theme_override_font_sizes/font_size = 11
+text = "LV2 OVERRIDE"
+horizontal_alignment = 1
+
+[node name="Lv3ReadyLabel" type="Label" parent="BottomPenanceRow/P1PenancePanel/P1PenanceVBox/P1PenanceLevelRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.40, 0.44, 0.50, 0.85)
+theme_override_font_sizes/font_size = 11
+text = "LV3 EXECUTION"
+horizontal_alignment = 2
+
+[node name="P2PenancePanel" type="PanelContainer" parent="BottomPenanceRow"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -472.0
+offset_top = -96.0
+offset_right = -32.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBox_PanelDark")
+
+[node name="P2PenanceVBox" type="VBoxContainer" parent="BottomPenanceRow/P2PenancePanel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 5
+
+[node name="P2PenanceHeader" type="HBoxContainer" parent="BottomPenanceRow/P2PenancePanel/P2PenanceVBox"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="P2PenanceValueLabel" type="Label" parent="BottomPenanceRow/P2PenancePanel/P2PenanceVBox/P2PenanceHeader"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.82, 0.95, 0.98, 1.0)
+theme_override_font_sizes/font_size = 13
+text = "0.00 / 3.00"
+
+[node name="P2PenanceTitle" type="Label" parent="BottomPenanceRow/P2PenancePanel/P2PenanceVBox/P2PenanceHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.28, 0.85, 0.94, 1.0)
+theme_override_font_sizes/font_size = 13
+text = "PENANCE SUPER GAUGE"
+horizontal_alignment = 2
+
+[node name="P2PenanceStocks" type="HBoxContainer" parent="BottomPenanceRow/P2PenancePanel/P2PenanceVBox"]
+custom_minimum_size = Vector2(0, 14)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Stock0" type="ProgressBar" parent="BottomPenanceRow/P2PenancePanel/P2PenanceVBox/P2PenanceStocks"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBox_PenanceBg")
+theme_override_styles/fill = SubResource("StyleBox_PenanceStockFill")
+max_value = 1000.0
+value = 0.0
+fill_mode = 1
+show_percentage = false
+
+[node name="Stock1" type="ProgressBar" parent="BottomPenanceRow/P2PenancePanel/P2PenanceVBox/P2PenanceStocks"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBox_PenanceBg")
+theme_override_styles/fill = SubResource("StyleBox_PenanceStockFill")
+max_value = 1000.0
+value = 0.0
+fill_mode = 1
+show_percentage = false
+
+[node name="Stock2" type="ProgressBar" parent="BottomPenanceRow/P2PenancePanel/P2PenanceVBox/P2PenanceStocks"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBox_PenanceBg")
+theme_override_styles/fill = SubResource("StyleBox_PenanceStockFill")
+max_value = 1000.0
+value = 0.0
+fill_mode = 1
+show_percentage = false
+
+[node name="P2PenancePartialBar" type="ProgressBar" parent="BottomPenanceRow/P2PenancePanel/P2PenanceVBox"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+mouse_filter = 2
+theme_override_styles/background = SubResource("StyleBox_PenanceBg")
+theme_override_styles/fill = SubResource("StyleBox_PenancePartialFill")
+max_value = 1000.0
+value = 0.0
+fill_mode = 1
+show_percentage = false
+
+[node name="P2PenanceLevelRow" type="HBoxContainer" parent="BottomPenanceRow/P2PenancePanel/P2PenanceVBox"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Lv1ReadyLabel" type="Label" parent="BottomPenanceRow/P2PenancePanel/P2PenanceVBox/P2PenanceLevelRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.40, 0.44, 0.50, 0.85)
+theme_override_font_sizes/font_size = 11
+text = "LV1 REDLINE"
+
+[node name="Lv2ReadyLabel" type="Label" parent="BottomPenanceRow/P2PenancePanel/P2PenanceVBox/P2PenanceLevelRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.40, 0.44, 0.50, 0.85)
+theme_override_font_sizes/font_size = 11
+text = "LV2 OVERRIDE"
+horizontal_alignment = 1
+
+[node name="Lv3ReadyLabel" type="Label" parent="BottomPenanceRow/P2PenancePanel/P2PenanceVBox/P2PenanceLevelRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.40, 0.44, 0.50, 0.85)
+theme_override_font_sizes/font_size = 11
+text = "LV3 EXECUTION"
+horizontal_alignment = 2
 
 [node name="TrainingFrameMeter" type="PanelContainer" parent="."]
 layout_mode = 1
@@ -81,38 +933,245 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 128.0
-offset_top = -124.0
-offset_right = -128.0
-offset_bottom = -32.0
+offset_left = 140.0
+offset_top = -308.0
+offset_right = -140.0
+offset_bottom = -124.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBox_PanelDark")
 
 [node name="MeterVBox" type="VBoxContainer" parent="TrainingFrameMeter"]
 layout_mode = 2
+theme_override_constants/separation = 6
 
-[node name="FrameAdvantageLabel" type="Label" parent="TrainingFrameMeter/MeterVBox"]
+[node name="MeterHeaderRow" type="HBoxContainer" parent="TrainingFrameMeter/MeterVBox"]
 layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="P1AdvantageBadge" type="Label" parent="TrainingFrameMeter/MeterVBox/MeterHeaderRow"]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.28, 0.92, 0.54, 1.0)
+theme_override_font_sizes/font_size = 16
+text = "P1 ADV: +0f"
+
+[node name="FrameAdvantageLabel" type="Label" parent="TrainingFrameMeter/MeterVBox/MeterHeaderRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.92, 0.89, 0.80, 1.0)
+theme_override_font_sizes/font_size = 14
 text = "FRAME METER | P1 ADV: +0f | P2 ADV: +0f | TICK: 0"
 horizontal_alignment = 1
+
+[node name="P2AdvantageBadge" type="Label" parent="TrainingFrameMeter/MeterVBox/MeterHeaderRow"]
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.34, 0.34, 1.0)
+theme_override_font_sizes/font_size = 16
+text = "P2 ADV: +0f"
+horizontal_alignment = 2
+
+[node name="FrameMeterLegend" type="Label" parent="TrainingFrameMeter/MeterVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.72, 0.75, 0.80, 0.92)
+theme_override_font_sizes/font_size = 11
+text = "KEY: [CYAN] STARTUP  |  [RED] ACTIVE  |  [BLUE] RECOVERY  |  [AMBER] HITSTUN  |  [ORANGE] BLOCKSTUN  |  [GOLD] INVULN  |  [VIOLET] ARMOR  |  [CRIMSON] LOCKOUT"
+horizontal_alignment = 1
+
+[node name="FrameMeterStrip" type="Control" parent="TrainingFrameMeter/MeterVBox"]
+custom_minimum_size = Vector2(0, 62)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("2_meter")
 
 [node name="GamepadMenuBar" type="HBoxContainer" parent="TrainingFrameMeter/MeterVBox"]
 layout_mode = 2
 alignment = 1
-theme_override_constants/separation = 16
+theme_override_constants/separation = 12
 
-[node name="ResumeButton" type="Button" parent="TrainingFrameMeter/MeterVBox/GamepadMenuBar"]
+[node name="PauseMenuButton" type="Button" parent="TrainingFrameMeter/MeterVBox/GamepadMenuBar"]
 layout_mode = 2
+focus_mode = 2
 focus_neighbor_left = NodePath("../ResetTrainingButton")
+focus_neighbor_top = NodePath(".")
 focus_neighbor_right = NodePath("../ToggleHitboxesButton")
-text = "Resume"
+focus_neighbor_bottom = NodePath(".")
+theme_override_styles/normal = SubResource("StyleBox_ButtonNormal")
+theme_override_styles/hover = SubResource("StyleBox_ButtonFocus")
+theme_override_styles/pressed = SubResource("StyleBox_ButtonPressed")
+theme_override_styles/focus = SubResource("StyleBox_ButtonFocus")
+text = "Pause / Options"
 
 [node name="ToggleHitboxesButton" type="Button" parent="TrainingFrameMeter/MeterVBox/GamepadMenuBar"]
 layout_mode = 2
-focus_neighbor_left = NodePath("../ResumeButton")
-focus_neighbor_right = NodePath("../ResetTrainingButton")
+focus_mode = 2
+focus_neighbor_left = NodePath("../PauseMenuButton")
+focus_neighbor_top = NodePath(".")
+focus_neighbor_right = NodePath("../ToggleFrameMeterButton")
+focus_neighbor_bottom = NodePath(".")
+theme_override_styles/normal = SubResource("StyleBox_ButtonNormal")
+theme_override_styles/hover = SubResource("StyleBox_ButtonFocus")
+theme_override_styles/pressed = SubResource("StyleBox_ButtonPressed")
+theme_override_styles/focus = SubResource("StyleBox_ButtonFocus")
 text = "Hitboxes: ON"
+
+[node name="ToggleFrameMeterButton" type="Button" parent="TrainingFrameMeter/MeterVBox/GamepadMenuBar"]
+layout_mode = 2
+focus_mode = 2
+focus_neighbor_left = NodePath("../ToggleHitboxesButton")
+focus_neighbor_top = NodePath(".")
+focus_neighbor_right = NodePath("../DummyGuardButton")
+focus_neighbor_bottom = NodePath(".")
+theme_override_styles/normal = SubResource("StyleBox_ButtonNormal")
+theme_override_styles/hover = SubResource("StyleBox_ButtonFocus")
+theme_override_styles/pressed = SubResource("StyleBox_ButtonPressed")
+theme_override_styles/focus = SubResource("StyleBox_ButtonFocus")
+text = "Frame Meter: ON"
+
+[node name="DummyGuardButton" type="Button" parent="TrainingFrameMeter/MeterVBox/GamepadMenuBar"]
+layout_mode = 2
+focus_mode = 2
+focus_neighbor_left = NodePath("../ToggleFrameMeterButton")
+focus_neighbor_top = NodePath(".")
+focus_neighbor_right = NodePath("../ResetTrainingButton")
+focus_neighbor_bottom = NodePath(".")
+theme_override_styles/normal = SubResource("StyleBox_ButtonNormal")
+theme_override_styles/hover = SubResource("StyleBox_ButtonFocus")
+theme_override_styles/pressed = SubResource("StyleBox_ButtonPressed")
+theme_override_styles/focus = SubResource("StyleBox_ButtonFocus")
+text = "Dummy Guard: NONE"
 
 [node name="ResetTrainingButton" type="Button" parent="TrainingFrameMeter/MeterVBox/GamepadMenuBar"]
 layout_mode = 2
-focus_neighbor_left = NodePath("../ToggleHitboxesButton")
-focus_neighbor_right = NodePath("../ResumeButton")
+focus_mode = 2
+focus_neighbor_left = NodePath("../DummyGuardButton")
+focus_neighbor_top = NodePath(".")
+focus_neighbor_right = NodePath("../PauseMenuButton")
+focus_neighbor_bottom = NodePath(".")
+theme_override_styles/normal = SubResource("StyleBox_ButtonNormal")
+theme_override_styles/hover = SubResource("StyleBox_ButtonFocus")
+theme_override_styles/pressed = SubResource("StyleBox_ButtonPressed")
+theme_override_styles/focus = SubResource("StyleBox_ButtonFocus")
 text = "Reset Positions"
+
+[node name="PauseMenuOverlay" type="ColorRect" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.035, 0.055, 0.80)
+
+[node name="PauseMenuCenter" type="CenterContainer" parent="PauseMenuOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="PauseMenuPanel" type="PanelContainer" parent="PauseMenuOverlay/PauseMenuCenter"]
+custom_minimum_size = Vector2(480, 400)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBox_PanelDark")
+
+[node name="PauseVBox" type="VBoxContainer" parent="PauseMenuOverlay/PauseMenuCenter/PauseMenuPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+alignment = 1
+
+[node name="PauseTitleLabel" type="Label" parent="PauseMenuOverlay/PauseMenuCenter/PauseMenuPanel/PauseVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.98, 0.78, 0.30, 1.0)
+theme_override_font_sizes/font_size = 26
+text = "PAUSE / TRAINING OPTIONS"
+horizontal_alignment = 1
+
+[node name="PauseHintLabel" type="Label" parent="PauseMenuOverlay/PauseMenuCenter/PauseMenuPanel/PauseVBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.68, 0.74, 0.82, 0.90)
+theme_override_font_sizes/font_size = 12
+text = "D-PAD / STICK: NAVIGATE  |  ACCEPT: TOGGLE  |  CANCEL: RESUME"
+horizontal_alignment = 1
+
+[node name="ResumeButton" type="Button" parent="PauseMenuOverlay/PauseMenuCenter/PauseMenuPanel/PauseVBox"]
+layout_mode = 2
+focus_mode = 2
+focus_neighbor_left = NodePath(".")
+focus_neighbor_top = NodePath("../PauseQuitButton")
+focus_neighbor_right = NodePath(".")
+focus_neighbor_bottom = NodePath("../PauseToggleHitboxesButton")
+theme_override_styles/normal = SubResource("StyleBox_ButtonNormal")
+theme_override_styles/hover = SubResource("StyleBox_ButtonFocus")
+theme_override_styles/pressed = SubResource("StyleBox_ButtonPressed")
+theme_override_styles/focus = SubResource("StyleBox_ButtonFocus")
+text = "Resume Match"
+
+[node name="PauseToggleHitboxesButton" type="Button" parent="PauseMenuOverlay/PauseMenuCenter/PauseMenuPanel/PauseVBox"]
+layout_mode = 2
+focus_mode = 2
+focus_neighbor_left = NodePath(".")
+focus_neighbor_top = NodePath("../ResumeButton")
+focus_neighbor_right = NodePath(".")
+focus_neighbor_bottom = NodePath("../PauseToggleFrameMeterButton")
+theme_override_styles/normal = SubResource("StyleBox_ButtonNormal")
+theme_override_styles/hover = SubResource("StyleBox_ButtonFocus")
+theme_override_styles/pressed = SubResource("StyleBox_ButtonPressed")
+theme_override_styles/focus = SubResource("StyleBox_ButtonFocus")
+text = "Hitbox Overlay: ON"
+
+[node name="PauseToggleFrameMeterButton" type="Button" parent="PauseMenuOverlay/PauseMenuCenter/PauseMenuPanel/PauseVBox"]
+layout_mode = 2
+focus_mode = 2
+focus_neighbor_left = NodePath(".")
+focus_neighbor_top = NodePath("../PauseToggleHitboxesButton")
+focus_neighbor_right = NodePath(".")
+focus_neighbor_bottom = NodePath("../PauseDummyGuardButton")
+theme_override_styles/normal = SubResource("StyleBox_ButtonNormal")
+theme_override_styles/hover = SubResource("StyleBox_ButtonFocus")
+theme_override_styles/pressed = SubResource("StyleBox_ButtonPressed")
+theme_override_styles/focus = SubResource("StyleBox_ButtonFocus")
+text = "Frame Meter: ON"
+
+[node name="PauseDummyGuardButton" type="Button" parent="PauseMenuOverlay/PauseMenuCenter/PauseMenuPanel/PauseVBox"]
+layout_mode = 2
+focus_mode = 2
+focus_neighbor_left = NodePath(".")
+focus_neighbor_top = NodePath("../PauseToggleFrameMeterButton")
+focus_neighbor_right = NodePath(".")
+focus_neighbor_bottom = NodePath("../PauseResetPositionsButton")
+theme_override_styles/normal = SubResource("StyleBox_ButtonNormal")
+theme_override_styles/hover = SubResource("StyleBox_ButtonFocus")
+theme_override_styles/pressed = SubResource("StyleBox_ButtonPressed")
+theme_override_styles/focus = SubResource("StyleBox_ButtonFocus")
+text = "Dummy Guard: NONE"
+
+[node name="PauseResetPositionsButton" type="Button" parent="PauseMenuOverlay/PauseMenuCenter/PauseMenuPanel/PauseVBox"]
+layout_mode = 2
+focus_mode = 2
+focus_neighbor_left = NodePath(".")
+focus_neighbor_top = NodePath("../PauseDummyGuardButton")
+focus_neighbor_right = NodePath(".")
+focus_neighbor_bottom = NodePath("../PauseQuitButton")
+theme_override_styles/normal = SubResource("StyleBox_ButtonNormal")
+theme_override_styles/hover = SubResource("StyleBox_ButtonFocus")
+theme_override_styles/pressed = SubResource("StyleBox_ButtonPressed")
+theme_override_styles/focus = SubResource("StyleBox_ButtonFocus")
+text = "Reset Positions"
+
+[node name="PauseQuitButton" type="Button" parent="PauseMenuOverlay/PauseMenuCenter/PauseMenuPanel/PauseVBox"]
+layout_mode = 2
+focus_mode = 2
+focus_neighbor_left = NodePath(".")
+focus_neighbor_top = NodePath("../PauseResetPositionsButton")
+focus_neighbor_right = NodePath(".")
+focus_neighbor_bottom = NodePath("../ResumeButton")
+theme_override_styles/normal = SubResource("StyleBox_ButtonNormal")
+theme_override_styles/hover = SubResource("StyleBox_ButtonFocus")
+theme_override_styles/pressed = SubResource("StyleBox_ButtonPressed")
+theme_override_styles/focus = SubResource("StyleBox_ButtonFocus")
+text = "Quit Match"
