@@ -1,4 +1,8 @@
-# Sister Null — Rushdown / Cyber-Assassin (WS3 Starter Definition)
+# Sister Null — Rushdown / Cyber-Assassin (Phase 2 Complete Moveset Definition)
+# Pure Q16.16 fixed-point integer coordinates (1.0 world unit = 65536).
+# Standing body: hurtbox 0.90w x 1.80h (58982 x 117965), pushbox 0.70w x 1.70h (45875 x 111411).
+# Crouching body: hurtbox 0.95w x 1.20h (62259 x 78643), pushbox 0.70w x 1.10h (45875 x 72090).
+# Airborne body:  hurtbox 0.90w x 1.50h (58982 x 98304), pushbox 0.70w x 1.50h (45875 x 98304).
 contract_version: 1
 fighter_id: sister-null
 numeric_id: 2
@@ -10,6 +14,9 @@ back_walk_fixed: 3015
 jump_arc_frames: 42
 asset_manifest_id: "sister-null"
 moves:
+  # =========================================================================
+  # STANDING NORMALS (6-Button Grounded Footsies & Rushdown Pressure)
+  # =========================================================================
   - move_id: 5_lp
     numeric_id: 2001
     display_name: "Monofilament Jab"
@@ -38,7 +45,7 @@ moves:
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["5_lp", "apostasy_rekka_1", "phase_drift"]
+        target_move_ids: ["5_lp", "2_lp", "2_lk", "apostasy_rekka_1", "apostasy_rekka_1_ex", "phase_drift", "phase_drift_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
     hitbox_keyframes:
       - frame: 4
         boxes:
@@ -63,9 +70,1311 @@ moves:
     vfx_anchor: "r_hand_socket"
     sfx_cue: "HitLight"
 
+  - move_id: 5_mp
+    numeric_id: 2002
+    display_name: "Filament Slash"
+    category: NORMAL
+    input_motion: 5_MP
+    hit_height: MID
+    startup_frames: 5
+    active_frames: 4
+    recovery_frames: 10
+    total_frames: 19
+    hitstop_frames: 10
+    blockstop_frames: 9
+    on_hit_adv: 5
+    on_block_adv: 1
+    damage: 580
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 110
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 6
+        end_frame: 9
+        on_hit: true
+        on_block: true
+        on_whiff: false
+        target_move_ids: ["apostasy_rekka_1", "apostasy_rekka_1_ex", "phase_drift", "phase_drift_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+    hitbox_keyframes:
+      - frame: 6
+        boxes:
+          - offset_x: 39322
+            offset_y: 72090
+            width: 58982
+            height: 26214
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 117965
+      - frame: 6
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 65536
+            height: 117965
+          - offset_x: 36045
+            offset_y: 72090
+            width: 45875
+            height: 22938
+      - frame: 10
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 117965
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 0
+            width: 45875
+            height: 111411
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "HitMedium"
+
+  - move_id: 5_hp
+    numeric_id: 2003
+    display_name: "Twin Scissor Cleave"
+    category: NORMAL
+    input_motion: 5_HP
+    hit_height: MID
+    startup_frames: 8
+    active_frames: 4
+    recovery_frames: 17
+    total_frames: 29
+    hitstop_frames: 14
+    blockstop_frames: 12
+    on_hit_adv: 4
+    on_block_adv: -3
+    damage: 840
+    chip_damage: 0
+    hitstun_decay_bps: 1600
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 160
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 9
+        end_frame: 12
+        on_hit: true
+        on_block: true
+        on_whiff: false
+        target_move_ids: ["apostasy_rekka_1", "apostasy_rekka_1_ex", "phase_drift", "phase_drift_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+    hitbox_keyframes:
+      - frame: 9
+        boxes:
+          - offset_x: 39322
+            offset_y: 65536
+            width: 72090
+            height: 32768
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 117965
+      - frame: 9
+        boxes:
+          - offset_x: -26214
+            offset_y: 0
+            width: 65536
+            height: 117965
+          - offset_x: 39322
+            offset_y: 65536
+            width: 52429
+            height: 26214
+      - frame: 13
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 117965
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 0
+            width: 45875
+            height: 111411
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "HitHeavy"
+
+  - move_id: 5_lk
+    numeric_id: 2004
+    display_name: "Pneumatic Snap"
+    category: NORMAL
+    input_motion: 5_LK
+    hit_height: MID
+    startup_frames: 4
+    active_frames: 3
+    recovery_frames: 8
+    total_frames: 15
+    hitstop_frames: 6
+    blockstop_frames: 6
+    on_hit_adv: 3
+    on_block_adv: -2
+    damage: 300
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 55
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 5
+        end_frame: 7
+        on_hit: true
+        on_block: true
+        on_whiff: false
+        target_move_ids: ["apostasy_rekka_1", "apostasy_rekka_1_ex", "phase_drift", "phase_drift_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+    hitbox_keyframes:
+      - frame: 5
+        boxes:
+          - offset_x: 36045
+            offset_y: 26214
+            width: 52429
+            height: 26214
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 117965
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 0
+            width: 45875
+            height: 111411
+    vfx_anchor: "root_motion"
+    sfx_cue: "HitLight"
+
+  - move_id: 5_mk
+    numeric_id: 2005
+    display_name: "Servo Mid-Step Kick"
+    category: NORMAL
+    input_motion: 5_MK
+    hit_height: MID
+    startup_frames: 7
+    active_frames: 4
+    recovery_frames: 15
+    total_frames: 26
+    hitstop_frames: 10
+    blockstop_frames: 9
+    on_hit_adv: 3
+    on_block_adv: -3
+    damage: 660
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 120
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 8
+        boxes:
+          - offset_x: 39322
+            offset_y: 45875
+            width: 78643
+            height: 26214
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 117965
+      - frame: 8
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 117965
+          - offset_x: 29491
+            offset_y: 42598
+            width: 68813
+            height: 26214
+      - frame: 12
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 117965
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 0
+            width: 45875
+            height: 111411
+    vfx_anchor: "root_motion"
+    sfx_cue: "HitMedium"
+
+  - move_id: 5_hk
+    numeric_id: 2006
+    display_name: "High-Arc Heel Whip"
+    category: NORMAL
+    input_motion: 5_HK
+    hit_height: HIGH
+    startup_frames: 10
+    active_frames: 4
+    recovery_frames: 19
+    total_frames: 33
+    hitstop_frames: 14
+    blockstop_frames: 12
+    on_hit_adv: 5
+    on_block_adv: -2
+    damage: 880
+    chip_damage: 0
+    hitstun_decay_bps: 1600
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 165
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 11
+        boxes:
+          - offset_x: 39322
+            offset_y: 72090
+            width: 85197
+            height: 32768
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 117965
+      - frame: 11
+        boxes:
+          - offset_x: -26214
+            offset_y: 0
+            width: 58982
+            height: 117965
+          - offset_x: 32768
+            offset_y: 65536
+            width: 68813
+            height: 32768
+      - frame: 15
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 117965
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 0
+            width: 45875
+            height: 111411
+    vfx_anchor: "root_motion"
+    sfx_cue: "HitHeavy"
+
+  # =========================================================================
+  # CROUCHING NORMALS (6-Button Low Pokes, Confirms & Anti-Air Control)
+  # =========================================================================
+  - move_id: 2_lp
+    numeric_id: 2007
+    display_name: "Low Filament Sting"
+    category: NORMAL
+    input_motion: 2_LP
+    hit_height: MID
+    startup_frames: 3
+    active_frames: 3
+    recovery_frames: 7
+    total_frames: 13
+    hitstop_frames: 6
+    blockstop_frames: 6
+    on_hit_adv: 4
+    on_block_adv: -1
+    damage: 260
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 50
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 4
+        end_frame: 6
+        on_hit: true
+        on_block: true
+        on_whiff: false
+        target_move_ids: ["5_lp", "2_lp", "2_lk", "apostasy_rekka_1", "apostasy_rekka_1_ex", "phase_drift", "phase_drift_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+    hitbox_keyframes:
+      - frame: 4
+        boxes:
+          - offset_x: 32768
+            offset_y: 45875
+            width: 45875
+            height: 19661
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 62259
+            height: 78643
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 0
+            width: 45875
+            height: 72090
+    vfx_anchor: "l_hand_socket"
+    sfx_cue: "HitLight"
+
+  - move_id: 2_mp
+    numeric_id: 2008
+    display_name: "Crouching Blade Check"
+    category: NORMAL
+    input_motion: 2_MP
+    hit_height: MID
+    startup_frames: 5
+    active_frames: 4
+    recovery_frames: 12
+    total_frames: 21
+    hitstop_frames: 10
+    blockstop_frames: 9
+    on_hit_adv: 5
+    on_block_adv: 0
+    damage: 560
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 105
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 6
+        end_frame: 9
+        on_hit: true
+        on_block: true
+        on_whiff: false
+        target_move_ids: ["apostasy_rekka_1", "apostasy_rekka_1_ex", "phase_drift", "phase_drift_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+    hitbox_keyframes:
+      - frame: 6
+        boxes:
+          - offset_x: 39322
+            offset_y: 39322
+            width: 62259
+            height: 26214
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 62259
+            height: 78643
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 0
+            width: 45875
+            height: 72090
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "HitMedium"
+
+  - move_id: 2_hp
+    numeric_id: 2009
+    display_name: "Anti-Air Razor Arc"
+    category: NORMAL
+    input_motion: 2_HP
+    hit_height: MID
+    startup_frames: 7
+    active_frames: 5
+    recovery_frames: 20
+    total_frames: 32
+    hitstop_frames: 13
+    blockstop_frames: 11
+    on_hit_adv: 2
+    on_block_adv: -8
+    damage: 800
+    chip_damage: 0
+    hitstun_decay_bps: 1600
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 150
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 8
+        end_frame: 10
+        on_hit: true
+        on_block: true
+        on_whiff: false
+        target_move_ids: ["apostasy_rekka_1", "apostasy_rekka_1_ex", "phase_drift", "phase_drift_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+    hitbox_keyframes:
+      - frame: 8
+        boxes:
+          - offset_x: 19661
+            offset_y: 72090
+            width: 52429
+            height: 78643
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 62259
+            height: 78643
+      - frame: 8
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 98304
+      - frame: 13
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 62259
+            height: 91750
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 0
+            width: 45875
+            height: 85197
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "HitHeavy"
+
+  - move_id: 2_lk
+    numeric_id: 2010
+    display_name: "Crouching Heel Tap"
+    category: NORMAL
+    input_motion: 2_LK
+    hit_height: LOW
+    startup_frames: 4
+    active_frames: 3
+    recovery_frames: 7
+    total_frames: 14
+    hitstop_frames: 6
+    blockstop_frames: 6
+    on_hit_adv: 3
+    on_block_adv: -2
+    damage: 240
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 45
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 5
+        end_frame: 7
+        on_hit: true
+        on_block: true
+        on_whiff: false
+        target_move_ids: ["2_lp", "5_lp"]
+    hitbox_keyframes:
+      - frame: 5
+        boxes:
+          - offset_x: 32768
+            offset_y: 0
+            width: 52429
+            height: 19661
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 62259
+            height: 78643
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 0
+            width: 45875
+            height: 72090
+    vfx_anchor: "root_motion"
+    sfx_cue: "HitLight"
+
+  - move_id: 2_mk
+    numeric_id: 2011
+    display_name: "Low Pneumatic Slide-Poke"
+    category: NORMAL
+    input_motion: 2_MK
+    hit_height: LOW
+    startup_frames: 6
+    active_frames: 3
+    recovery_frames: 17
+    total_frames: 26
+    hitstop_frames: 10
+    blockstop_frames: 9
+    on_hit_adv: 2
+    on_block_adv: -5
+    damage: 550
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 105
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 7
+        end_frame: 9
+        on_hit: true
+        on_block: true
+        on_whiff: false
+        target_move_ids: ["apostasy_rekka_1", "apostasy_rekka_1_ex", "phase_drift", "phase_drift_ex", "surge_dash_cancel", "penance_l1_redline_protocol", "penance_l2_augment_override", "penance_l3_execution_rite"]
+    hitbox_keyframes:
+      - frame: 7
+        boxes:
+          - offset_x: 36045
+            offset_y: 0
+            width: 78643
+            height: 22938
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 62259
+            height: 78643
+      - frame: 7
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 62259
+            height: 78643
+          - offset_x: 32768
+            offset_y: 0
+            width: 65536
+            height: 22938
+      - frame: 10
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 62259
+            height: 78643
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 0
+            width: 45875
+            height: 72090
+    vfx_anchor: "root_motion"
+    sfx_cue: "HitMedium"
+
+  - move_id: 2_hk
+    numeric_id: 2012
+    display_name: "Monofilament Sweep"
+    category: NORMAL
+    input_motion: 2_HK
+    hit_height: LOW
+    startup_frames: 8
+    active_frames: 4
+    recovery_frames: 23
+    total_frames: 35
+    hitstop_frames: 14
+    blockstop_frames: 12
+    on_hit_adv: 26
+    on_block_adv: -12
+    damage: 780
+    chip_damage: 0
+    hitstun_decay_bps: 1800
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 145
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 9
+        boxes:
+          - offset_x: 36045
+            offset_y: 0
+            width: 91750
+            height: 22938
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 62259
+            height: 78643
+      - frame: 9
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 62259
+            height: 65536
+          - offset_x: 32768
+            offset_y: 0
+            width: 78643
+            height: 22938
+      - frame: 13
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 62259
+            height: 78643
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 0
+            width: 45875
+            height: 72090
+    vfx_anchor: "root_motion"
+    sfx_cue: "HitHeavy"
+
+  # =========================================================================
+  # AIR / JUMPING NORMALS (6-Button Jump-Ins, Cross-Ups & Air-to-Air)
+  # =========================================================================
+  - move_id: j_lp
+    numeric_id: 2013
+    display_name: "Air Filament Jab"
+    category: NORMAL
+    input_motion: J_LP
+    hit_height: HIGH
+    startup_frames: 3
+    active_frames: 8
+    recovery_frames: 10
+    total_frames: 21
+    hitstop_frames: 6
+    blockstop_frames: 6
+    on_hit_adv: 5
+    on_block_adv: 1
+    damage: 290
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 55
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 4
+        end_frame: 10
+        on_hit: true
+        on_block: true
+        on_whiff: false
+        target_move_ids: ["synapse_shredder", "synapse_shredder_ex"]
+    hitbox_keyframes:
+      - frame: 4
+        boxes:
+          - offset_x: 22938
+            offset_y: 36045
+            width: 45875
+            height: 32768
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 13107
+            width: 58982
+            height: 98304
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 13107
+            width: 45875
+            height: 98304
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "HitLight"
+
+  - move_id: j_mp
+    numeric_id: 2014
+    display_name: "Air-to-Air Twin Slash"
+    category: NORMAL
+    input_motion: J_MP
+    hit_height: HIGH
+    startup_frames: 5
+    active_frames: 6
+    recovery_frames: 13
+    total_frames: 24
+    hitstop_frames: 10
+    blockstop_frames: 9
+    on_hit_adv: 10
+    on_block_adv: 3
+    damage: 580
+    chip_damage: 0
+    hitstun_decay_bps: 1600
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 105
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 6
+        end_frame: 11
+        on_hit: true
+        on_block: true
+        on_whiff: false
+        target_move_ids: ["synapse_shredder", "synapse_shredder_ex"]
+    hitbox_keyframes:
+      - frame: 6
+        boxes:
+          - offset_x: 29491
+            offset_y: 45875
+            width: 58982
+            height: 45875
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 13107
+            width: 58982
+            height: 98304
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 13107
+            width: 45875
+            height: 98304
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "HitMedium"
+
+  - move_id: j_hp
+    numeric_id: 2015
+    display_name: "Air Guillotine Blades"
+    category: NORMAL
+    input_motion: J_HP
+    hit_height: HIGH
+    startup_frames: 7
+    active_frames: 6
+    recovery_frames: 15
+    total_frames: 28
+    hitstop_frames: 13
+    blockstop_frames: 11
+    on_hit_adv: 9
+    on_block_adv: 5
+    damage: 820
+    chip_damage: 0
+    hitstun_decay_bps: 1600
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 150
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 8
+        boxes:
+          - offset_x: 29491
+            offset_y: 16384
+            width: 62259
+            height: 52429
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 13107
+            width: 58982
+            height: 98304
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 13107
+            width: 45875
+            height: 98304
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "HitHeavy"
+
+  - move_id: j_lk
+    numeric_id: 2016
+    display_name: "Cross-Up Pneumatic Knee"
+    category: NORMAL
+    input_motion: J_LK
+    hit_height: HIGH
+    startup_frames: 4
+    active_frames: 10
+    recovery_frames: 10
+    total_frames: 24
+    hitstop_frames: 6
+    blockstop_frames: 6
+    on_hit_adv: 6
+    on_block_adv: 2
+    damage: 310
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 60
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 5
+        boxes:
+          - offset_x: -19661
+            offset_y: 13107
+            width: 62259
+            height: 39322
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 13107
+            width: 58982
+            height: 98304
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 13107
+            width: 45875
+            height: 98304
+    vfx_anchor: "root_motion"
+    sfx_cue: "HitLight"
+
+  - move_id: j_mk
+    numeric_id: 2017
+    display_name: "Cross-Up Razor Heel"
+    category: NORMAL
+    input_motion: J_MK
+    hit_height: HIGH
+    startup_frames: 6
+    active_frames: 8
+    recovery_frames: 12
+    total_frames: 26
+    hitstop_frames: 10
+    blockstop_frames: 9
+    on_hit_adv: 8
+    on_block_adv: 4
+    damage: 580
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 105
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 7
+        boxes:
+          - offset_x: -26214
+            offset_y: 13107
+            width: 75366
+            height: 42598
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 13107
+            width: 58982
+            height: 98304
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 13107
+            width: 45875
+            height: 98304
+    vfx_anchor: "root_motion"
+    sfx_cue: "HitMedium"
+
+  - move_id: j_hk
+    numeric_id: 2018
+    display_name: "Descending Blade Kick"
+    category: NORMAL
+    input_motion: J_HK
+    hit_height: HIGH
+    startup_frames: 8
+    active_frames: 6
+    recovery_frames: 15
+    total_frames: 29
+    hitstop_frames: 13
+    blockstop_frames: 11
+    on_hit_adv: 10
+    on_block_adv: 6
+    damage: 860
+    chip_damage: 0
+    hitstun_decay_bps: 1600
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 160
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 9
+        boxes:
+          - offset_x: 22938
+            offset_y: 6554
+            width: 75366
+            height: 49152
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 13107
+            width: 58982
+            height: 98304
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 13107
+            width: 45875
+            height: 98304
+    vfx_anchor: "root_motion"
+    sfx_cue: "HitHeavy"
+
+  # =========================================================================
+  # UNIVERSAL MACROS & SYSTEM ACTIONS
+  # =========================================================================
+  - move_id: universal_throw
+    numeric_id: 2040
+    display_name: "Excommunication Flip"
+    category: THROW
+    input_motion: THROW
+    hit_height: THROW
+    startup_frames: 5
+    active_frames: 3
+    recovery_frames: 23
+    total_frames: 31
+    hitstop_frames: 10
+    blockstop_frames: 0
+    on_hit_adv: 22
+    on_block_adv: 0
+    damage: 1200
+    chip_damage: 0
+    hitstun_decay_bps: 2000
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 150
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 6
+        boxes:
+          - offset_x: 22938
+            offset_y: 39322
+            width: 39322
+            height: 52429
+            ground_only: true
+            air_only: false
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 117965
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 0
+            width: 45875
+            height: 111411
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "ThrowConnect"
+
+  # Reactive 9-frame Throw Tech window break state (triggered by LP+LK on incoming throw)
+  - move_id: throw_tech
+    numeric_id: 2041
+    display_name: "Throw Tech"
+    category: UNIVERSAL_MACRO
+    input_motion: NONE
+    hit_height: NONE
+    startup_frames: 1
+    active_frames: 9
+    recovery_frames: 14
+    total_frames: 24
+    hitstop_frames: 8
+    blockstop_frames: 0
+    on_hit_adv: 0
+    on_block_adv: 0
+    damage: 0
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 50
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes: []
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 117965
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 0
+            width: 45875
+            height: 111411
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "ThrowTech"
+
+  # Kinetic Guard (Hold MP+MK): drains 0.5 Overclock cells/sec (500 milli-cells/sec), negates chip
+  - move_id: kinetic_guard
+    numeric_id: 2042
+    display_name: "Kinetic Guard"
+    category: UNIVERSAL_MACRO
+    input_motion: KINETIC_GUARD
+    hit_height: NONE
+    startup_frames: 1
+    active_frames: 12
+    recovery_frames: 24
+    total_frames: 37
+    hitstop_frames: 0
+    blockstop_frames: 8
+    on_hit_adv: 0
+    on_block_adv: 0
+    damage: 0
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    overclock_drain_per_sec_millicells: 500
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 40
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes: []
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 117965
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 0
+            width: 45875
+            height: 111411
+    vfx_anchor: "head_socket"
+    sfx_cue: "KineticGuardHum"
+
+  # Perfect Deflect (MP+MK 2f window): 11f screen freeze, restores 1.5 Overclock cells (1500 milli-cells)
+  - move_id: perfect_deflect
+    numeric_id: 2043
+    display_name: "Perfect Deflect"
+    category: UNIVERSAL_MACRO
+    input_motion: PERFECT_DEFLECT
+    hit_height: NONE
+    startup_frames: 1
+    active_frames: 2
+    recovery_frames: 12
+    total_frames: 15
+    hitstop_frames: 11
+    blockstop_frames: 11
+    on_hit_adv: 14
+    on_block_adv: 14
+    damage: 0
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    overclock_gain_millicells: 1500
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 120
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes: []
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 117965
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 0
+            width: 45875
+            height: 111411
+    vfx_anchor: "head_socket"
+    sfx_cue: "PerfectDeflectClang"
+
+  # Surge Dash (Raw, 66 in Neutral): 1 Overclock cell (1000 milli-cells), +4f on outgoing normals
+  - move_id: surge_dash_raw
+    numeric_id: 2044
+    display_name: "Surge Dash (Raw)"
+    category: UNIVERSAL_MACRO
+    input_motion: SURGE_DASH_RAW
+    hit_height: NONE
+    startup_frames: 1
+    active_frames: 11
+    recovery_frames: 6
+    total_frames: 18
+    hitstop_frames: 0
+    blockstop_frames: 0
+    on_hit_adv: 4
+    on_block_adv: 4
+    damage: 0
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 1000
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 0
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 5
+        end_frame: 12
+        on_hit: true
+        on_block: true
+        on_whiff: true
+        target_move_ids: ["5_lp", "5_mp", "5_hp", "2_lp", "2_mp", "2_lk", "2_mk", "universal_throw", "apostasy_rekka_1", "phase_drift", "penance_l1_redline_protocol", "penance_l3_execution_rite"]
+    hitbox_keyframes: []
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 111411
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 0
+            width: 45875
+            height: 104858
+    vfx_anchor: "root_motion"
+    sfx_cue: "SurgeDashBurst"
+
+  # Surge Dash (Cancel, 66 out of Normal): 3 Overclock cells (3000 milli-cells), combo & pressure extension
+  - move_id: surge_dash_cancel
+    numeric_id: 2045
+    display_name: "Surge Dash (Cancel)"
+    category: UNIVERSAL_MACRO
+    input_motion: SURGE_DASH_CANCEL
+    hit_height: NONE
+    startup_frames: 1
+    active_frames: 9
+    recovery_frames: 6
+    total_frames: 16
+    hitstop_frames: 0
+    blockstop_frames: 0
+    on_hit_adv: 4
+    on_block_adv: 4
+    damage: 0
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 3000
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 0
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 4
+        end_frame: 10
+        on_hit: true
+        on_block: true
+        on_whiff: true
+        target_move_ids: ["5_lp", "5_mp", "5_hp", "2_lp", "2_mp", "2_lk", "2_mk", "universal_throw", "apostasy_rekka_1", "phase_drift", "penance_l1_redline_protocol", "penance_l3_execution_rite"]
+    hitbox_keyframes: []
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 111411
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 0
+            width: 45875
+            height: 104858
+    vfx_anchor: "root_motion"
+    sfx_cue: "SurgeDashBurst"
+
+  # Breach Impact (HP+HK): 26f startup, 1 Overclock cell, 2 hits of armor, crumple / corner wall-splat
+  - move_id: breach_impact
+    numeric_id: 2046
+    display_name: "Breach Impact"
+    category: UNIVERSAL_MACRO
+    input_motion: BREACH_IMPACT
+    hit_height: MID
+    startup_frames: 26
+    active_frames: 4
+    recovery_frames: 22
+    total_frames: 52
+    hitstop_frames: 22
+    blockstop_frames: 14
+    on_hit_adv: 32
+    on_block_adv: -3
+    damage: 900
+    chip_damage: 0
+    hitstun_decay_bps: 1800
+    overclock_cost_millicells: 1000
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 180
+    armor_hits: 2
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 27
+        boxes:
+          - offset_x: 36045
+            offset_y: 45875
+            width: 68813
+            height: 52429
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 117965
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 0
+            width: 45875
+            height: 111411
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "BreachImpactConnect"
+
+  # =========================================================================
+  # SPECIALS & OVERCLOCK (EX) SPECIALS
+  # =========================================================================
+
+  # --- 3-Stage Apostasy Rekka (236P -> 236P [Low] / 236K [Overhead] -> 236P [Knockdown Retreat]) ---
   - move_id: apostasy_rekka_1
     numeric_id: 2020
-    display_name: "Apostasy Rekka (Stage 1)"
+    display_name: "Apostasy Rekka (Stage 1: Sever)"
     category: SPECIAL
     input_motion: 236_P
     hit_height: MID
@@ -87,11 +1396,11 @@ moves:
     invulnerable_windows: []
     cancel_windows:
       - start_frame: 11
-        end_frame: 18
+        end_frame: 20
         on_hit: true
         on_block: true
         on_whiff: false
-        target_move_ids: ["apostasy_rekka_1"]
+        target_move_ids: ["apostasy_rekka_2_low", "apostasy_rekka_2_overhead", "apostasy_rekka_2_ex", "penance_l3_execution_rite"]
     hitbox_keyframes:
       - frame: 11
         boxes:
@@ -116,6 +1425,361 @@ moves:
     vfx_anchor: "l_hand_socket"
     sfx_cue: "HitMedium"
 
+  # Overclock Apostasy Rekka Stage 1 (236+2P): 2 Overclock cells, +1 on block for Meltdown pressure
+  - move_id: apostasy_rekka_1_ex
+    numeric_id: 2023
+    display_name: "Overclock Apostasy Rekka (Stage 1)"
+    category: OVERCLOCK_SPECIAL
+    input_motion: 236_2P
+    hit_height: MID
+    startup_frames: 8
+    active_frames: 4
+    recovery_frames: 15
+    total_frames: 27
+    hitstop_frames: 12
+    blockstop_frames: 11
+    on_hit_adv: 7
+    on_block_adv: 1
+    damage: 720
+    chip_damage: 140
+    hitstun_decay_bps: 1600
+    overclock_cost_millicells: 2000
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 100
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 9
+        end_frame: 17
+        on_hit: true
+        on_block: true
+        on_whiff: false
+        target_move_ids: ["apostasy_rekka_2_low", "apostasy_rekka_2_overhead", "apostasy_rekka_2_ex", "apostasy_rekka_3_ex", "penance_l2_augment_override", "penance_l3_execution_rite"]
+    hitbox_keyframes:
+      - frame: 9
+        boxes:
+          - offset_x: 39322
+            offset_y: 62259
+            width: 72090
+            height: 36045
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 117965
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 0
+            width: 45875
+            height: 111411
+    vfx_anchor: "l_hand_socket"
+    sfx_cue: "HitHeavy"
+
+  # Apostasy Rekka Stage 2 — Low Branch (236P follow-up): low monofilament tendon slice
+  - move_id: apostasy_rekka_2_low
+    numeric_id: 2024
+    display_name: "Apostasy Rekka (Stage 2: Low Tendon Slice)"
+    category: SPECIAL
+    input_motion: 236_P
+    hit_height: LOW
+    startup_frames: 9
+    active_frames: 4
+    recovery_frames: 19
+    total_frames: 32
+    hitstop_frames: 10
+    blockstop_frames: 10
+    on_hit_adv: 4
+    on_block_adv: -6
+    damage: 520
+    chip_damage: 90
+    hitstun_decay_bps: 1600
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 95
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 10
+        end_frame: 18
+        on_hit: true
+        on_block: true
+        on_whiff: false
+        target_move_ids: ["apostasy_rekka_3", "apostasy_rekka_3_ex", "penance_l3_execution_rite"]
+    hitbox_keyframes:
+      - frame: 10
+        boxes:
+          - offset_x: 39322
+            offset_y: 0
+            width: 72090
+            height: 26214
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 62259
+            height: 78643
+      - frame: 14
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 117965
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 0
+            width: 45875
+            height: 78643
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "HitMedium"
+
+  # Apostasy Rekka Stage 2 — Overhead Branch (236K follow-up): downward overhead monofilament chop
+  - move_id: apostasy_rekka_2_overhead
+    numeric_id: 2025
+    display_name: "Apostasy Rekka (Stage 2: Overhead Choir Chop)"
+    category: SPECIAL
+    input_motion: 236_K
+    hit_height: HIGH
+    startup_frames: 18
+    active_frames: 4
+    recovery_frames: 18
+    total_frames: 40
+    hitstop_frames: 12
+    blockstop_frames: 11
+    on_hit_adv: 5
+    on_block_adv: -5
+    damage: 600
+    chip_damage: 100
+    hitstun_decay_bps: 1600
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 105
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 19
+        end_frame: 25
+        on_hit: true
+        on_block: true
+        on_whiff: false
+        target_move_ids: ["apostasy_rekka_3", "apostasy_rekka_3_ex", "penance_l3_execution_rite"]
+    hitbox_keyframes:
+      - frame: 19
+        boxes:
+          - offset_x: 32768
+            offset_y: 52429
+            width: 68813
+            height: 52429
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 124518
+      - frame: 23
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 117965
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 0
+            width: 45875
+            height: 111411
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "HitMedium"
+
+  # Overclock Apostasy Rekka Stage 2 — EX Overhead Cross-Cut (236+2K): faster 15f overhead, safer -2 on block
+  - move_id: apostasy_rekka_2_ex
+    numeric_id: 2026
+    display_name: "Overclock Apostasy Rekka (Stage 2: Twin Cross-Cut)"
+    category: OVERCLOCK_SPECIAL
+    input_motion: 236_2K
+    hit_height: HIGH
+    startup_frames: 15
+    active_frames: 5
+    recovery_frames: 16
+    total_frames: 36
+    hitstop_frames: 13
+    blockstop_frames: 12
+    on_hit_adv: 8
+    on_block_adv: -2
+    damage: 780
+    chip_damage: 160
+    hitstun_decay_bps: 1800
+    overclock_cost_millicells: 2000
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 95
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 16
+        end_frame: 22
+        on_hit: true
+        on_block: true
+        on_whiff: false
+        target_move_ids: ["apostasy_rekka_3", "apostasy_rekka_3_ex", "penance_l2_augment_override", "penance_l3_execution_rite"]
+    hitbox_keyframes:
+      - frame: 16
+        boxes:
+          - offset_x: 36045
+            offset_y: 45875
+            width: 75366
+            height: 55706
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 124518
+      - frame: 21
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 117965
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 0
+            width: 45875
+            height: 111411
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "HitHeavy"
+
+  # Apostasy Rekka Stage 3 — Knockdown Retreat Finisher (236P follow-up)
+  - move_id: apostasy_rekka_3
+    numeric_id: 2027
+    display_name: "Apostasy Rekka (Stage 3: Excommunicate Retreat)"
+    category: SPECIAL
+    input_motion: 236_P
+    hit_height: MID
+    startup_frames: 12
+    active_frames: 4
+    recovery_frames: 24
+    total_frames: 40
+    hitstop_frames: 14
+    blockstop_frames: 12
+    on_hit_adv: 26
+    on_block_adv: -10
+    damage: 720
+    chip_damage: 120
+    hitstun_decay_bps: 1800
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 120
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 13
+        end_frame: 16
+        on_hit: true
+        on_block: false
+        on_whiff: false
+        target_move_ids: ["penance_l3_execution_rite"]
+    hitbox_keyframes:
+      - frame: 13
+        boxes:
+          - offset_x: 39322
+            offset_y: 52429
+            width: 78643
+            height: 45875
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 117965
+      - frame: 17
+        boxes:
+          - offset_x: -36045
+            offset_y: 6554
+            width: 58982
+            height: 104858
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 0
+            width: 45875
+            height: 111411
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "HitHeavy"
+
+  # Overclock Apostasy Rekka Stage 3 — EX Knockdown Vault (236+2P): hard knockdown & safer retreat
+  - move_id: apostasy_rekka_3_ex
+    numeric_id: 2028
+    display_name: "Overclock Apostasy Rekka (Stage 3: Severance Vault)"
+    category: OVERCLOCK_SPECIAL
+    input_motion: 236_2P
+    hit_height: MID
+    startup_frames: 10
+    active_frames: 5
+    recovery_frames: 20
+    total_frames: 35
+    hitstop_frames: 16
+    blockstop_frames: 13
+    on_hit_adv: 32
+    on_block_adv: -4
+    damage: 960
+    chip_damage: 180
+    hitstun_decay_bps: 2000
+    overclock_cost_millicells: 2000
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 100
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 11
+        end_frame: 15
+        on_hit: true
+        on_block: false
+        on_whiff: false
+        target_move_ids: ["penance_l3_execution_rite"]
+    hitbox_keyframes:
+      - frame: 11
+        boxes:
+          - offset_x: 39322
+            offset_y: 49152
+            width: 85197
+            height: 52429
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 117965
+      - frame: 16
+        boxes:
+          - offset_x: -36045
+            offset_y: 13107
+            width: 58982
+            height: 98304
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 0
+            width: 45875
+            height: 111411
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "HitHeavy"
+
+  # --- Phase Drift (214K / EX 214+2K): Collision-phasing feint dash for strike-throw mixups ---
   - move_id: phase_drift
     numeric_id: 2021
     display_name: "Phase Drift"
@@ -157,6 +1821,55 @@ moves:
     vfx_anchor: "root_motion"
     sfx_cue: "SurgeDashBurst"
 
+  # Overclock Phase Drift (214+2K): 2 Overclock cells, faster 4f startup, PROJECTILE & THROW invuln frames 3..14
+  - move_id: phase_drift_ex
+    numeric_id: 2029
+    display_name: "Overclock Phase Drift"
+    category: OVERCLOCK_SPECIAL
+    input_motion: 214_2K
+    hit_height: NONE
+    startup_frames: 4
+    active_frames: 10
+    recovery_frames: 6
+    total_frames: 20
+    hitstop_frames: 0
+    blockstop_frames: 0
+    on_hit_adv: 0
+    on_block_adv: 0
+    damage: 0
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 2000
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 50
+    armor_hits: 0
+    invulnerable_windows:
+      - start_frame: 3
+        end_frame: 14
+        kind: PROJECTILE
+      - start_frame: 3
+        end_frame: 14
+        kind: THROW
+    cancel_windows: []
+    hitbox_keyframes: []
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 98304
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -13107
+            offset_y: 0
+            width: 26214
+            height: 98304
+    vfx_anchor: "root_motion"
+    sfx_cue: "SurgeDashBurst"
+
+  # --- Air Synapse Shredder (AIR_214_P / EX AIR_214_2P): 45-degree descending dive-cutter ---
   - move_id: synapse_shredder
     numeric_id: 2022
     display_name: "Synapse Shredder"
@@ -203,3 +1916,220 @@ moves:
             height: 98304
     vfx_anchor: "r_hand_socket"
     sfx_cue: "HitMedium"
+
+  # Overclock Synapse Shredder (Air 214+2P): 2 Overclock cells, faster 8f startup, +2 on block, +14 combo-linkable on hit
+  - move_id: synapse_shredder_ex
+    numeric_id: 2030
+    display_name: "Overclock Synapse Shredder"
+    category: OVERCLOCK_SPECIAL
+    input_motion: AIR_214_2P
+    hit_height: HIGH
+    startup_frames: 8
+    active_frames: 14
+    recovery_frames: 12
+    total_frames: 34
+    hitstop_frames: 14
+    blockstop_frames: 12
+    on_hit_adv: 14
+    on_block_adv: 2
+    damage: 1050
+    chip_damage: 160
+    hitstun_decay_bps: 1800
+    overclock_cost_millicells: 2000
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 110
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 9
+        boxes:
+          - offset_x: 26214
+            offset_y: 6554
+            width: 65536
+            height: 52429
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 13107
+            width: 58982
+            height: 98304
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 13107
+            width: 45875
+            height: 98304
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "HitHeavy"
+
+  # =========================================================================
+  # PENANCE SUPERS (Level 1, Level 2, Level 3 Execution Rite)
+  # =========================================================================
+
+  # Level 1 Penance Super (1000 milli-stocks): 5f invincible monofilament reversal (~2,000 base dmg)
+  - move_id: penance_l1_redline_protocol
+    numeric_id: 2051
+    display_name: "Redline Protocol: Monofilament Surge"
+    category: SUPER_L1
+    input_motion: 236236_P
+    hit_height: MID
+    startup_frames: 5
+    active_frames: 8
+    recovery_frames: 31
+    total_frames: 44
+    hitstop_frames: 19
+    blockstop_frames: 15
+    on_hit_adv: 28
+    on_block_adv: -22
+    damage: 1950
+    chip_damage: 300
+    hitstun_decay_bps: 2200
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 1000
+    penance_gain_millistocks: 0
+    armor_hits: 0
+    invulnerable_windows:
+      - start_frame: 1
+        end_frame: 8
+        kind: FULL
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 6
+        boxes:
+          - offset_x: 26214
+            offset_y: 45875
+            width: 98304
+            height: 65536
+    hurtbox_keyframes:
+      - frame: 9
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 117965
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 0
+            width: 45875
+            height: 111411
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "SuperActivateL1"
+
+  # Level 2 Penance Super (2000 milli-stocks): Multi-hit high-velocity monofilament flurry (~2,800 base dmg)
+  - move_id: penance_l2_augment_override
+    numeric_id: 2052
+    display_name: "Augment Override: Choir of Wires"
+    category: SUPER_L2
+    input_motion: 214214_P
+    hit_height: MID
+    startup_frames: 7
+    active_frames: 15
+    recovery_frames: 33
+    total_frames: 55
+    hitstop_frames: 22
+    blockstop_frames: 16
+    on_hit_adv: 32
+    on_block_adv: -26
+    damage: 2750
+    chip_damage: 420
+    hitstun_decay_bps: 2400
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 2000
+    penance_gain_millistocks: 0
+    armor_hits: 0
+    invulnerable_windows:
+      - start_frame: 1
+        end_frame: 9
+        kind: STRIKE
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 8
+        boxes:
+          - offset_x: 26214
+            offset_y: 39322
+            width: 85197
+            height: 65536
+      - frame: 13
+        boxes:
+          - offset_x: 39322
+            offset_y: 45875
+            width: 104858
+            height: 72090
+      - frame: 18
+        boxes:
+          - offset_x: 32768
+            offset_y: 45875
+            width: 117965
+            height: 78643
+    hurtbox_keyframes:
+      - frame: 10
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 117965
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 0
+            width: 45875
+            height: 111411
+    vfx_anchor: "l_hand_socket"
+    sfx_cue: "SuperActivateL2"
+
+  # Level 3 Penance Super (3000 milli-stocks): Cinematic Execution Rite (4000 base dmg, 4500 Critical Rite <25% HP)
+  - move_id: penance_l3_execution_rite
+    numeric_id: 2053
+    display_name: "Execution Rite: Litany of Severance"
+    category: SUPER_L3
+    input_motion: 236236_K
+    hit_height: MID
+    startup_frames: 7
+    active_frames: 10
+    recovery_frames: 43
+    total_frames: 60
+    hitstop_frames: 26
+    blockstop_frames: 18
+    on_hit_adv: 42
+    on_block_adv: -34
+    damage: 4000
+    chip_damage: 600
+    hitstun_decay_bps: 2500
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 3000
+    penance_gain_millistocks: 0
+    armor_hits: 0
+    invulnerable_windows:
+      - start_frame: 1
+        end_frame: 11
+        kind: FULL
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 8
+        boxes:
+          - offset_x: 26214
+            offset_y: 26214
+            width: 124518
+            height: 91750
+    hurtbox_keyframes:
+      - frame: 12
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 117965
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 0
+            width: 45875
+            height: 111411
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "SuperActivateL3"
