@@ -13,6 +13,7 @@ signal reset_positions_requested()
 signal quit_match_requested()
 
 const MOCK_REL_PATH := "../../contracts/mocks/sample_frame_snapshot.json"
+const FrameMeterStripScript = preload("res://scripts/frame_meter_strip.gd")
 
 # Frozen Phase 0 contract constants (/contracts/penance-contracts/src/lib.rs)
 const CONTRACT_VERSION := 1
@@ -84,6 +85,13 @@ const UNIVERSAL_ACTION_NAMES := {
 	14: "BREACH_IMPACT",
 	15: "THROW",
 	16: "SYSTEM_LOCKOUT",
+	17: "DASH_FORWARD",
+	18: "DASH_BACK",
+	19: "LANDING",
+	20: "THROW_HOLD",
+	21: "THROWN",
+	22: "THROW_TECH",
+	23: "KO",
 }
 
 const DUMMY_GUARD_MODES := [
@@ -175,7 +183,7 @@ const CALLOUT_DURATION_SECONDS := 1.6
 @onready var frame_adv_label: Label = $TrainingFrameMeter/MeterVBox/MeterHeaderRow/FrameAdvantageLabel
 @onready var p2_adv_badge: Label = $TrainingFrameMeter/MeterVBox/MeterHeaderRow/P2AdvantageBadge
 @onready var frame_meter_legend: Label = $TrainingFrameMeter/MeterVBox/FrameMeterLegend
-@onready var frame_meter_strip: FrameMeterStrip = $TrainingFrameMeter/MeterVBox/FrameMeterStrip
+@onready var frame_meter_strip: FrameMeterStripScript = $TrainingFrameMeter/MeterVBox/FrameMeterStrip
 @onready var pause_menu_button: Button = $TrainingFrameMeter/MeterVBox/GamepadMenuBar/PauseMenuButton
 @onready var toggle_hitboxes_button: Button = $TrainingFrameMeter/MeterVBox/GamepadMenuBar/ToggleHitboxesButton
 @onready var toggle_frame_meter_button: Button = $TrainingFrameMeter/MeterVBox/GamepadMenuBar/ToggleFrameMeterButton
@@ -879,8 +887,8 @@ func _update_frame_meter_readout(snapshot: Dictionary, f1: Dictionary, f2: Dicti
 	var p2_act := _resolve_action_display_name(f2)
 	var p1_f := int(f1.get("action_frame", 0))
 	var p2_f := int(f2.get("action_frame", 0))
-	var p1_phase := frame_meter_strip.get_latest_phase_name(0)
-	var p2_phase := frame_meter_strip.get_latest_phase_name(1)
+	var p1_phase: String = frame_meter_strip.get_latest_phase_name(0)
+	var p2_phase: String = frame_meter_strip.get_latest_phase_name(1)
 
 	frame_adv_label.text = "FRAME METER | P1 %s(F%d:%s) vs P2 %s(F%d:%s) | HITSTOP: %df | TICK: %d" % [
 		p1_act, p1_f, p1_phase, p2_act, p2_f, p2_phase, hitstop, tick
@@ -894,10 +902,10 @@ func _advantage_color(adv: int) -> Color:
 	return COLOR_ADV_EVEN
 
 func _update_damage_trails(delta: float) -> void:
-	var bars := [p1_trail_bar, p2_trail_bar]
-	var hp_bars := [p1_hp_bar, p2_hp_bar]
+	var bars: Array[ProgressBar] = [p1_trail_bar, p2_trail_bar]
+	var hp_bars: Array[ProgressBar] = [p1_hp_bar, p2_hp_bar]
 	for idx in range(2):
-		var target_hp := hp_bars[idx].value
+		var target_hp: float = hp_bars[idx].value
 		if _trail_hp[idx] <= target_hp:
 			_trail_hp[idx] = target_hp
 			bars[idx].value = target_hp
@@ -909,7 +917,7 @@ func _update_damage_trails(delta: float) -> void:
 		bars[idx].value = _trail_hp[idx]
 
 func _update_callout_timers(delta: float) -> void:
-	var labels := [p1_callout_label, p2_callout_label]
+	var labels: Array[Label] = [p1_callout_label, p2_callout_label]
 	for idx in range(2):
 		if _callout_timer[idx] > 0.0:
 			_callout_timer[idx] -= delta
@@ -918,7 +926,7 @@ func _update_callout_timers(delta: float) -> void:
 
 func _update_warning_pulses() -> void:
 	var pulse := 0.55 + 0.45 * absf(sin(_pulse_clock * 7.5))
-	var state_labels := [p1_oc_state_label, p2_oc_state_label]
+	var state_labels: Array[Label] = [p1_oc_state_label, p2_oc_state_label]
 	for idx in range(2):
 		if _in_meltdown[idx] or _in_lockout[idx]:
 			state_labels[idx].modulate.a = pulse
