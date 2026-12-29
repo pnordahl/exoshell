@@ -442,6 +442,9 @@ func _force_black_environment(node: Node) -> void:
 		_force_black_environment(child)
 
 func _apply_material_override_recursive(node: Node, mat: Material) -> void:
+	if node is GPUParticles3D or node.get_class() == "Trail3D":
+		(node as Node3D).visible = false
+		return
 	if node is GeometryInstance3D:
 		(node as GeometryInstance3D).material_override = mat
 	if node is MeshInstance3D:

@@ -18,6 +18,8 @@ signal vfx_events_emitted(vfx_events: Array)
 const AssetManifestScript := preload("res://rendering/scripts/asset_manifest_resolver.gd")
 const CombatCameraScript := preload("res://rendering/scripts/combat_camera.gd")
 const DebugBoxOverlayScript := preload("res://rendering/scripts/debug_box_overlay.gd")
+const KineticVfxScript := preload("res://rendering/scripts/kinetic_vfx_controller.gd")
+const GraphicRedlineFighterShader: Shader = preload("res://rendering/shaders/graphic_redline_fighter.gdshader")
 
 const FIXED_ONE := 65536.0
 const MOCK_REL_PATH := "../contracts/mocks/sample_frame_snapshot.json"
@@ -36,6 +38,7 @@ const ACT_SYSTEM_LOCKOUT := 16
 @export var auto_step_simulation: bool = true
 @export var poll_debug_actions: bool = true
 @export var show_debug_boxes_on_start: bool = true
+@export var stage_surface_wetness: float = 0.52
 
 @onready var fighter_p1_root: Node3D = $FighterP1_L0
 @onready var fighter_p2_root: Node3D = $FighterP2_L0
@@ -45,6 +48,7 @@ const ACT_SYSTEM_LOCKOUT := 16
 
 var asset_manifest: AssetManifestScript
 var sim_bridge: Node = null
+var kinetic_vfx: KineticVfxScript = null
 var latest_snapshot: Dictionary = {}
 var resolved_rigs: Array[Dictionary] = [{}, {}]
 
@@ -59,6 +63,10 @@ func _ready() -> void:
 	asset_manifest = AssetManifestScript.new()
 	if debug_overlay != null:
 		debug_overlay.set_overlay_enabled(show_debug_boxes_on_start)
+	if vfx_layer != null and kinetic_vfx == null:
+		kinetic_vfx = KineticVfxScript.new()
+		kinetic_vfx.name = "KineticVfxController"
+		vfx_layer.add_child(kinetic_vfx)
 
 	_init_sim_bridge()
 
@@ -270,26 +278,31 @@ func _build_l0_parametric_rig(slot_index: int, root: Node3D, resolved: Dictionar
 	rig_pivot.name = "RigPivot"
 	root.add_child(rig_pivot)
 
-	var body_mat := StandardMaterial3D.new()
-	body_mat.albedo_color = base_color
-	body_mat.metallic = 0.42
-	body_mat.roughness = 0.34
-	body_mat.rim_enabled = true
-	body_mat.rim = 0.95
-	body_mat.rim_tint = 0.35
-	body_mat.emission_enabled = true
-	body_mat.emission = base_color.lerp(rim_color, 0.35) * 0.42
-	body_mat.emission_energy_multiplier = 1.0
+	var body_mat := ShaderMaterial.new()
+	body_mat.shader = GraphicRedlineFighterShader
+	body_mat.set_shader_parameter("albedo_color", base_color)
+	body_mat.set_shader_parameter("accent_color", accent_color)
+	body_mat.set_shader_parameter("metallic_value", 0.34)
+	body_mat.set_shader_parameter("roughness_value", 0.36)
+	body_mat.set_shader_parameter("emissive_base_boost", 0.28)
+	body_mat.set_shader_parameter("fresnel_rim_color", Vector3(rim_color.r, rim_color.g, rim_color.b))
+	body_mat.set_shader_parameter("fresnel_rim_power", 2.35)
+	body_mat.set_shader_parameter("fresnel_rim_strength", 1.75)
+	body_mat.set_shader_parameter("wetness", stage_surface_wetness)
+	body_mat.set_shader_parameter("tell_overclock", 0.0)
+	body_mat.set_shader_parameter("tell_breach_arc", 0.0)
+	body_mat.set_shader_parameter("tell_meltdown", 0.0)
+	body_mat.set_shader_parameter("tell_unblockable", 0.0)
 
 	var accent_mat := StandardMaterial3D.new()
 	accent_mat.albedo_color = accent_color
 	accent_mat.metallic = 0.35
-	accent_mat.roughness = 0.22
+	accent_mat.roughness = 0.20
 	accent_mat.emission_enabled = true
 	accent_mat.emission = accent_color
-	accent_mat.emission_energy_multiplier = 1.85
+	accent_mat.emission_energy_multiplier = 2.0
 
-	# Core L0 parametric capsule centered so feet rest exactly on y = 0.
+	# Core L0/L2 Graphic Redline silhouette capsule centered so feet rest on y = 0.
 	var body_mesh := CapsuleMesh.new()
 	body_mesh.radius = radius
 	body_mesh.height = height
@@ -313,15 +326,25 @@ func _build_l0_parametric_rig(slot_index: int, root: Node3D, resolved: Dictionar
 	visor_node.position = Vector3(radius * 0.58, height * 0.79, 0.0)
 	rig_pivot.add_child(visor_node)
 
-	# Asymmetric L0 silhouette landmarks per docs/04-aaa-art-pipeline.md Rule 3.
+	# Asymmetric silhouette landmarks per docs/04-aaa-art-pipeline.md Rule 3.
 	if silhouette_style == "piston_arm":
+		# VEX-09 Golden Fighter benchmark: ceramic shoulder pauldron + oversized siege arm.
+		var pauldron_mesh := BoxMesh.new()
+		pauldron_mesh.size = Vector3(0.42, 0.26, 0.44)
+		var pauldron_node := MeshInstance3D.new()
+		pauldron_node.name = "CeramicShoulderPauldron"
+		pauldron_node.mesh = pauldron_mesh
+		pauldron_node.material_override = body_mat
+		pauldron_node.position = Vector3(radius * 0.35, height * 0.73, 0.18)
+		rig_pivot.add_child(pauldron_node)
+
 		var arm_mesh := BoxMesh.new()
-		arm_mesh.size = Vector3(0.56, 0.24, 0.26)
+		arm_mesh.size = Vector3(0.64, 0.26, 0.28)
 		var arm_node := MeshInstance3D.new()
 		arm_node.name = "HydraulicPistonArm"
 		arm_node.mesh = arm_mesh
 		arm_node.material_override = accent_mat
-		arm_node.position = Vector3(radius * 0.92, height * 0.56, 0.20)
+		arm_node.position = Vector3(radius * 0.96, height * 0.56, 0.22)
 		rig_pivot.add_child(arm_node)
 	elif silhouette_style == "thermal_vents":
 		for side in [-1.0, 1.0]:
@@ -339,29 +362,31 @@ func _build_l0_parametric_rig(slot_index: int, root: Node3D, resolved: Dictionar
 	elif silhouette_style == "twin_blades":
 		for side in [-1.0, 1.0]:
 			var blade_mesh := BoxMesh.new()
-			blade_mesh.size = Vector3(0.68, 0.08, 0.05)
+			blade_mesh.size = Vector3(0.72, 0.08, 0.05)
 			var blade_node := MeshInstance3D.new()
-			blade_node.name = "ElectroBlade_%d" % int(side + 2.0)
+			blade_node.name = "MonofilamentBlade_%d" % int(side + 2.0)
 			blade_node.mesh = blade_mesh
 			blade_node.material_override = accent_mat
-			blade_node.position = Vector3(radius * 0.85, height * 0.50, side * 0.28)
+			blade_node.position = Vector3(radius * 0.88, height * 0.50, side * 0.28)
 			rig_pivot.add_child(blade_node)
 	elif silhouette_style == "survey_drones":
-		var skull_offsets := [
+		var drone_offsets := [
 			Vector3(-radius * 1.15, height * 0.98, 0.26),
 			Vector3(-radius * 0.72, height * 1.10, -0.26),
 			Vector3(radius * 0.92, height * 0.90, 0.28),
 		]
-		for i in range(skull_offsets.size()):
-			var skull_mesh := SphereMesh.new()
-			skull_mesh.radius = 0.13
-			skull_mesh.height = 0.26
-			var skull_node := MeshInstance3D.new()
-			skull_node.name = "SurveyDrone_%d" % i
-			skull_node.mesh = skull_mesh
-			skull_node.material_override = accent_mat
-			skull_node.position = skull_offsets[i]
-			rig_pivot.add_child(skull_node)
+		for i in range(drone_offsets.size()):
+			var drone_mesh := BoxMesh.new()
+			drone_mesh.size = Vector3(0.24, 0.16, 0.24)
+			var drone_node := MeshInstance3D.new()
+			drone_node.name = "SurveyDrone_%d" % i
+			drone_node.mesh = drone_mesh
+			drone_node.material_override = accent_mat
+			drone_node.position = drone_offsets[i]
+			rig_pivot.add_child(drone_node)
+
+	if kinetic_vfx != null:
+		kinetic_vfx.bind_fighter_rig(slot_index, rig_pivot, radius, height, accent_color, rim_color)
 
 	_fighter_visuals[slot_index] = {
 		"pivot": rig_pivot,
@@ -399,45 +424,72 @@ func _apply_fighter_visual(slot_index: int, root: Node3D, fighter: Dictionary, w
 	var crouch_scale_y := 0.68 if action_id == ACT_CROUCH else 1.0
 	pivot.scale = Vector3(facing_sign, crouch_scale_y, 1.0)
 
-	# Emissive Cyber-Tells per docs/04-aaa-art-pipeline.md Rule 2.
+	# Emissive Cyber-Tells per docs/04-aaa-art-pipeline.md Rule 2 driven on Master Fighter Shader.
 	var accent_mat: StandardMaterial3D = vis["accent_mat"]
-	var body_mat: StandardMaterial3D = vis["body_mat"]
+	var body_mat: ShaderMaterial = vis["body_mat"]
 	var base_accent: Color = vis["base_accent"]
-	var base_rim: Color = vis["base_rim"]
+
+	var tell_overclock := 0.0
+	var tell_breach_arc := 0.0
+	var tell_meltdown := 0.0
+	var tell_unblockable := 0.0
 
 	if in_lockout or in_meltdown:
+		tell_meltdown = 1.0
 		var flicker := 0.65 + 0.35 * sin(_visual_time * 32.0)
 		var crimson := Color(1.0, 0.12, 0.14, 1.0)
 		accent_mat.albedo_color = crimson
 		accent_mat.emission = crimson
 		accent_mat.emission_energy_multiplier = 2.6 * flicker
-		body_mat.emission = crimson * 0.25 * flicker
 	elif action_id == ACT_BREACH_IMPACT:
+		tell_breach_arc = 1.0
 		var white_gold := Color(1.0, 0.94, 0.62, 1.0)
 		accent_mat.albedo_color = white_gold
 		accent_mat.emission = white_gold
 		accent_mat.emission_energy_multiplier = 3.2
-		body_mat.emission = white_gold * 0.22
 	elif action_id == ACT_SURGE_DASH:
-		var sodium := Color(1.0, 0.62, 0.12, 1.0)
+		tell_overclock = 1.0
+		var sodium := Color(1.0, 0.42, 0.04, 1.0)
 		accent_mat.albedo_color = sodium
 		accent_mat.emission = sodium
 		accent_mat.emission_energy_multiplier = 2.8
-		body_mat.emission = sodium * 0.18
 	elif action_id == ACT_KINETIC_GUARD or action_id == ACT_PERFECT_DEFLECT or action_id == ACT_THROW_STARTUP:
-		var cyan := Color(0.20, 0.94, 1.0, 1.0)
+		tell_unblockable = 1.0
+		var cyan := Color(0.0, 0.94, 1.0, 1.0)
 		accent_mat.albedo_color = cyan
 		accent_mat.emission = cyan
 		accent_mat.emission_energy_multiplier = 2.6
-		body_mat.emission = cyan * 0.20
 	else:
-		var base_col: Color = vis.get("base_color", Color(0.60, 0.64, 0.72, 1.0))
 		accent_mat.albedo_color = base_accent
 		accent_mat.emission = base_accent
-		accent_mat.emission_energy_multiplier = 1.85
-		body_mat.emission = base_col.lerp(base_rim, 0.35) * 0.42
+		accent_mat.emission_energy_multiplier = 2.0
+
+	if body_mat != null:
+		body_mat.set_shader_parameter("wetness", stage_surface_wetness)
+		body_mat.set_shader_parameter("tell_overclock", tell_overclock)
+		body_mat.set_shader_parameter("tell_breach_arc", tell_breach_arc)
+		body_mat.set_shader_parameter("tell_meltdown", tell_meltdown)
+		body_mat.set_shader_parameter("tell_unblockable", tell_unblockable)
+
+	if kinetic_vfx != null:
+		var hitboxes: Array = fighter.get("active_hitboxes", [])
+		var radius := float(vis.get("radius", 0.36))
+		var height := float(vis.get("height", 1.80))
+		kinetic_vfx.update_fighter_kinetics(
+			slot_index,
+			world_pos,
+			facing_sign,
+			radius,
+			height,
+			action_id,
+			not hitboxes.is_empty(),
+			in_lockout or in_meltdown,
+			tell_overclock > 0.5
+		)
 
 func _spawn_vfx_events(vfx_events: Array) -> void:
+	if kinetic_vfx != null:
+		kinetic_vfx.dispatch_vfx_events(vfx_events)
 	if vfx_layer == null:
 		return
 	for evt_var in vfx_events:

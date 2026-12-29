@@ -21,6 +21,8 @@ if str(SCRIPT_DIR) not in sys.path:
 
 import capture_visual_diff as cvd  # noqa: E402
 import silhouette_contrast as sc  # noqa: E402
+import verify_frame_sync as vfs  # noqa: E402
+import verify_shader_pso as vsp  # noqa: E402
 
 
 class TestPngAndLuminance(unittest.TestCase):
@@ -164,6 +166,38 @@ class TestCaptureVisualDiffHarness(unittest.TestCase):
             text=True,
         )
         self.assertEqual(proc.returncode, 0, msg=proc.stderr or proc.stdout)
+
+    def test_frame_sync_validator_all_fighters_and_drift_rejection(self) -> None:
+        proc = subprocess.run(
+            [sys.executable, str(SCRIPT_DIR / "verify_frame_sync.py"), "--all"],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc.returncode, 0, msg=proc.stderr or proc.stdout)
+
+        proc_self = subprocess.run(
+            [sys.executable, str(SCRIPT_DIR / "verify_frame_sync.py"), "--self-test"],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(proc_self.returncode, 0, msg=proc_self.stderr or proc_self.stdout)
+
+        # Direct synthetic GLB check: 14f exact vs 15f (+1f drift)
+        with tempfile.TemporaryDirectory() as tmp:
+            p14 = Path(tmp) / "exact14.glb"
+            p14.write_bytes(vfs.build_synthetic_glb(14.0 / 60.0))
+            self.assertEqual(vfs.extract_gltf_animation_frame_count(p14, 60), 14)
+
+            p15 = Path(tmp) / "drift15.glb"
+            p15.write_bytes(vfs.build_synthetic_glb(15.0 / 60.0))
+            self.assertEqual(vfs.extract_gltf_animation_frame_count(p15, 60), 15)
+
+    def test_shader_pso_contract_and_instruction_budget(self) -> None:
+        info, errs = vsp.audit_shader_source()
+        self.assertEqual(errs, [])
+        self.assertTrue(info["passed"])
+        self.assertLessEqual(info["estimated_instructions"], vsp.MAX_BASE_PASS_INSTRUCTIONS)
+        self.assertGreaterEqual(info["uniform_count"], len(vsp.REQUIRED_UNIFORMS))
 
 
 if __name__ == "__main__":

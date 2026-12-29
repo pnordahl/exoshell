@@ -34,6 +34,7 @@ var _effective_round: int = 1
 func _ready() -> void:
 	stage_id = "deck_09_rainfall"
 	stage_display_name = "DECK 09 // RAINFALL"
+	stage_surface_wetness = 0.82
 	if surveillance_drones != null:
 		for child in surveillance_drones.get_children():
 			if child is Node3D:
