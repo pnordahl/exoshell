@@ -13,4 +13,5 @@ crate-type = ["cdylib", "rlib"]
 godot = { version = "0.5.6", features = ["api-4-7"] }
 penance-contracts = { path = "../../../contracts/penance-contracts" }
 exoshell-netcode = { path = "../../../packages/netcode" }
+qa-sim = { package = "sim-runner", path = "../../../tools/qa-sim" }
 sim-core = { path = "../../../packages/sim-core" }

@@ -21,6 +21,7 @@ use penance_contracts::{
     BoxBounds, CameraImpulse, FighterSnapshot, FrameSnapshot, InputPacket, SfxEvent, Vec2Fixed,
     VfxEvent,
 };
+use qa_sim::ai::{CpuAgent, CpuTier};
 use sim_core::{FighterMoveset, GameState, default_moveset, step_with_movesets};
 use telemetry::{
     CameraTraumaSummary, SuperCameraHook, WorldRect, action_name, active_camera_impulses_slice,
@@ -49,6 +50,8 @@ pub struct SimBridgeCore {
     latest_snapshot: FrameSnapshot,
     p2p_session: Option<P2PSession<UdpPeerSocket>>,
     p2p_last_error: Option<String>,
+    cpu_agent: Option<CpuAgent>,
+    cpu_seed: u64,
 }
 
 impl SimBridgeCore {
@@ -62,6 +65,8 @@ impl SimBridgeCore {
             latest_snapshot,
             p2p_session: None,
             p2p_last_error: None,
+            cpu_agent: None,
+            cpu_seed: 2026_0001,
         }
     }
 
@@ -72,8 +77,49 @@ impl SimBridgeCore {
         self.p2p_last_error = None;
         self.state = GameState::new_match(p1_id, p2_id);
         self.movesets = [*default_moveset(p1_id), *default_moveset(p2_id)];
+        if let Some(prev) = self.cpu_agent {
+            self.cpu_agent = Some(CpuAgent::new(prev.tier, 1, self.cpu_seed, p2_id));
+        }
         self.latest_snapshot = self.state.to_snapshot();
         self.latest_snapshot
+    }
+
+    /// Enable or disable the deterministic `qa-sim` CPU opponent on P2 (slot 1).
+    pub fn configure_cpu_opponent(&mut self, enabled: bool, tier_name: &str, seed: u64) -> bool {
+        if !enabled {
+            self.cpu_agent = None;
+            return true;
+        }
+        let tier = CpuTier::parse_str(tier_name).unwrap_or(CpuTier::Veteran);
+        self.cpu_seed = seed;
+        let p2_id = self.state.fighters[1].fighter_id;
+        self.cpu_agent = Some(CpuAgent::new(tier, 1, seed, p2_id));
+        true
+    }
+
+    /// Returns `true` when the deterministic CPU opponent is controlling P2.
+    #[inline]
+    pub fn is_cpu_enabled(&self) -> bool {
+        self.cpu_agent.is_some()
+    }
+
+    /// Returns the active CPU difficulty tier slug (`"off"`, `"rookie"`, `"operator"`,
+    /// `"veteran"`, `"master"`, `"grandmaster"`).
+    #[inline]
+    pub fn cpu_tier_name(&self) -> &'static str {
+        self.cpu_agent.map(|a| a.tier.as_str()).unwrap_or("off")
+    }
+
+    /// Evaluate the deterministic `qa-sim` CPU agent for P2 and advance the simulation by one tick.
+    pub fn step_vs_cpu(&mut self, p1_buttons: u16) -> FrameSnapshot {
+        let p2_buttons = if let Some(agent) = self.cpu_agent.as_mut() {
+            agent
+                .next_input(&self.state, &self.movesets[1], &self.movesets[0])
+                .buttons
+        } else {
+            0
+        };
+        self.step_inputs(p1_buttons, p2_buttons)
     }
 
     /// Parse and install a declarative `fighter.yaml` moveset for player slot `0` or `1`.
@@ -425,6 +471,33 @@ impl ExoshellSimBridge {
     #[func]
     pub fn step_tick(&mut self, p1_buttons: i64, p2_buttons: i64) -> i64 {
         let snap = self.core.step_inputs(p1_buttons as u16, p2_buttons as u16);
+        snap.checksum as i64
+    }
+
+    /// Enable or disable the deterministic `qa-sim` CPU opponent on P2 (`rookie`..`grandmaster`).
+    #[func]
+    pub fn configure_cpu_opponent(&mut self, enabled: bool, tier_name: GString, seed: i64) -> bool {
+        let tier_str = tier_name.to_string();
+        self.core
+            .configure_cpu_opponent(enabled, &tier_str, seed.max(1) as u64)
+    }
+
+    /// Return `true` when the deterministic CPU opponent is controlling P2.
+    #[func]
+    pub fn is_cpu_enabled(&self) -> bool {
+        self.core.is_cpu_enabled()
+    }
+
+    /// Return active CPU tier name (`"off"`, `"rookie"`, `"operator"`, `"veteran"`, `"master"`, `"grandmaster"`).
+    #[func]
+    pub fn get_cpu_tier(&self) -> GString {
+        GString::from(self.core.cpu_tier_name())
+    }
+
+    /// Step simulation one fixed 60 FPS tick with P1 `InputMap` buttons and deterministic `qa-sim` CPU on P2.
+    #[func]
+    pub fn step_tick_vs_cpu(&mut self, p1_buttons: i64) -> i64 {
+        let snap = self.core.step_vs_cpu(p1_buttons as u16);
         snap.checksum as i64
     }
 
@@ -1128,5 +1201,36 @@ mod tests {
         assert_eq!(s1.desyncs_detected, 0);
         assert_eq!(s2.desyncs_detected, 0);
         assert!(s1.checksum_checks_passed > 0);
+    }
+
+    #[test]
+    fn bridge_core_deterministic_cpu_opponent_all_tiers() {
+        for tier in ["rookie", "operator", "veteran", "master", "grandmaster"] {
+            let mut a = SimBridgeCore::new(1, 2);
+            let mut b = SimBridgeCore::new(1, 2);
+            assert!(a.configure_cpu_opponent(true, tier, 4242));
+            assert!(b.configure_cpu_opponent(true, tier, 4242));
+            assert!(a.is_cpu_enabled());
+            assert_eq!(a.cpu_tier_name(), tier);
+
+            let mut moved = false;
+            let start_p2_x = a.fighter(1).position.x;
+            for tick in 0..180u32 {
+                let p1_bits = if tick % 12 < 6 { input_bits::RIGHT } else { 0 };
+                let sa = a.step_vs_cpu(p1_bits);
+                let sb = b.step_vs_cpu(p1_bits);
+                assert_eq!(
+                    sa.checksum, sb.checksum,
+                    "CPU tier {tier} drifted at tick {tick}"
+                );
+                if sa.fighters[1].position.x != start_p2_x {
+                    moved = true;
+                }
+            }
+            assert!(
+                moved,
+                "CPU tier {tier} should act and move during 180 ticks"
+            );
+        }
     }
 }

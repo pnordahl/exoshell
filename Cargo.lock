@@ -17,6 +17,7 @@ dependencies = [
  "godot",
  "penance-contracts",
  "sim-core",
+ "sim-runner",
 ]
 
 [[package]]

@@ -294,6 +294,8 @@ func _process(delta: float) -> void:
 	_update_warning_pulses()
 
 func _input(event: InputEvent) -> void:
+	if not visible:
+		return
 	# 100% Unified InputMap routing (Day-1 Console Readiness Rule).
 	# Handled in _input so focused Control nodes do not swallow pause/toggle/L-R actions.
 	if event.is_action_pressed("ui_pause"):

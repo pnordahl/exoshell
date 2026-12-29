@@ -1,14 +1,17 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scripts/main_match.gd" id="1_main"]
-[ext_resource type="PackedScene" path="res://rendering/scenes/greybox_arena.tscn" id="2_arena"]
+[ext_resource type="PackedScene" path="res://rendering/scenes/stage_deck_09_rainfall.tscn" id="2_arena"]
 [ext_resource type="PackedScene" path="res://ui/scenes/match_hud.tscn" id="3_hud"]
 [ext_resource type="Script" path="res://audio/scripts/sfx_bus_adapter.gd" id="4_audio"]
+[ext_resource type="Script" path="res://ui/scripts/vertical_slice_menu.gd" id="5_menu"]
 
 [node name="MainMatch" type="Node"]
 script = ExtResource("1_main")
 
-[node name="GreyboxArena" parent="." instance=ExtResource("2_arena")]
+[node name="StageRoot" type="Node3D" parent="."]
+
+[node name="GreyboxArena" parent="StageRoot" instance=ExtResource("2_arena")]
 auto_step_simulation = false
 
 [node name="SfxBusAdapter" type="Node" parent="."]
@@ -19,3 +22,15 @@ layer = 10
 
 [node name="MatchHUD" parent="HudLayer" instance=ExtResource("3_hud")]
 auto_discover_sim_bridge = false
+
+[node name="MenuLayer" type="CanvasLayer" parent="."]
+layer = 20
+
+[node name="VerticalSliceMenu" type="Control" parent="MenuLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("5_menu")
