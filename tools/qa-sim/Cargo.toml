@@ -1,0 +1,11 @@
+[package]
+name = "sim-runner"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Headless deterministic simulation runner and zero-allocation verifier for PENANCE (WS7)."
+
+[dependencies]
+penance-contracts = { path = "../../contracts/penance-contracts" }
+sim-core = { path = "../../packages/sim-core" }

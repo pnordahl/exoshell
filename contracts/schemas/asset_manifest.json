@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://penance.local/contracts/schemas/asset_manifest.json",
+  "title": "AssetManifest",
+  "description": "Decoupled presentation asset manifest supporting L0_GREYBOX through L4_FINAL with glTF 2.0 defaults and 04-aaa-art-pipeline.md technical budgets.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "fighter_id",
+    "tier",
+    "primary_format",
+    "fallback_tier",
+    "required_sockets",
+    "budgets",
+    "actions"
+  ],
+  "properties": {
+    "contract_version": { "type": "integer", "const": 1 },
+    "fighter_id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "tier": {
+      "type": "string",
+      "enum": ["L0_GREYBOX", "L1_PROXY_2D", "L2_3D_BLOCKOUT", "L3_AAA_RIG", "L4_FINAL"]
+    },
+    "primary_format": {
+      "type": "string",
+      "enum": ["glTF 2.0", "FBX"],
+      "default": "glTF 2.0"
+    },
+    "fallback_tier": {
+      "type": "string",
+      "const": "L0_GREYBOX",
+      "default": "L0_GREYBOX"
+    },
+    "rig_mesh_path": {
+      "type": "string",
+      "description": "Relative asset path resolved via AssetManifest::resolve; glTF 2.0 (.glb/.gltf) preferred."
+    },
+    "required_sockets": {
+      "type": "array",
+      "minItems": 4,
+      "items": { "type": "string" },
+      "contains": { "const": "root_motion" }
+    },
+    "budgets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "lod0_min_tris",
+        "lod0_max_tris",
+        "max_deform_bones",
+        "max_dynamic_helper_bones",
+        "max_smear_meshes",
+        "max_pbr_texture_sets_2k",
+        "min_texel_density_px_per_cm",
+        "max_shader_instructions_base_pass"
+      ],
+      "properties": {
+        "lod0_min_tris": { "type": "integer", "minimum": 0, "maximum": 95000, "default": 65000 },
+        "lod0_max_tris": { "type": "integer", "minimum": 1, "maximum": 95000, "default": 95000 },
+        "max_deform_bones": { "type": "integer", "minimum": 1, "maximum": 110, "default": 110 },
+        "max_dynamic_helper_bones": { "type": "integer", "minimum": 0, "maximum": 16, "default": 16 },
+        "max_smear_meshes": { "type": "integer", "minimum": 0, "maximum": 8, "default": 8 },
+        "max_pbr_texture_sets_2k": { "type": "integer", "minimum": 1, "maximum": 3, "default": 3 },
+        "min_texel_density_px_per_cm": { "type": "number", "minimum": 10.24, "default": 10.24 },
+        "max_shader_instructions_base_pass": { "type": "integer", "minimum": 1, "maximum": 180, "default": 180 }
+      }
+    },
+    "actions": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["asset_path", "blend_time"],
+        "properties": {
+          "asset_path": { "type": "string", "minLength": 1 },
+          "blend_time": { "type": "number", "minimum": 0 },
+          "root_motion": { "type": "boolean", "default": false },
+          "stepped_fps": { "type": "integer", "const": 60, "default": 60 },
+          "mesh_override": { "type": "string" }
+        }
+      }
+    }
+  }
+}

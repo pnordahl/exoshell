@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://penance.local/contracts/schemas/fighter_definition.json",
+  "title": "FighterDefinition",
+  "description": "Top-level declarative fighter specification schema (data/fighters/<id>/fighter.yaml).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "contract_version",
+    "fighter_id",
+    "numeric_id",
+    "display_name",
+    "archetype",
+    "max_hp",
+    "forward_walk_fixed",
+    "back_walk_fixed",
+    "jump_arc_frames",
+    "asset_manifest_id",
+    "moves"
+  ],
+  "properties": {
+    "contract_version": { "type": "integer", "const": 1 },
+    "fighter_id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "numeric_id": { "type": "integer", "minimum": 1 },
+    "display_name": { "type": "string", "minLength": 1 },
+    "archetype": { "type": "string", "minLength": 1 },
+    "max_hp": { "type": "integer", "minimum": 5000, "maximum": 15000 },
+    "forward_walk_fixed": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Forward walk speed per 60 FPS tick in Q16.16 fixed-point units."
+    },
+    "back_walk_fixed": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Back walk speed per 60 FPS tick in Q16.16 fixed-point units."
+    },
+    "jump_arc_frames": {
+      "type": "integer",
+      "minimum": 42,
+      "maximum": 45,
+      "description": "Strict grounded fighting-game jump arc duration (42-45 frames)."
+    },
+    "asset_manifest_id": { "type": "string", "minLength": 1 },
+    "moves": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "move_definition.json" }
+    }
+  }
+}

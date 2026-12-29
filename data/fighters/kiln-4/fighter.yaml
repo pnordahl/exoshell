@@ -1,0 +1,207 @@
+# KILN-4 "The Furnace" — Heavy Grappler (WS3 Starter Definition)
+contract_version: 1
+fighter_id: kiln-4
+numeric_id: 3
+display_name: "KILN-4 \"The Furnace\""
+archetype: "Heavy Grappler"
+max_hp: 11500
+forward_walk_fixed: 2097
+back_walk_fixed: 1442
+jump_arc_frames: 45
+asset_manifest_id: "kiln-4"
+moves:
+  - move_id: 5_lp
+    numeric_id: 3001
+    display_name: "Furnace Knuckle"
+    category: NORMAL
+    input_motion: 5_LP
+    hit_height: HIGH
+    startup_frames: 5
+    active_frames: 3
+    recovery_frames: 8
+    total_frames: 16
+    hitstop_frames: 8
+    blockstop_frames: 7
+    on_hit_adv: 4
+    on_block_adv: 0
+    damage: 360
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 70
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 6
+        end_frame: 8
+        on_hit: true
+        on_block: true
+        on_whiff: false
+        target_move_ids: ["vapor_lariat", "slag_belch"]
+    hitbox_keyframes:
+      - frame: 6
+        boxes:
+          - offset_x: 45875
+            offset_y: 85197
+            width: 52429
+            height: 26214
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -39322
+            offset_y: 0
+            width: 78643
+            height: 144179
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -36045
+            offset_y: 0
+            width: 72090
+            height: 137625
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "HitLight"
+
+  - move_id: smelter_press
+    numeric_id: 3020
+    display_name: "Smelter Press"
+    category: THROW
+    input_motion: 360_P
+    hit_height: THROW
+    startup_frames: 5
+    active_frames: 3
+    recovery_frames: 44
+    total_frames: 52
+    hitstop_frames: 18
+    blockstop_frames: 0
+    on_hit_adv: 28
+    on_block_adv: 0
+    damage: 2600
+    chip_damage: 0
+    hitstun_decay_bps: 2500
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 250
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 6
+        boxes:
+          - offset_x: 32768
+            offset_y: 26214
+            width: 65536
+            height: 78643
+            ground_only: true
+            air_only: false
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -39322
+            offset_y: 0
+            width: 78643
+            height: 144179
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -36045
+            offset_y: 0
+            width: 72090
+            height: 137625
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "ThrowConnect"
+
+  - move_id: vapor_lariat
+    numeric_id: 3021
+    display_name: "Vapor Lariat"
+    category: SPECIAL
+    input_motion: 623_P
+    hit_height: MID
+    startup_frames: 14
+    active_frames: 6
+    recovery_frames: 26
+    total_frames: 46
+    hitstop_frames: 16
+    blockstop_frames: 14
+    on_hit_adv: 24
+    on_block_adv: -10
+    damage: 1350
+    chip_damage: 160
+    hitstun_decay_bps: 1800
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 190
+    armor_hits: 1
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 15
+        boxes:
+          - offset_x: 39322
+            offset_y: 72090
+            width: 78643
+            height: 45875
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -39322
+            offset_y: 0
+            width: 78643
+            height: 144179
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -36045
+            offset_y: 0
+            width: 72090
+            height: 137625
+    vfx_anchor: "l_hand_socket"
+    sfx_cue: "HitHeavy"
+
+  - move_id: slag_belch
+    numeric_id: 3022
+    display_name: "Slag Belch"
+    category: SPECIAL
+    input_motion: 236_P
+    hit_height: MID
+    startup_frames: 16
+    active_frames: 8
+    recovery_frames: 24
+    total_frames: 48
+    hitstop_frames: 12
+    blockstop_frames: 10
+    on_hit_adv: 4
+    on_block_adv: -4
+    damage: 900
+    chip_damage: 140
+    hitstun_decay_bps: 1600
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 150
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 17
+        boxes:
+          - offset_x: 45875
+            offset_y: 52429
+            width: 85197
+            height: 52429
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -39322
+            offset_y: 0
+            width: 78643
+            height: 144179
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -36045
+            offset_y: 0
+            width: 72090
+            height: 137625
+    vfx_anchor: "head_socket"
+    sfx_cue: "HitHeavy"

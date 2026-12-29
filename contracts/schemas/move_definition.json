@@ -1,0 +1,205 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://penance.local/contracts/schemas/move_definition.json",
+  "title": "MoveDef",
+  "description": "Frozen Phase 0 combat move schema supporting 6-button normals, universal macros, motion inputs, keyframes, cancel windows, hit-stop, and milli-cell Overclock / milli-stock Penance costs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "move_id",
+    "display_name",
+    "category",
+    "input_motion",
+    "startup_frames",
+    "active_frames",
+    "recovery_frames",
+    "total_frames",
+    "hitstop_frames",
+    "on_hit_adv",
+    "on_block_adv",
+    "damage",
+    "overclock_cost_millicells",
+    "penance_cost_millistocks",
+    "cancel_windows",
+    "hitbox_keyframes",
+    "hurtbox_keyframes",
+    "pushbox_keyframes"
+  ],
+  "$defs": {
+    "box2d": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["offset_x", "offset_y", "width", "height"],
+      "properties": {
+        "offset_x": { "type": "integer", "description": "Q16.16 fixed-point horizontal offset from fighter origin." },
+        "offset_y": { "type": "integer", "description": "Q16.16 fixed-point vertical offset from fighter origin." },
+        "width": { "type": "integer", "minimum": 1, "description": "Q16.16 fixed-point box width." },
+        "height": { "type": "integer", "minimum": 1, "description": "Q16.16 fixed-point box height." },
+        "air_only": { "type": "boolean", "default": false },
+        "ground_only": { "type": "boolean", "default": false }
+      }
+    },
+    "box_keyframe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["frame", "boxes"],
+      "properties": {
+        "frame": { "type": "integer", "minimum": 1 },
+        "boxes": {
+          "type": "array",
+          "maxItems": 4,
+          "items": { "$ref": "#/$defs/box2d" }
+        }
+      }
+    }
+  },
+  "properties": {
+    "move_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "numeric_id": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "display_name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "category": {
+      "type": "string",
+      "enum": [
+        "NORMAL",
+        "COMMAND_NORMAL",
+        "UNIVERSAL_MACRO",
+        "SPECIAL",
+        "OVERCLOCK_SPECIAL",
+        "THROW",
+        "SUPER_L1",
+        "SUPER_L2",
+        "SUPER_L3"
+      ]
+    },
+    "input_motion": {
+      "type": "string",
+      "enum": [
+        "NONE",
+        "5_LP", "5_MP", "5_HP", "5_LK", "5_MK", "5_HK",
+        "2_LP", "2_MP", "2_HP", "2_LK", "2_MK", "2_HK",
+        "J_LP", "J_MP", "J_HP", "J_LK", "J_MK", "J_HK",
+        "THROW",
+        "KINETIC_GUARD",
+        "PERFECT_DEFLECT",
+        "SURGE_DASH_RAW",
+        "SURGE_DASH_CANCEL",
+        "BREACH_IMPACT",
+        "236_P", "236_K", "236_2P", "236_2K",
+        "623_P", "623_K", "623_2P", "623_2K",
+        "214_P", "214_K", "214_2P", "214_2K",
+        "360_P", "360_2P",
+        "AIR_214_P", "AIR_214_2P", "AIR_236_K", "AIR_236_2K",
+        "236236_P", "236236_K", "214214_P", "214214_K"
+      ]
+    },
+    "hit_height": {
+      "type": "string",
+      "enum": ["HIGH", "MID", "LOW", "THROW", "UNBLOCKABLE", "NONE"],
+      "default": "MID"
+    },
+    "startup_frames": { "type": "integer", "minimum": 1 },
+    "active_frames": { "type": "integer", "minimum": 0 },
+    "recovery_frames": { "type": "integer", "minimum": 0 },
+    "total_frames": { "type": "integer", "minimum": 1 },
+    "hitstop_frames": { "type": "integer", "minimum": 0, "maximum": 60 },
+    "blockstop_frames": { "type": "integer", "minimum": 0, "maximum": 60 },
+    "on_hit_adv": { "type": "integer" },
+    "on_block_adv": { "type": "integer" },
+    "damage": { "type": "integer", "minimum": 0 },
+    "chip_damage": { "type": "integer", "minimum": 0, "default": 0 },
+    "hitstun_decay_bps": {
+      "type": "integer",
+      "minimum": 1200,
+      "maximum": 10000,
+      "default": 1500,
+      "description": "Minimum 12% (1200 bps) per-combo-step hitstun decay to prevent true infinites."
+    },
+    "overclock_cost_millicells": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 6000,
+      "description": "Overclock Thermal Core cost in milli-cells (1000 = 1 cell, 6000 = full 6-cell core)."
+    },
+    "overclock_drain_per_sec_millicells": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 6000,
+      "default": 0
+    },
+    "overclock_gain_millicells": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 6000,
+      "default": 0
+    },
+    "penance_cost_millistocks": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3000,
+      "description": "Penance Super Gauge cost in milli-stocks (1000 = 1 stock, 3000 = 3 stocks)."
+    },
+    "penance_gain_millistocks": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3000,
+      "default": 0
+    },
+    "armor_hits": { "type": "integer", "minimum": 0, "maximum": 4, "default": 0 },
+    "invulnerable_windows": {
+      "type": "array",
+      "default": [],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["start_frame", "end_frame", "kind"],
+        "properties": {
+          "start_frame": { "type": "integer", "minimum": 1 },
+          "end_frame": { "type": "integer", "minimum": 1 },
+          "kind": { "type": "string", "enum": ["FULL", "STRIKE", "PROJECTILE", "THROW", "ANTI_AIR"] }
+        }
+      }
+    },
+    "cancel_windows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["start_frame", "end_frame", "target_move_ids"],
+        "properties": {
+          "start_frame": { "type": "integer", "minimum": 1 },
+          "end_frame": { "type": "integer", "minimum": 1 },
+          "on_hit": { "type": "boolean", "default": true },
+          "on_block": { "type": "boolean", "default": true },
+          "on_whiff": { "type": "boolean", "default": false },
+          "target_move_ids": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    },
+    "hitbox_keyframes": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/box_keyframe" }
+    },
+    "hurtbox_keyframes": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/box_keyframe" }
+    },
+    "pushbox_keyframes": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/box_keyframe" }
+    },
+    "vfx_anchor": { "type": "string" },
+    "sfx_cue": { "type": "string" }
+  }
+}

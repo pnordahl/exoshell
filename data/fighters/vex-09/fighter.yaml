@@ -1,0 +1,357 @@
+# VEX-09 "The Debtor" — Balanced Shoto (WS3 Starter Definition)
+contract_version: 1
+fighter_id: vex-09
+numeric_id: 1
+display_name: "VEX-09 \"The Debtor\""
+archetype: "Balanced Shoto"
+max_hp: 10000
+forward_walk_fixed: 3146
+back_walk_fixed: 2228
+jump_arc_frames: 44
+asset_manifest_id: "vex-09"
+moves:
+  - move_id: 5_lp
+    numeric_id: 1001
+    display_name: "Standing Light Punch"
+    category: NORMAL
+    input_motion: 5_LP
+    hit_height: HIGH
+    startup_frames: 4
+    active_frames: 3
+    recovery_frames: 7
+    total_frames: 14
+    hitstop_frames: 7
+    blockstop_frames: 7
+    on_hit_adv: 4
+    on_block_adv: -1
+    damage: 300
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 60
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 5
+        end_frame: 7
+        on_hit: true
+        on_block: true
+        on_whiff: false
+        target_move_ids: ["5_lp", "arc_bolt", "piston_upper_ex"]
+    hitbox_keyframes:
+      - frame: 5
+        boxes:
+          - offset_x: 39322
+            offset_y: 85197
+            width: 45875
+            height: 19661
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -32768
+            offset_y: 0
+            width: 65536
+            height: 124518
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -26214
+            offset_y: 0
+            width: 52428
+            height: 117965
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "HitLight"
+
+  - move_id: 5_mp
+    numeric_id: 1002
+    display_name: "Hydraulic Straight"
+    category: NORMAL
+    input_motion: 5_MP
+    hit_height: MID
+    startup_frames: 6
+    active_frames: 4
+    recovery_frames: 11
+    total_frames: 21
+    hitstop_frames: 11
+    blockstop_frames: 10
+    on_hit_adv: 5
+    on_block_adv: 1
+    damage: 650
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 120
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 7
+        end_frame: 10
+        on_hit: true
+        on_block: true
+        on_whiff: false
+        target_move_ids: ["arc_bolt", "rail_slide", "piston_upper_ex"]
+    hitbox_keyframes:
+      - frame: 7
+        boxes:
+          - offset_x: 45875
+            offset_y: 78643
+            width: 58982
+            height: 26214
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -32768
+            offset_y: 0
+            width: 65536
+            height: 124518
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -26214
+            offset_y: 0
+            width: 52428
+            height: 117965
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "HitMedium"
+
+  - move_id: universal_throw
+    numeric_id: 1010
+    display_name: "Debt Collector Throw"
+    category: THROW
+    input_motion: THROW
+    hit_height: THROW
+    startup_frames: 5
+    active_frames: 3
+    recovery_frames: 23
+    total_frames: 31
+    hitstop_frames: 10
+    blockstop_frames: 0
+    on_hit_adv: 22
+    on_block_adv: 0
+    damage: 1200
+    chip_damage: 0
+    hitstun_decay_bps: 2000
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 150
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 6
+        boxes:
+          - offset_x: 26214
+            offset_y: 39322
+            width: 39322
+            height: 52429
+            ground_only: true
+            air_only: false
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -32768
+            offset_y: 0
+            width: 65536
+            height: 124518
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -26214
+            offset_y: 0
+            width: 52428
+            height: 117965
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "ThrowConnect"
+
+  - move_id: breach_impact
+    numeric_id: 1011
+    display_name: "Breach Impact"
+    category: UNIVERSAL_MACRO
+    input_motion: BREACH_IMPACT
+    hit_height: MID
+    startup_frames: 26
+    active_frames: 4
+    recovery_frames: 22
+    total_frames: 52
+    hitstop_frames: 22
+    blockstop_frames: 14
+    on_hit_adv: 32
+    on_block_adv: -3
+    damage: 900
+    chip_damage: 0
+    hitstun_decay_bps: 1800
+    overclock_cost_millicells: 1000
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 180
+    armor_hits: 2
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 27
+        boxes:
+          - offset_x: 39322
+            offset_y: 52429
+            width: 72090
+            height: 52429
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -32768
+            offset_y: 0
+            width: 65536
+            height: 124518
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -26214
+            offset_y: 0
+            width: 52428
+            height: 117965
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "BreachImpactConnect"
+
+  - move_id: arc_bolt
+    numeric_id: 1020
+    display_name: "Arc Bolt"
+    category: SPECIAL
+    input_motion: 236_P
+    hit_height: MID
+    startup_frames: 14
+    active_frames: 2
+    recovery_frames: 31
+    total_frames: 47
+    hitstop_frames: 10
+    blockstop_frames: 10
+    on_hit_adv: 2
+    on_block_adv: -5
+    damage: 700
+    chip_damage: 100
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 140
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 15
+        boxes:
+          - offset_x: 52429
+            offset_y: 65536
+            width: 45875
+            height: 32768
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -32768
+            offset_y: 0
+            width: 65536
+            height: 124518
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -26214
+            offset_y: 0
+            width: 52428
+            height: 117965
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "HitMedium"
+
+  - move_id: piston_upper_ex
+    numeric_id: 1021
+    display_name: "Overclock Piston Upper"
+    category: OVERCLOCK_SPECIAL
+    input_motion: 623_2P
+    hit_height: MID
+    startup_frames: 5
+    active_frames: 10
+    recovery_frames: 34
+    total_frames: 49
+    hitstop_frames: 16
+    blockstop_frames: 14
+    on_hit_adv: 30
+    on_block_adv: -24
+    damage: 1400
+    chip_damage: 180
+    hitstun_decay_bps: 2000
+    overclock_cost_millicells: 2000
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 100
+    armor_hits: 0
+    invulnerable_windows:
+      - start_frame: 1
+        end_frame: 12
+        kind: FULL
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 6
+        boxes:
+          - offset_x: 26214
+            offset_y: 65536
+            width: 52429
+            height: 98304
+    hurtbox_keyframes:
+      - frame: 13
+        boxes:
+          - offset_x: -32768
+            offset_y: 19661
+            width: 65536
+            height: 124518
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -26214
+            offset_y: 0
+            width: 52428
+            height: 117965
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "HitHeavy"
+
+  - move_id: rail_slide
+    numeric_id: 1022
+    display_name: "Rail-Slide"
+    category: SPECIAL
+    input_motion: 214_K
+    hit_height: LOW
+    startup_frames: 12
+    active_frames: 10
+    recovery_frames: 20
+    total_frames: 42
+    hitstop_frames: 12
+    blockstop_frames: 10
+    on_hit_adv: 18
+    on_block_adv: -8
+    damage: 850
+    chip_damage: 100
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 140
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 13
+        boxes:
+          - offset_x: 32768
+            offset_y: 0
+            width: 78643
+            height: 26214
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -32768
+            offset_y: 0
+            width: 65536
+            height: 72090
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -26214
+            offset_y: 0
+            width: 52428
+            height: 72090
+    vfx_anchor: "root_motion"
+    sfx_cue: "HitMedium"

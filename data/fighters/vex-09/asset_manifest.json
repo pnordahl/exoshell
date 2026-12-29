@@ -1,0 +1,62 @@
+{
+  "contract_version": 1,
+  "fighter_id": "vex-09",
+  "tier": "L0_GREYBOX",
+  "primary_format": "glTF 2.0",
+  "fallback_tier": "L0_GREYBOX",
+  "rig_mesh_path": "assets/fighters/vex-09/l0_greybox.glb",
+  "required_sockets": [
+    "head_socket",
+    "l_hand_socket",
+    "r_hand_socket",
+    "root_motion"
+  ],
+  "budgets": {
+    "lod0_min_tris": 65000,
+    "lod0_max_tris": 95000,
+    "max_deform_bones": 110,
+    "max_dynamic_helper_bones": 16,
+    "max_smear_meshes": 8,
+    "max_pbr_texture_sets_2k": 3,
+    "min_texel_density_px_per_cm": 10.24,
+    "max_shader_instructions_base_pass": 180
+  },
+  "actions": {
+    "idle": {
+      "asset_path": "assets/fighters/vex-09/anims/idle.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "5_lp": {
+      "asset_path": "assets/fighters/vex-09/anims/5_lp.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "5_mp": {
+      "asset_path": "assets/fighters/vex-09/anims/5_mp.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "arc_bolt": {
+      "asset_path": "assets/fighters/vex-09/anims/arc_bolt.glb",
+      "blend_time": 0.0,
+      "root_motion": false,
+      "stepped_fps": 60
+    },
+    "piston_upper_ex": {
+      "asset_path": "assets/fighters/vex-09/anims/piston_upper_ex.glb",
+      "blend_time": 0.0,
+      "root_motion": true,
+      "stepped_fps": 60
+    },
+    "rail_slide": {
+      "asset_path": "assets/fighters/vex-09/anims/rail_slide.glb",
+      "blend_time": 0.0,
+      "root_motion": true,
+      "stepped_fps": 60
+    }
+  }
+}

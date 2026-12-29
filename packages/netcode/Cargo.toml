@@ -1,0 +1,11 @@
+[package]
+name = "penance-netcode"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "GGRS/GGPO rollback wrapper and forced 7-frame rollback sync-test harness for PENANCE (WS2)."
+
+[dependencies]
+penance-contracts = { path = "../../contracts/penance-contracts" }
+sim-core = { path = "../sim-core" }

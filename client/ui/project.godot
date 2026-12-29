@@ -1,0 +1,22 @@
+; Engine configuration file.
+; PENANCE — Godot 4.8+ UI & Training Frame Meter Shell (WS6)
+; Standalone console-ready HUD test shell consuming contracts/mocks/sample_frame_snapshot.json
+
+config_version=5
+
+[application]
+
+config/name="PENANCE_UI_Shell"
+run/main_scene="res://scenes/match_hud.tscn"
+config/features=PackedStringArray("4.8", "Forward Plus")
+
+[display]
+
+window/size/viewport_width=1920
+window/size/viewport_height=1080
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[rendering]
+
+renderer/rendering_method="forward_plus"

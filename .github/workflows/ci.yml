@@ -1,0 +1,41 @@
+name: PENANCE Phase 0 Determinism & Schema CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  rust-determinism:
+    name: Rust Format, Zero-Float Clippy, Tests & 1k-Tick Determinism
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Check formatting
+        run: cargo fmt --all -- --check
+      - name: Run Clippy (deny float arithmetic in sim-core & contracts)
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: Run workspace unit & rollback sync tests
+        run: cargo test --workspace
+      - name: Run 1,000-tick determinism & zero-allocation proof
+        run: cargo run --release -p sim-runner -- --frames 1000 --verify-determinism --verify-zero-alloc
+
+  schemas-and-manifests:
+    name: Fighter YAML & AssetManifest Validation
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate fighter YAML files & competitive frame-data invariants
+        run: python3 tools/qa-sim/lint_fighter.py --all
+      - name: Validate AssetManifests against AAA budgets
+        run: python3 tools/art-pipeline/verify_manifest.py --all

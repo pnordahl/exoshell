@@ -1,0 +1,15 @@
+[package]
+name = "penance-gdext-bridge"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "godot-rust GDExtension bridge consuming immutable FrameSnapshots from sim-core (WS4)."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+godot = { version = "0.5.6", features = ["api-4-7"] }
+penance-contracts = { path = "../../../contracts/penance-contracts" }
+sim-core = { path = "../../../packages/sim-core" }

@@ -1,0 +1,13 @@
+[package]
+name = "penance-contracts"
+version = "0.1.0"
+edition = "2024"
+description = "Frozen zero-float, zero-alloc C-ABI POD contracts for PENANCE."
+publish = false
+
+[features]
+default = []
+serde = ["dep:serde"]
+
+[dependencies]
+serde = { version = "1.0", default-features = false, features = ["derive"], optional = true }

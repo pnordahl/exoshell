@@ -1,0 +1,22 @@
+# Rust build outputs
+/target/
+**/*.rs.bk
+
+# Godot 4.8+ local editor cache
+client/rendering/.godot/
+client/ui/.godot/
+**/.godot/
+*.import
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# OS & editor junk
+.DS_Store
+Thumbs.db
+*.swp
+*.tmp
+/build/

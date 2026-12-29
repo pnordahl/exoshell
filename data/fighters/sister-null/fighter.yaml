@@ -1,0 +1,205 @@
+# Sister Null — Rushdown / Cyber-Assassin (WS3 Starter Definition)
+contract_version: 1
+fighter_id: sister-null
+numeric_id: 2
+display_name: "Sister Null"
+archetype: "Rushdown / Assassin"
+max_hp: 9000
+forward_walk_fixed: 4063
+back_walk_fixed: 3015
+jump_arc_frames: 42
+asset_manifest_id: "sister-null"
+moves:
+  - move_id: 5_lp
+    numeric_id: 2001
+    display_name: "Monofilament Jab"
+    category: NORMAL
+    input_motion: 5_LP
+    hit_height: HIGH
+    startup_frames: 3
+    active_frames: 3
+    recovery_frames: 7
+    total_frames: 13
+    hitstop_frames: 6
+    blockstop_frames: 6
+    on_hit_adv: 4
+    on_block_adv: -1
+    damage: 280
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 50
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 4
+        end_frame: 6
+        on_hit: true
+        on_block: true
+        on_whiff: false
+        target_move_ids: ["5_lp", "apostasy_rekka_1", "phase_drift"]
+    hitbox_keyframes:
+      - frame: 4
+        boxes:
+          - offset_x: 32768
+            offset_y: 78643
+            width: 45875
+            height: 19661
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 117965
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 0
+            width: 45875
+            height: 111411
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "HitLight"
+
+  - move_id: apostasy_rekka_1
+    numeric_id: 2020
+    display_name: "Apostasy Rekka (Stage 1)"
+    category: SPECIAL
+    input_motion: 236_P
+    hit_height: MID
+    startup_frames: 10
+    active_frames: 4
+    recovery_frames: 18
+    total_frames: 32
+    hitstop_frames: 10
+    blockstop_frames: 10
+    on_hit_adv: 3
+    on_block_adv: -4
+    damage: 550
+    chip_damage: 80
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 110
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows:
+      - start_frame: 11
+        end_frame: 18
+        on_hit: true
+        on_block: true
+        on_whiff: false
+        target_move_ids: ["apostasy_rekka_1"]
+    hitbox_keyframes:
+      - frame: 11
+        boxes:
+          - offset_x: 39322
+            offset_y: 65536
+            width: 65536
+            height: 32768
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 117965
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 0
+            width: 45875
+            height: 111411
+    vfx_anchor: "l_hand_socket"
+    sfx_cue: "HitMedium"
+
+  - move_id: phase_drift
+    numeric_id: 2021
+    display_name: "Phase Drift"
+    category: SPECIAL
+    input_motion: 214_K
+    hit_height: NONE
+    startup_frames: 6
+    active_frames: 10
+    recovery_frames: 8
+    total_frames: 24
+    hitstop_frames: 0
+    blockstop_frames: 0
+    on_hit_adv: 0
+    on_block_adv: 0
+    damage: 0
+    chip_damage: 0
+    hitstun_decay_bps: 1500
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 40
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes: []
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 0
+            width: 58982
+            height: 104858
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -16384
+            offset_y: 0
+            width: 32768
+            height: 104858
+    vfx_anchor: "root_motion"
+    sfx_cue: "SurgeDashBurst"
+
+  - move_id: synapse_shredder
+    numeric_id: 2022
+    display_name: "Synapse Shredder"
+    category: SPECIAL
+    input_motion: AIR_214_P
+    hit_height: HIGH
+    startup_frames: 11
+    active_frames: 12
+    recovery_frames: 14
+    total_frames: 37
+    hitstop_frames: 12
+    blockstop_frames: 10
+    on_hit_adv: 6
+    on_block_adv: -2
+    damage: 780
+    chip_damage: 90
+    hitstun_decay_bps: 1600
+    overclock_cost_millicells: 0
+    penance_cost_millistocks: 0
+    penance_gain_millistocks: 130
+    armor_hits: 0
+    invulnerable_windows: []
+    cancel_windows: []
+    hitbox_keyframes:
+      - frame: 12
+        boxes:
+          - offset_x: 26214
+            offset_y: 13107
+            width: 58982
+            height: 45875
+    hurtbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -29491
+            offset_y: 13107
+            width: 58982
+            height: 98304
+    pushbox_keyframes:
+      - frame: 1
+        boxes:
+          - offset_x: -22938
+            offset_y: 13107
+            width: 45875
+            height: 98304
+    vfx_anchor: "r_hand_socket"
+    sfx_cue: "HitMedium"

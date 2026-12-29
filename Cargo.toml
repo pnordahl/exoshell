@@ -1,0 +1,22 @@
+[workspace]
+resolver = "3"
+members = [
+    "contracts/penance-contracts",
+    "packages/sim-core",
+    "packages/netcode",
+    "client/rendering/gdext-bridge",
+    "client/audio",
+    "tools/qa-sim",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "UNLICENSED"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "warn"
+
+[workspace.lints.clippy]
+all = { level = "deny", priority = -1 }

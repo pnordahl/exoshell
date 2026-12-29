@@ -1,0 +1,10 @@
+[package]
+name = "penance-audio"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish = false
+description = "Event-driven SfxEvent router behind a thin Godot native audio bus adapter (WS5)."
+
+[dependencies]
+penance-contracts = { path = "../../contracts/penance-contracts" }

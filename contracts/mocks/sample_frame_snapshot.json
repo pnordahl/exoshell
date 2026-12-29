@@ -1,0 +1,81 @@
+{
+  "contract_version": 1,
+  "frame_number": 240,
+  "checksum": 14695981039346656037,
+  "round_number": 1,
+  "round_timer_frames": 5700,
+  "fighters": [
+    {
+      "fighter_id": 1,
+      "fighter_slug": "vex-09",
+      "position": { "x": -131072, "y": 0 },
+      "velocity": { "x": 3145, "y": 0 },
+      "facing": "FacingRight",
+      "in_meltdown": 0,
+      "action_id": 1002,
+      "action_name": "5_mp",
+      "action_frame": 6,
+      "hitstop_remaining": 10,
+      "overclock_millicells": 4000,
+      "penance_millistocks": 1250,
+      "meltdown_timer": 0,
+      "hp": 9400,
+      "max_hp": 10000,
+      "frame_advantage": 4,
+      "combo_count": 2,
+      "pushbox": { "left": -157286, "top": 117964, "right": -104858, "bottom": 0 },
+      "active_hitboxes": [
+        { "left": -98304, "top": 98304, "right": -13107, "bottom": 58982 }
+      ],
+      "active_hurtboxes": [
+        { "left": -163840, "top": 124518, "right": -98304, "bottom": 0 }
+      ]
+    },
+    {
+      "fighter_id": 3,
+      "fighter_slug": "kiln-4",
+      "position": { "x": 32768, "y": 0 },
+      "velocity": { "x": -2097, "y": 0 },
+      "facing": "FacingLeft",
+      "in_meltdown": 0,
+      "action_id": 9,
+      "action_name": "hitstun",
+      "action_frame": 1,
+      "hitstop_remaining": 10,
+      "overclock_millicells": 5000,
+      "penance_millistocks": 2000,
+      "meltdown_timer": 0,
+      "hp": 10350,
+      "max_hp": 11500,
+      "frame_advantage": -4,
+      "combo_count": 0,
+      "pushbox": { "left": -6554, "top": 137625, "right": 72090, "bottom": 0 },
+      "active_hitboxes": [],
+      "active_hurtboxes": [
+        { "left": -19661, "top": 144179, "right": 85197, "bottom": 0 }
+      ]
+    }
+  ],
+  "vfx_events": [
+    {
+      "effect_id": "HitSparkMedium",
+      "severity": 7500,
+      "location": { "x": -19661, "y": 78643 },
+      "mirror": 0
+    }
+  ],
+  "sfx_events": [
+    {
+      "sound_cue_id": "HitMedium",
+      "intensity_bps": 8000,
+      "location": { "x": -19661, "y": 78643 }
+    }
+  ],
+  "camera_impulses": [
+    {
+      "trauma_bps": 3500,
+      "decay_frames": 10,
+      "direction": { "x": 65536, "y": 0 }
+    }
+  ]
+}
