@@ -12,8 +12,8 @@ signal dummy_guard_mode_changed(mode: String)
 signal reset_positions_requested()
 signal quit_match_requested()
 
-const MOCK_REL_PATH := "../../contracts/mocks/sample_frame_snapshot.json"
-const FrameMeterStripScript = preload("res://scripts/frame_meter_strip.gd")
+const MOCK_REL_PATH := "../contracts/mocks/sample_frame_snapshot.json"
+const FrameMeterStripScript = preload("res://ui/scripts/frame_meter_strip.gd")
 
 # Frozen Phase 0 contract constants (/contracts/penance-contracts/src/lib.rs)
 const CONTRACT_VERSION := 1

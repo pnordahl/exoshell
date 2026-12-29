@@ -33,7 +33,12 @@ cargo run -p sim-runner -- --frames 1000 --verify-determinism --verify-zero-allo
 python3 tools/qa-sim/lint_fighter.py --all
 python3 tools/art-pipeline/verify_manifest.py --all
 
-# 4. Godot 4.8+ headless project verification
-godot --headless --path client/rendering --quit
-# (On macOS with Godot.app: /Applications/Godot.app/Contents/MacOS/Godot --headless --path client/rendering --quit)
+# 4. Godot 4.8+ unified playable client (Arena + HUD + Audio + GDExtension)
+/Applications/Godot.app/Contents/MacOS/Godot --path client
+
+# 5. Live 2-window local UDP P2P rollback test (127.0.0.1:7000 <-> 7001)
+./tools/launch_p2p_local.sh
+
+# 6. Headless Godot 4.8+ runtime verification (WS4 + WS5 + WS6 + M1 integration)
+python3 tools/art-pipeline/capture_visual_diff.py --check-only
 ```

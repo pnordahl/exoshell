@@ -12,4 +12,5 @@ crate-type = ["cdylib", "rlib"]
 [dependencies]
 godot = { version = "0.5.6", features = ["api-4-7"] }
 penance-contracts = { path = "../../../contracts/penance-contracts" }
+penance-netcode = { path = "../../../packages/netcode" }
 sim-core = { path = "../../../packages/sim-core" }

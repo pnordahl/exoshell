@@ -1,11 +1,11 @@
 extends SceneTree
 
-const CombatCameraScript := preload("res://scripts/combat_camera.gd")
-const DebugBoxOverlayScript := preload("res://scripts/debug_box_overlay.gd")
+const CombatCameraScript := preload("res://rendering/scripts/combat_camera.gd")
+const DebugBoxOverlayScript := preload("res://rendering/scripts/debug_box_overlay.gd")
 
 ## Headless verification harness for WS4 (`/client/rendering/`).
 ## Run with:
-##   Godot --headless --path client/rendering --script res://scripts/verify_rendering_scene.gd
+##   Godot --headless --path client --script res://rendering/scripts/verify_rendering_scene.gd
 
 var _failures: PackedStringArray = PackedStringArray()
 var _arena: Node = null
@@ -18,7 +18,7 @@ func _assert_true(cond: bool, msg: String) -> void:
 
 func _initialize() -> void:
 	print("[WS4 Verify] Starting Godot 4.8 rendering & GDExtension verification...")
-	var packed: PackedScene = load("res://scenes/greybox_arena.tscn")
+	var packed: PackedScene = load("res://rendering/scenes/greybox_arena.tscn")
 	_assert_true(packed != null, "greybox_arena.tscn must load cleanly")
 	if packed == null:
 		quit(1)

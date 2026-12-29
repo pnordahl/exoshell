@@ -15,8 +15,8 @@ const TIER_ORDER := {
 	"L4_FINAL": 4,
 }
 
-const DEFAULT_MANIFEST_ROOT_REL := "../../data/fighters"
-const DEFAULT_ASSET_ROOT_REL := "../.."
+const DEFAULT_MANIFEST_ROOT_REL := "../data/fighters"
+const DEFAULT_ASSET_ROOT_REL := ".."
 
 const FIGHTER_ID_TO_SLUG := {
 	1: "vex-09",

@@ -11,12 +11,17 @@
 
 pub mod telemetry;
 
+use std::net::SocketAddr;
+
 use godot::prelude::*;
 use penance_contracts::{
     BoxBounds, CameraImpulse, FighterSnapshot, FrameSnapshot, InputPacket, SfxEvent, Vec2Fixed,
     VfxEvent,
 };
-use sim_core::{GameState, step};
+use penance_netcode::{
+    P2PSession, RollbackError, SessionConfig, SessionState, SessionStats, UdpPeerSocket,
+};
+use sim_core::{FighterMoveset, GameState, default_moveset, step_with_movesets};
 use telemetry::{
     CameraTraumaSummary, WorldRect, action_name, active_camera_impulses_slice,
     active_hitboxes_slice, active_hurtboxes_slice, active_sfx_events_slice,
@@ -34,11 +39,15 @@ unsafe impl ExtensionLibrary for PenanceExtension {}
 
 /// Pure-Rust presentation bridge core testable without a running Godot engine.
 ///
-/// Owns `GameState` privately and exposes only deterministic stepping plus
+/// Owns `GameState`, optional YAML-loaded movesets, and an optional live UDP
+/// [`P2PSession`] privately, exposing only deterministic stepping plus
 /// read-only `FrameSnapshot` telemetry.
 pub struct SimBridgeCore {
     state: GameState,
+    movesets: [FighterMoveset; 2],
     latest_snapshot: FrameSnapshot,
+    p2p_session: Option<P2PSession<UdpPeerSocket>>,
+    p2p_last_error: Option<String>,
 }
 
 impl SimBridgeCore {
@@ -48,26 +57,165 @@ impl SimBridgeCore {
         let latest_snapshot = state.to_snapshot();
         Self {
             state,
+            movesets: [*default_moveset(p1_id), *default_moveset(p2_id)],
             latest_snapshot,
+            p2p_session: None,
+            p2p_last_error: None,
         }
     }
 
-    /// Reset the simulation to a clean round start for `p1_id` vs `p2_id`.
+    /// Reset the simulation to a clean round start for `p1_id` vs `p2_id`
+    /// and exit any active P2P session.
     pub fn reset(&mut self, p1_id: u32, p2_id: u32) -> FrameSnapshot {
+        self.p2p_session = None;
+        self.p2p_last_error = None;
         self.state = GameState::new_match(p1_id, p2_id);
+        self.movesets = [*default_moveset(p1_id), *default_moveset(p2_id)];
         self.latest_snapshot = self.state.to_snapshot();
         self.latest_snapshot
     }
 
-    /// Advance the simulation by one 60 FPS tick using `InputMap`-derived bitmasks.
+    /// Parse and install a declarative `fighter.yaml` moveset for player slot `0` or `1`.
+    pub fn load_fighter_yaml(&mut self, player_index: i64, yaml_text: &str) -> Result<(), String> {
+        let idx = clamp_player_index(player_index);
+        let parsed = FighterMoveset::parse_yaml(yaml_text)
+            .map_err(|e| format!("Failed to parse fighter YAML for slot {idx}: {e:?}"))?;
+        self.movesets[idx] = parsed;
+        Ok(())
+    }
+
+    /// Advance the local simulation by one 60 FPS tick using `InputMap`-derived bitmasks.
     pub fn step_inputs(&mut self, p1_buttons: u16, p2_buttons: u16) -> FrameSnapshot {
         let next_frame = self.state.frame_number.saturating_add(1);
         let inputs = [
             InputPacket::new(next_frame, 0, p1_buttons),
             InputPacket::new(next_frame, 1, p2_buttons),
         ];
-        self.latest_snapshot = step(&mut self.state, inputs);
+        self.latest_snapshot = step_with_movesets(
+            &mut self.state,
+            inputs,
+            [&self.movesets[0], &self.movesets[1]],
+        );
         self.latest_snapshot
+    }
+
+    /// Start a live non-blocking UDP peer-to-peer GGPO/GGRS rollback session.
+    pub fn start_p2p_udp(
+        &mut self,
+        local_player: u8,
+        bind_addr: &str,
+        remote_addr: &str,
+        p1_id: u32,
+        p2_id: u32,
+        input_delay: u64,
+    ) -> Result<(), String> {
+        let local_sock: SocketAddr = bind_addr
+            .parse()
+            .map_err(|e| format!("Invalid bind_addr '{bind_addr}': {e}"))?;
+        let remote_sock: SocketAddr = remote_addr
+            .parse()
+            .map_err(|e| format!("Invalid remote_addr '{remote_addr}': {e}"))?;
+        let socket = UdpPeerSocket::bind(local_sock, remote_sock)
+            .map_err(|e| format!("Failed to bind UDP {local_sock} -> {remote_sock}: {e}"))?;
+
+        let mut cfg = SessionConfig::for_player(local_player.min(1));
+        cfg.input_delay = input_delay.min(16);
+        cfg.disconnect_timeout_ticks = 600;
+
+        let initial_state = GameState::new_match(p1_id, p2_id);
+        let session = P2PSession::new(initial_state, cfg, socket)
+            .map_err(|e| format!("Failed to initialize P2PSession: {e:?}"))?;
+
+        self.state = *session.state();
+        self.movesets = [*default_moveset(p1_id), *default_moveset(p2_id)];
+        self.latest_snapshot = self.state.to_snapshot();
+        self.p2p_session = Some(session);
+        self.p2p_last_error = None;
+        Ok(())
+    }
+
+    /// Tear down the active UDP P2P session and return to local simulation mode.
+    pub fn stop_p2p_udp(&mut self) {
+        self.p2p_session = None;
+        self.p2p_last_error = None;
+    }
+
+    /// Returns `true` when a UDP P2P rollback session is currently active.
+    #[inline]
+    pub fn is_p2p_active(&self) -> bool {
+        self.p2p_session.is_some()
+    }
+
+    /// Human-readable P2P lifecycle state (`"OFF"`, `"SYNCHRONIZING"`, `"RUNNING"`, `"DISCONNECTED"`).
+    #[inline]
+    pub fn p2p_state_name(&self) -> &'static str {
+        match self.p2p_session.as_ref().map(P2PSession::session_state) {
+            None => "OFF",
+            Some(SessionState::Synchronizing) => "SYNCHRONIZING",
+            Some(SessionState::Running) => "RUNNING",
+            Some(SessionState::Disconnected) => "DISCONNECTED",
+        }
+    }
+
+    /// Return the latest P2P `SessionStats` snapshot, if a session is active.
+    #[inline]
+    pub fn p2p_stats(&self) -> Option<SessionStats> {
+        self.p2p_session.as_ref().map(P2PSession::stats)
+    }
+
+    /// Return the latest P2P error description, if any.
+    #[inline]
+    pub fn p2p_last_error(&self) -> Option<&str> {
+        self.p2p_last_error.as_deref()
+    }
+
+    /// Poll remote UDP packets, perform handshake/rollbacks, submit `local_buttons`,
+    /// and advance the P2P rollback session by one 60 FPS tick when synchronized.
+    pub fn step_p2p_inputs(&mut self, local_buttons: u16) -> Result<FrameSnapshot, String> {
+        let Some(session) = self.p2p_session.as_mut() else {
+            return Err(String::from("No active P2P session"));
+        };
+
+        if let Err(err) = session.poll_remote_clients() {
+            let msg = format!("P2P poll error: {err:?}");
+            self.p2p_last_error = Some(msg.clone());
+            return Err(msg);
+        }
+
+        match session.session_state() {
+            SessionState::Synchronizing => {
+                let _ = session.resend_unacked_inputs();
+                self.state = *session.state();
+                self.latest_snapshot = self.state.to_snapshot();
+                Ok(self.latest_snapshot)
+            }
+            SessionState::Disconnected => {
+                let msg = String::from("P2P peer disconnected");
+                self.p2p_last_error = Some(msg.clone());
+                Err(msg)
+            }
+            SessionState::Running => {
+                let _ = session.add_local_input(local_buttons);
+                match session.advance_frame() {
+                    Ok(snap) => {
+                        self.state = *session.state();
+                        self.latest_snapshot = snap;
+                        Ok(snap)
+                    }
+                    Err(RollbackError::PredictionThresholdReached { .. }) => {
+                        let _ = session.resend_unacked_inputs();
+                        self.state = *session.state();
+                        self.latest_snapshot = self.state.to_snapshot();
+                        Ok(self.latest_snapshot)
+                    }
+                    Err(err) => {
+                        let msg = format!("P2P advance error: {err:?}");
+                        self.p2p_last_error = Some(msg.clone());
+                        Err(msg)
+                    }
+                }
+            }
+        }
     }
 
     /// Borrow the latest immutable `FrameSnapshot`.
@@ -161,6 +309,102 @@ impl PenanceSimBridge {
     pub fn reset_match(&mut self, p1_fighter_id: i64, p2_fighter_id: i64) {
         self.core
             .reset(p1_fighter_id.max(1) as u32, p2_fighter_id.max(1) as u32);
+    }
+
+    /// Load a declarative `fighter.yaml` moveset into player slot `0` or `1`.
+    #[func]
+    pub fn load_fighter_yaml(&mut self, player_index: i64, yaml_text: GString) -> bool {
+        let text = yaml_text.to_string();
+        match self.core.load_fighter_yaml(player_index, &text) {
+            Ok(()) => true,
+            Err(err) => {
+                godot_warn!("{err}");
+                false
+            }
+        }
+    }
+
+    /// Start a live UDP peer-to-peer rollback session (`local_player`: `0`=P1, `1`=P2).
+    #[func]
+    pub fn start_p2p_udp(
+        &mut self,
+        local_player: i64,
+        bind_addr: GString,
+        remote_addr: GString,
+        p1_fighter_id: i64,
+        p2_fighter_id: i64,
+        input_delay: i64,
+    ) -> bool {
+        let bind_str = bind_addr.to_string();
+        let remote_str = remote_addr.to_string();
+        match self.core.start_p2p_udp(
+            local_player.clamp(0, 1) as u8,
+            &bind_str,
+            &remote_str,
+            p1_fighter_id.max(1) as u32,
+            p2_fighter_id.max(1) as u32,
+            input_delay.clamp(0, 16) as u64,
+        ) {
+            Ok(()) => true,
+            Err(err) => {
+                godot_warn!("{err}");
+                false
+            }
+        }
+    }
+
+    /// Stop any active UDP P2P session and return to local simulation mode.
+    #[func]
+    pub fn stop_p2p_udp(&mut self) {
+        self.core.stop_p2p_udp();
+    }
+
+    /// Return `true` when a UDP P2P rollback session is currently active.
+    #[func]
+    pub fn is_p2p_active(&self) -> bool {
+        self.core.is_p2p_active()
+    }
+
+    /// Return P2P lifecycle state string (`"OFF"`, `"SYNCHRONIZING"`, `"RUNNING"`, `"DISCONNECTED"`).
+    #[func]
+    pub fn get_p2p_state(&self) -> GString {
+        GString::from(self.core.p2p_state_name())
+    }
+
+    /// Return P2P rollback telemetry as a Godot `Dictionary`.
+    #[func]
+    pub fn get_p2p_stats(&self) -> VarDictionary {
+        let mut d = VarDictionary::new();
+        let _ = d.insert("active", self.core.is_p2p_active());
+        let _ = d.insert("state", self.core.p2p_state_name());
+        if let Some(s) = self.core.p2p_stats() {
+            let _ = d.insert("current_frame", s.current_frame as i64);
+            let _ = d.insert("confirmed_frame", s.confirmed_frame as i64);
+            let _ = d.insert("total_rollbacks", s.total_rollbacks as i64);
+            let _ = d.insert("max_rollback_depth", s.max_rollback_depth as i64);
+            let _ = d.insert("predicted_frames", s.predicted_frames as i64);
+            let _ = d.insert("packets_sent", s.packets_sent as i64);
+            let _ = d.insert("packets_received", s.packets_received as i64);
+            let _ = d.insert("checksum_checks_passed", s.checksum_checks_passed as i64);
+            let _ = d.insert("desyncs_detected", s.desyncs_detected as i64);
+            let _ = d.insert("local_frame_advantage", i64::from(s.local_frame_advantage));
+        }
+        if let Some(err) = self.core.p2p_last_error() {
+            let _ = d.insert("last_error", err);
+        }
+        d
+    }
+
+    /// Step active UDP P2P rollback session with local player's `InputMap` bitmask.
+    #[func]
+    pub fn step_p2p_tick(&mut self, local_buttons: i64) -> i64 {
+        match self.core.step_p2p_inputs(local_buttons as u16) {
+            Ok(snap) => snap.checksum as i64,
+            Err(err) => {
+                godot_warn!("{err}");
+                self.core.snapshot().checksum as i64
+            }
+        }
     }
 
     /// Step simulation one fixed 60 FPS tick and return the current frame checksum as `i64`.
@@ -729,5 +973,90 @@ mod tests {
         assert_eq!(core.fighter(0).fighter_id, 1);
         assert_eq!(core.fighter(1).fighter_id, 3);
         assert_eq!(core.fighter(42).fighter_id, 3);
+    }
+
+    #[test]
+    fn bridge_core_loads_fighter_yaml_movesets() {
+        let vex_yaml = include_str!("../../../../data/fighters/vex-09/fighter.yaml");
+        let kiln_yaml = include_str!("../../../../data/fighters/kiln-4/fighter.yaml");
+
+        let mut core = SimBridgeCore::new(1, 3);
+        core.load_fighter_yaml(0, vex_yaml)
+            .expect("vex-09 fighter.yaml must parse into SimBridgeCore");
+        core.load_fighter_yaml(1, kiln_yaml)
+            .expect("kiln-4 fighter.yaml must parse into SimBridgeCore");
+
+        let snap = core.step_inputs(input_bits::LP, input_bits::LEFT);
+        assert_eq!(snap.frame_number, 1);
+        assert_ne!(snap.checksum, 0);
+    }
+
+    #[test]
+    fn bridge_core_live_udp_p2p_session_zero_desync() {
+        // Reserve two ephemeral loopback UDP ports cleanly before binding peers.
+        let probe_a = match std::net::UdpSocket::bind("127.0.0.1:0") {
+            Ok(s) => s,
+            Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => return,
+            Err(e) => panic!("bind probe A: {e}"),
+        };
+        let probe_b = match std::net::UdpSocket::bind("127.0.0.1:0") {
+            Ok(s) => s,
+            Err(e) if e.kind() == std::io::ErrorKind::PermissionDenied => return,
+            Err(e) => panic!("bind probe B: {e}"),
+        };
+        let addr_a = probe_a.local_addr().expect("addr A").to_string();
+        let addr_b = probe_b.local_addr().expect("addr B").to_string();
+        drop(probe_a);
+        drop(probe_b);
+
+        let mut p1 = SimBridgeCore::new(1, 3);
+        let mut p2 = SimBridgeCore::new(1, 3);
+        p1.start_p2p_udp(0, &addr_a, &addr_b, 1, 3, 1)
+            .expect("start P1 UDP P2P");
+        p2.start_p2p_udp(1, &addr_b, &addr_a, 1, 3, 1)
+            .expect("start P2 UDP P2P");
+        assert!(p1.is_p2p_active());
+        assert_eq!(p1.p2p_state_name(), "SYNCHRONIZING");
+
+        // Handshake + 180 synchronized gameplay frames over real UDP loopback.
+        for tick in 0..240u32 {
+            let b1 = if tick % 10 < 4 {
+                input_bits::RIGHT
+            } else if tick % 10 == 5 {
+                input_bits::LP
+            } else {
+                0
+            };
+            let b2 = if tick % 9 < 3 { input_bits::LEFT } else { 0 };
+            if let Err(err) = p1.step_p2p_inputs(b1) {
+                if err.contains("PermissionDenied") {
+                    p1.stop_p2p_udp();
+                    p2.stop_p2p_udp();
+                    assert!(!p1.is_p2p_active());
+                    assert_eq!(p1.p2p_state_name(), "OFF");
+                    return;
+                }
+                panic!("p1 step: {err}");
+            }
+            if let Err(err) = p2.step_p2p_inputs(b2) {
+                if err.contains("PermissionDenied") {
+                    p1.stop_p2p_udp();
+                    p2.stop_p2p_udp();
+                    return;
+                }
+                panic!("p2 step: {err}");
+            }
+            std::thread::sleep(std::time::Duration::from_micros(250));
+        }
+
+        assert_eq!(p1.p2p_state_name(), "RUNNING");
+        assert_eq!(p2.p2p_state_name(), "RUNNING");
+        let s1 = p1.p2p_stats().expect("p1 stats");
+        let s2 = p2.p2p_stats().expect("p2 stats");
+        assert!(s1.confirmed_frame >= 100);
+        assert!(s2.confirmed_frame >= 100);
+        assert_eq!(s1.desyncs_detected, 0);
+        assert_eq!(s2.desyncs_detected, 0);
+        assert!(s1.checksum_checks_passed > 0);
     }
 }

@@ -2,7 +2,7 @@ extends SceneTree
 
 ## Headless Godot 4.8 runtime verification suite for WS6 `match_hud.tscn`.
 ## Run via:
-##   Godot --headless --path client/ui --script res://scripts/verify_hud_runtime.gd
+##   Godot --headless --path client --script res://ui/scripts/verify_hud_runtime.gd
 
 var _failures: Array[String] = []
 var _hud: Control = null
@@ -14,8 +14,8 @@ func _assert(cond: bool, msg: String) -> void:
 		push_error("[FAIL] " + msg)
 
 func _initialize() -> void:
-	var packed: PackedScene = load("res://scenes/match_hud.tscn")
-	_assert(packed != null, "Failed to load res://scenes/match_hud.tscn")
+	var packed: PackedScene = load("res://ui/scenes/match_hud.tscn")
+	_assert(packed != null, "Failed to load res://ui/scenes/match_hud.tscn")
 	if packed == null:
 		quit(1)
 		return

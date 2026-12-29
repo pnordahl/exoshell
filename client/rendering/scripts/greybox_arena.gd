@@ -15,12 +15,12 @@ signal snapshot_updated(snapshot: Dictionary)
 signal sfx_events_emitted(sfx_events: Array)
 signal vfx_events_emitted(vfx_events: Array)
 
-const AssetManifestScript := preload("res://scripts/asset_manifest_resolver.gd")
-const CombatCameraScript := preload("res://scripts/combat_camera.gd")
-const DebugBoxOverlayScript := preload("res://scripts/debug_box_overlay.gd")
+const AssetManifestScript := preload("res://rendering/scripts/asset_manifest_resolver.gd")
+const CombatCameraScript := preload("res://rendering/scripts/combat_camera.gd")
+const DebugBoxOverlayScript := preload("res://rendering/scripts/debug_box_overlay.gd")
 
 const FIXED_ONE := 65536.0
-const MOCK_REL_PATH := "../../contracts/mocks/sample_frame_snapshot.json"
+const MOCK_REL_PATH := "../contracts/mocks/sample_frame_snapshot.json"
 
 ## Action IDs matching `penance_contracts::universal_action`.
 const ACT_CROUCH := 3

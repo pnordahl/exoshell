@@ -1,4 +1,4 @@
-extends "res://scripts/audio_backend_adapter.gd"
+extends "res://audio/scripts/audio_backend_adapter.gd"
 class_name PenanceSfxBusAdapter
 
 ## Wave 1 Godot 4.8+ native AudioServer bus adapter for WS5 (`client/audio`).
@@ -25,8 +25,8 @@ const DEFAULT_SAMPLE_RATE := 22050.0
 const VOICE_POOL_SIZE := 26
 
 const MASTER_BUS_NAME := "Master"
-const DEFAULT_BUS_LAYOUT_PATH := "res://buses/penance_bus_layout.tres"
-const DEFAULT_MANIFEST_PATH := "res://manifests/audio_manifest_l0.json"
+const DEFAULT_BUS_LAYOUT_PATH := "res://audio/buses/penance_bus_layout.tres"
+const DEFAULT_MANIFEST_PATH := "res://audio/manifests/audio_manifest_l0.json"
 
 const PRIORITY_LOW := 1
 const PRIORITY_NORMAL := 2

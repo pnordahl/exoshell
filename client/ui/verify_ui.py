@@ -27,7 +27,8 @@ UI_ROOT = Path(__file__).resolve().parent
 REPO_ROOT = UI_ROOT.parent.parent
 SCENE_PATH = UI_ROOT / "scenes" / "match_hud.tscn"
 HUD_SCRIPT_PATH = UI_ROOT / "scripts" / "match_hud.gd"
-PROJECT_PATH = UI_ROOT / "project.godot"
+CLIENT_ROOT = UI_ROOT.parent
+PROJECT_PATH = CLIENT_ROOT / "project.godot"
 MOCK_SNAPSHOT_PATH = REPO_ROOT / "contracts" / "mocks" / "sample_frame_snapshot.json"
 
 INTERACTIVE_CONTROL_TYPES = {
@@ -165,7 +166,7 @@ def parse_tscn(path: Path) -> Tuple[int, Dict[str, Dict[str, str]], Set[str], Di
     for ext_id, meta in ext_resources.items():
         res_path = meta["path"]
         if res_path.startswith("res://"):
-            disk_path = UI_ROOT / res_path.removeprefix("res://")
+            disk_path = CLIENT_ROOT / res_path.removeprefix("res://")
             if not disk_path.is_file():
                 errors.append(f"{path}: ext_resource {ext_id!r} missing on disk: {disk_path}")
 
@@ -349,8 +350,8 @@ def verify_phase1_hud_structure(nodes: Dict[str, SceneNode]) -> List[str]:
 def verify_project_and_mock() -> List[str]:
     errors: List[str] = []
     project_text = PROJECT_PATH.read_text(encoding="utf-8")
-    if 'run/main_scene="res://scenes/match_hud.tscn"' not in project_text:
-        errors.append("project.godot: run/main_scene must point to res://scenes/match_hud.tscn")
+    if 'run/main_scene="res://scenes/main_match.tscn"' not in project_text:
+        errors.append("project.godot: run/main_scene must point to res://scenes/main_match.tscn")
 
     for action in ("ui_pause", "ui_reset_training", "ui_toggle_hitboxes", "ui_toggle_frame_meter"):
         if f"{action}={{" not in project_text:

@@ -135,6 +135,7 @@ version = "0.1.0"
 dependencies = [
  "godot",
  "penance-contracts",
+ "penance-netcode",
  "sim-core",
 ]
 

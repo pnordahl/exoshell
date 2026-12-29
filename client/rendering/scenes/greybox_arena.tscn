@@ -1,8 +1,8 @@
 [gd_scene load_steps=11 format=3]
 
-[ext_resource type="Script" path="res://scripts/greybox_arena.gd" id="1_arena"]
-[ext_resource type="Script" path="res://scripts/combat_camera.gd" id="2_camera"]
-[ext_resource type="Script" path="res://scripts/debug_box_overlay.gd" id="3_overlay"]
+[ext_resource type="Script" path="res://rendering/scripts/greybox_arena.gd" id="1_arena"]
+[ext_resource type="Script" path="res://rendering/scripts/combat_camera.gd" id="2_camera"]
+[ext_resource type="Script" path="res://rendering/scripts/debug_box_overlay.gd" id="3_overlay"]
 
 [sub_resource type="Environment" id="Environment_grimdark"]
 background_mode = 1

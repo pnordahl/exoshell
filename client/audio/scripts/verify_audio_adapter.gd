@@ -2,10 +2,10 @@ extends SceneTree
 
 ## Headless Godot 4.8+ verification script for WS5 (`client/audio`).
 ## Run via:
-##   godot --headless --path client/audio --script res://scripts/verify_audio_adapter.gd
+##   godot --headless --path client --script res://audio/scripts/verify_audio_adapter.gd
 
-const SfxBusAdapterScript := preload("res://scripts/sfx_bus_adapter.gd")
-const MOCK_REL_PATH := "../../contracts/mocks/sample_frame_snapshot.json"
+const SfxBusAdapterScript := preload("res://audio/scripts/sfx_bus_adapter.gd")
+const MOCK_REL_PATH := "../contracts/mocks/sample_frame_snapshot.json"
 
 var _failures: Array[String] = []
 var _adapter: Node = null
@@ -107,7 +107,7 @@ func _process(_delta: float) -> bool:
 
 	# 5. Verify AssetManifest indirection respects L0_GREYBOX fallback even with registered URI.
 	adapter.set_asset_tier("L0_GREYBOX")
-	adapter.register_manifest_cue("sfx.combat.hit_heavy", "res://buses/penance_bus_layout.tres")
+	adapter.register_manifest_cue("sfx.combat.hit_heavy", "res://audio/buses/penance_bus_layout.tres")
 	var l0_res: Dictionary = adapter.resolve_cue_asset("HitHeavy")
 	_assert(String(l0_res["mode"]) == "procedural_fallback", "L0_GREYBOX must force procedural fallback")
 
