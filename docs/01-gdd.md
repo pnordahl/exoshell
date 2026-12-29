@@ -1,28 +1,28 @@
-# **PENANCE — Game Design Document (GDD)**
+# **EXOSHELL — Game Design Document (GDD)**
 
 Master Design Specification & Competitive Combat Architecture
 
 # **1\. Executive Summary & High Concept**
 
-* **Working Title:** Penance  
+* **Title:** EXOSHELL  
 * **Genre:** 2D / 2.5D Competitive Fighting Game (Street Fighter Footsies & Neutral Lineage)  
-* **Aesthetic:** "Edgerunners Meets Blade Runner" — a visceral anime-cinematic 2.5D hybrid fusing Studio Trigger's electric kinetic linework, high-contrast cel shading, stepped afterimages, and neon speed-smears with *Blade Runner* (1982/2049)'s torrential rain-drenched neo-noir atmosphere, brutalist Spire-Nine megastructures, high-tech grimdark cybernetics, and deep violet/bruised-navy/asphalt-black shadows slashed by electric cyan, glowing magenta, warning sodium-amber, and searing acid green. Strict no-steampunk ban.  
-* **Elevator Pitch:** Street Fighter's razor-sharp 6-button grounded footsies fused with the oppressive weight, visceral cyber-mutilation, and ritualistic brutality of a grimdark dystopia. Every match is a televised corporate-inquisition trial where debt-bound fighters push their illegally overclocked augs to the brink of catastrophic system failure.  
+* **Aesthetic:** **"Graphic Redline"** — a 2.5D fusion of Bungie's *Marathon* graphic realism (ceramic bone-white and matte-obsidian synthetic shells, translucent polymer plating, oversized Swiss brutalist typography, barcode decals, hazard chevrons, acid-volt `#D4FF00`, signal-orange `#FF3B00`, and hyper-cyan `#00F0FF` safety accents), Studio Trigger's *Cyberpunk: Edgerunners* anime kineticism (stepped Sandevistan-style afterimages, sharp cel motion smears, chromatic aberration), and *Blade Runner* (1982/2049)'s rain-drenched brutalist neo-noir atmosphere (wet steel mesh, monumental fog-shrouded megastructures, volumetric drone searchlights). Strict no-steampunk and no-gothic/religious ban.  
+* **Elevator Pitch:** Street Fighter's razor-sharp 6-button grounded footsies fused with high-contrast graphic-cyberpunk lethality. Street runners, disavowed test pilots, and jailbroken synthetic combat shells clash in unlicensed rooftop proving circuits—pushing black-market chrome past manufacturer thermal tolerances until someone hits Thermal Lock or Flatlines.  
 * **Target Platforms & Performance Bar:** PC (Steam, Epic Games Store), PlayStation 5, Xbox Series X\|S. Deterministic 60.0 FPS gameplay simulation, custom asynchronous rollback netcode, seamless cross-play ecosystem.
 
 # **2\. Design Pillars**
 
 ## **Grounded, Lethal Footsies First**
 
-Neutral space, precise whiff-punishing, anti-air discipline, and intentional button commitments govern victory. Penance eliminates floaty, low-risk movement mechanics and runaway air mobility, reinforcing deliberate ground pacing, spatial tension, and decisive counter-hits.
+Neutral space, precise whiff-punishing, anti-air discipline, and intentional button commitments govern victory. EXOSHELL eliminates floaty, low-risk movement mechanics and runaway air mobility, reinforcing deliberate ground pacing, spatial tension, and decisive counter-hits.
 
 ## **Risk-Reward Cybernetic Overclocking**
 
-Fighters begin every round with maximum resource availability via the 6-Cell Thermal Core. This design stimulates immediate tactical choice and day-one offensive presence while imposing a severe penalty for overextension: resource depletion induces Thermal Meltdown, leaving fighters structurally vulnerable.
+Fighters begin every round with maximum resource availability via the 6-Cell Thermal Core. This design stimulates immediate tactical choice and day-one offensive presence while imposing a severe penalty for overextension: resource depletion induces **Thermal Lock** (Meltdown), leaving fighters structurally vulnerable.
 
 ## **Visceral Weight & Readability**
 
-Impacts deliver tactile satisfaction through deliberate hit-stop pauses, high-pressure white nitrogen/freon coolant venting, stepped Edgerunners-style Overclock afterimages, subtle chromatic aberration, and heavy cyber-mechanical audio resonance. Saturated neon-amber, electric-cyan, and magenta cybernetic wind-up cues and crisp hand-drawn edge lines ensure strict 16.6ms visual clarity against rain-drenched neo-noir backdrops.
+Impacts deliver tactile satisfaction through deliberate hit-stop pauses, high-pressure white nitrogen coolant venting, synthetic cyan/milky-teal biopolymer coolant sprays, stepped *Edgerunners*-style Overclock afterimages, subtle chromatic aberration, and surgical industrial/IDM sound design. High-visibility *Marathon*-spec fighter silhouettes and Swiss-grid cyber-tells ensure strict 16.6ms visual clarity against dark, rain-drenched brutalist backdrops.
 
 ## **Data-Driven Competitive Integrity**
 
@@ -30,18 +30,19 @@ Zero random number generation (RNG). Frame data is mathematically balanced acros
 
 # **3\. World, Lore & Visual Tone**
 
-## **The Setting: Spire-Nine / The Reliquary Sprawl**
+## **The Setting: Spire-Nine // The Off-Spec Circuits**
 
-Perpetual acid rain drenches the brutalist foundations of Spire-Nine, a vertical arcology managed by the algorithmic theocracy known as the Conglomerate Synod. Under Synod law, human flesh serves as collateral on high-interest neural-credit contracts. Defaults trigger immediate extraction or indefinite consignment to the Pit Broadcasts: state-monitored combat rituals where gladiators wager bodily integrity to erase digital tithes.
+Perpetual rain drenches the brutalist foundations of Spire-Nine, a vertical industrial megacity dominated by black-market cyberware brokers, arms manufacturers, and mercenary syndicates. Outside corporate testing labs, street runners, disavowed test pilots, and jailbroken synthetic combat frames compete in **unlicensed rooftop and sub-level proving circuits**—pushing uncertified hardware past factory thermal limits for contract bounties, live combat telemetry, and illegal firmware upgrades.
 
-## **Visual Identity: "Edgerunners Meets Blade Runner" (High-Tech Grimdark Neo-Noir)**
+## **Visual & Audio Identity: "Graphic Redline" (*Marathon* × *Edgerunners* × *Blade Runner*)**
 
-Anchored by the approved flagship gameplay keyframe (`docs/art/keyframe-tithe-foundry-v1.jpg`), *Penance* fuses Studio Trigger's raw kinetic anime velocity with *Blade Runner*'s atmospheric neon neo-noir grit:
+Anchored by the approved flagship gameplay keyframe (`docs/art/keyframe-deck09-rainfall-v1.jpg`), *EXOSHELL* solves 2.5D figure-ground readability by assigning each influence a clear visual role:
 
-* **Strict No-Steampunk Ban:** Absolutely no brass, copper, clockwork, gears, boilers, Victorian rivets, steam vents, leather vests, or goggle-punk tropes anywhere in characters, stages, or props.  
-* **Materials:** Pure futuristic high-tech cybernetics and brutalist infrastructure — carbon fiber weave, matte black composite alloys, brushed titanium, synthetic chrome, braided fiber-optic bundles, exposed cyberware ports, glowing subdermal neural circuits, LED status indicators, and cooling vents emitting white high-pressure nitrogen/freon vapor.  
-* **Lighting & Atmosphere:** Dense, torrential vertical rain reflecting across wet asphalt, steel mesh grates, and puddles. Deep violet, bruised navy, and asphalt-black shadows are cut by intense, saturated neon: electric cyan (`#00F0FF`), glowing magenta (`#FF00AA`), warning sodium-amber (`#FF9900`), and searing acid green (`#39FF14`), grounded by cyberware chrome (`#D0D5DD`), carbon matte (`#15171C`), and techwear slate (`#2D3139`). Volumetric searchlights, anamorphic lens flares, rain mist haze, towering translucent holographic advertisements, Synod "DEBT LEDGER" numeric deficit tickers, and glowing commercial/religious Kanji and gothic script project into the downpour.  
-* **Kinetic Stylization:** Visceral anime-cinematic hybrid — electric hand-drawn edge linework, high-contrast cel shading, stepped Sandevistan/Overclock afterimages, chromatic aberration, and glowing speed-streak motion smears layered over cinematic 2.5D lighting.
+* **Strict Bans:** Zero steampunk (no brass, copper, clockwork, gears, boilers, Victorian rivets, leather vests, or goggle-punk) and zero gothic/religious/monastic tropes (no cathedrals, nun habits, litanies, or clerical iconography).  
+* **Backgrounds (*Blade Runner*):** Dark, rain-drenched brutalist concrete and wet steel mesh decks disappearing into atmospheric fog, illuminated by volumetric searchlights from sleek geometric matte-white surveillance drones and massive distant Swiss-grid holographic industrial telemetry monoliths.  
+* **Fighters & Materials (*Marathon* Graphic Realism):** Matte-obsidian carbon fiber (`#0A0B0D`), ceramic bone-white composite shells (`#F2F2F0`), translucent smoked-polymer casings over glowing thermal coils, brushed titanium, exposed synthetic musculature, bold Swiss/grotesque industrial stencils, serial codes, barcode decals, and hazard chevrons slashed with high-visibility safety accents: **signal orange (`#FF3B00`)**, **acid volt (`#D4FF00`)**, and **hyper-cyan (`#00F0FF`)**. Heavy impacts vent white nitrogen vapor and spray synthetic cyan-teal biopolymer coolant instead of gore.  
+* **Motion & Impact (*Edgerunners*):** Crisp hand-drawn edge linework, high-contrast cel shading, stepped translucent Overclock afterimages, subtle chromatic aberration, and razor-edged cel motion smears.  
+* **Audiovisual Signature:** Sparse, clinical tension—ambient rain and low turbine hum punctuated by hyper-tactile mechanical transients (ceramic armor clacks, pneumatic locks, servo whines, crisp digital telemetry chirps on Perfect Deflect) and stripped-back industrial/IDM/sub-bass stems that escalate as Thermal Cells deplete.
 
 # **4\. Core Combat System**
 
@@ -61,7 +62,7 @@ Anchored by the approved flagship gameplay keyframe (`docs/art/keyframe-tithe-fo
 
 ## **4.2 The OVERCLOCK System (6-Cell Thermal Core)**
 
-The Overclock Core governs universal resource expenditure. Each player starts every round with a full pool of 6 Thermal Cells displayed below their health bar.
+The Overclock Core governs universal resource expenditure. Each player starts every round with a full pool of 6 Thermal Cells displayed in a crisp Swiss-grid bar below their health gauge.
 
 | Mechanic | Input | Cell Cost | Core Properties & Tactical Application |
 | :---- | :---- | :---- | :---- |
@@ -72,23 +73,23 @@ The Overclock Core governs universal resource expenditure. Each player starts ev
 | Surge Dash (Cancel) | 66 (Normal) | 3 Cells | Cancels normal hit/block into dash to extend combos or enforce frame traps. |
 | Breach Impact | HP \+ HK | 1 Cell | 26f startup; absorbs 2 hits of armor; causes crumple or corner wall-splat. |
 
-### **THERMAL MELTDOWN (State of Exhaustion)**
+### **THERMAL LOCK (Meltdown / State of Exhaustion)**
 
-Depleting all 6 Thermal Cells triggers a mandatory 10-second Meltdown cycle:
+Depleting all 6 Thermal Cells triggers a mandatory 10-second Thermal Lock cycle:
 
-* Cyberware cooling vents hiss high-pressure white nitrogen/freon vapor, and the 6-cell holographic **THERMAL CORE** HUD bar locks into flashing critical crimson/magenta meltdown.  
+* Cyberware cooling vents hiss high-pressure white nitrogen vapor, and the 6-cell Swiss-grid **THERMAL CORE** HUD locks into flashing signal-orange/crimson hazard chevrons with warning telemetry pings.  
 * Fighter incurs an additional \+4 frames of blockstun on all guarded strikes.  
 * Fighter takes chip damage from all incoming special attacks and supers.  
 * Overclock abilities (EX Specials, Surge Dash, Kinetic Guard, Breach Impact) are entirely locked out.  
-* Striking a cornered Meltdown defender with a Breach Impact causes System Lockout: an untechable 82-frame crumple state.
+* Striking a cornered Thermal Lock defender with a Breach Impact causes **System Lockout**: an untechable 82-frame crumple state.
 
-## **4.3 Super Meter: The PENANCE Gauge**
+## **4.3 Super Meter: The OVERRIDE Gauge**
 
 A traditional 3-stock resource accumulated through landed strikes, absorbed hits, and executed parries. Stocks persist across round boundaries.
 
-* **Level 1: Redline Protocol (1 Stock):** Fully invincible on startup (5f–8f). High-utility defensive reversal or efficient meter-dump combo finisher. Deals approximately 2,000 base damage.  
-* **Level 2: Augment Override (2 Stocks):** Archetype-specific enhancement state (e.g., install properties, double projectiles, extended cancel routes) or heavy multi-hit cinematic strike. Deals approximately 2,800 base damage.  
-* **Level 3: Execution Rite (3 Stocks):** Unscaled high-damage cinematic finisher (\~4,000 damage). When activated below 25% remaining character vitality, it escalates to a **Critical Rite** dealing 4,500 damage with catastrophic hydraulic stage destruction cues.
+* **Level 1: Flashpoint (1 Stock):** Fully invincible on startup (5f–8f). High-utility defensive reversal or efficient meter-dump combo finisher. Deals approximately 2,000 base damage.  
+* **Level 2: Root Override (2 Stocks):** Archetype-specific enhancement state (e.g., install properties, double projectiles, extended cancel routes) or heavy multi-hit cinematic strike. Deals approximately 2,800 base damage.  
+* **Level 3: Flatline (3 Stocks):** Unscaled high-damage cinematic finisher (\~4,000 damage). When activated below 25% remaining character vitality, it escalates to a **Critical Flatline** dealing 4,500 damage with catastrophic environmental/HUD telemetry overload cues.
 
 # **5\. Vertical Slice Roster**
 
@@ -96,77 +97,77 @@ A traditional 3-stock resource accumulated through landed strikes, absorbed hits
 
 | Fighter Name | Primary Archetype | Health Points | Forward Walk | Back Walk | Playstyle Summary |
 | :---- | :---- | :---- | :---- | :---- | :---- |
-| VEX-09 "THE DEBTOR" | Balanced Shoto | 10,000 | 0.048 u/f | 0.034 u/f | Fundamental space control, DP anti-air, fireball neutral. |
-| SISTER NULL | Rushdown / Assassin | 9,000 | 0.062 u/f | 0.046 u/f | High mobility, rapid mixup rekkas, oppressive chip in Meltdown. |
-| KILN-4 "THE FURNACE" | Heavy Grappler | 11,500 | 0.032 u/f | 0.022 u/f | Armored pokes, screen-weight, 360-degree command throw threat. |
-| ARCHIVIST KANE | Zoner / Setplay | 9,500 | 0.039 u/f | 0.028 u/f | Disjointed cane pokes, deployable tripwires, delayed air strikes. |
+| VEX-09 | Balanced Shoto | 10,000 | 0.048 u/f | 0.034 u/f | Fundamental space control, DP anti-air, fireball neutral. |
+| NULL-0 | Rushdown / Assassin | 9,000 | 0.062 u/f | 0.046 u/f | High mobility, rapid mixup rekkas, oppressive chip in Thermal Lock. |
+| KILN-4 | Heavy Grappler | 11,500 | 0.032 u/f | 0.022 u/f | Armored pokes, screen-weight, 360-degree command throw threat. |
+| OPTIC KANE | Zoner / Setplay | 9,500 | 0.039 u/f | 0.028 u/f | Disjointed baton pokes, deployable survey drones, delayed air strikes. |
 
 ## **Fighter Detailed Kits**
 
-### **1\. VEX-09 "The Debtor" (Balanced Shoto)**
+### **1\. VEX-09 (Balanced Shoto)**
 
-A disgraced enforcer in a rain-soaked, tactical high-collar techwear jacket over scarred military cyberware, setting the frame and look-dev benchmark for the game. His massive right arm is an illegally overclocked carbon-fiber, matte-composite, and synthetic-chrome augment lined with superheated molten sodium-amber circuits and nitrogen exhaust vents running from his neural spine down his forearm.
+A disavowed combat-shell test pilot in a matte-obsidian techwear jacket fitted with ceramic bone-white composite shoulder plates and bold signal-orange (`#FF3B00`) industrial stencil codes (`09 // EX-SPEC`), setting the frame and look-dev benchmark for the game. His oversized right siege arm pairs carbon-and-titanium framing with translucent smoked-polymer casing over glowing orange thermal coils and pressurized nitrogen exhaust vents.
 
-* **Arc Bolt (236P):** Fires a high-frequency cyan/amber plasma slug horizontally from his cybernetic palm. EX version fires two consecutive piercing bolts.  
-* **Piston Upper (623P):** Invincible frame 1 anti-air cybernetic uppercut leaving a stepped sodium-amber Overclock afterimage streak, cyan electrical arcing, sparks, and white nitrogen vapor. Heavy version tracks jump trajectories; EX version provides complete invulnerability through active frames.  
+* **Arc Bolt (236P):** Fires a high-frequency cyan/orange plasma slug horizontally from his cybernetic palm. EX version fires two consecutive piercing bolts.  
+* **Piston Upper (623P):** Invincible frame 1 anti-air cybernetic uppercut leaving stepped signal-orange and cyan Overclock afterimages, electrical arcing, sparks, and white nitrogen vapor. Heavy version tracks jump trajectories; EX version provides complete invulnerability through active frames.  
 * **Rail-Slide (214K):** Advancing low sweep kick that travels under high projectiles. Unsafe on block at point-blank; spaced tipper hits leave Vex neutral.
 
-### **2\. Sister Null (Rushdown / Cyber-Assassin)**
+### **2\. NULL-0 (Rushdown / Infiltration Shell)**
 
-Excommunicated monastic cyber-assassin in tattered dark high-tech clerical tech-fabrics with sleek cybernetic leg augments glowing with running neon cyan circuitry and twin monofilament forearm blades glowing searing electric-magenta and cyan.
+A jailbroken synthetic infiltration frame wearing an angular rain-hooded matte-black techwear poncho over ceramic bone-white and obsidian body plating, marked with acid-volt (`#D4FF00`) serial stencils and barcode decals down her cybernetic legs. Wields twin translucent optical-polymer monofilament forearm blades glowing hyper-cyan and acid-volt.
 
-* **Apostasy Rekka (236P \-\> 236P \-\> 236P):** Three-stage slashing sequence trailing neon magenta/cyan motion smears and chromatic aberration. Branch 1 hits mid, Branch 2 can be input as an overhead chop (236K) or low slice (236P), Branch 3 triggers a knockdown retreat.  
+* **Vector Rekka (236P \-\> 236P \-\> 236P):** Three-stage slashing sequence trailing razor-sharp hyper-cyan/acid-volt cel motion smears and chromatic aberration. Branch 1 hits mid, Branch 2 can be input as an overhead chop (236K) or low slice (236P), Branch 3 triggers a knockdown retreat.  
 * **Phase Drift (214K):** Fast advancing feint dash that slips through opponent collision boxes. Does not hit; grants strike-throw mixups.  
 * **Synapse Shredder (Air 214P):** High-speed dive-cutter descending at a 45-degree angle.
 
-### **3\. KILN-4 "The Furnace" (Heavy Grappler / Juggernaut)**
+### **3\. KILN-4 (Heavy Grappler / Juggernaut)**
 
-An industrial scrap-smelting chassis containing the neurological remnants of a convicted saboteur.
+An industrial dockyard salvage exo-frame retrofitted for underground proving circuits—covered in safety-yellow and matte-charcoal plating, bold hazard chevrons, stenciled tonnage markings (`KILN-04 // MAX LOAD`), and dorsal hydraulic thermal-vent stacks.
 
-* **Smelter Press (360P):** Heavy command grab hoisting the opponent into the core before slamming them down. High damage, sets up direct okizeme.  
+* **Smelter Press (360P):** Heavy command grab hoisting the opponent into his core vents before slamming them down. High damage, sets up direct okizeme.  
 * **Vapor Lariat (623P):** High-damage, single-hit horizontal clothesline with 1 hit of high-armor on startup. Blows through careless poke attempts.  
-* **Slag Belch (236P):** Short-range molten exhaust blast that incinerates projectiles and leaves ground fire for 45 frames.
+* **Thermal Vent (236P):** Short-range superheated exhaust blast that incinerates projectiles and leaves ground heat distortion for 45 frames.
 
-### **4\. Archivist Kane (Zoner / Setplay Technomancer)**
+### **4\. OPTIC KANE (Zoner / Setplay Tech-Broker)**
 
-An ocularly augmented interrogator relying on levitating servo-skulls to maintain long-range arena dominance.
+A clinical black-market telemetry handler in an angular high-collar techwear trench over a smooth synthetic faceplate with an offset optical sensor array, commanding hovering white-and-orange geometric survey drones for long-range arena control.
 
-* **Tithe Laser (236P):** Instant-hit scanline shot fired from cane focus. High startup, full-screen horizontal reach.  
-* **Servo Trap (214P):** Anchors a floating sensor drone at a fixed screen coordinate. Explodes after a 120-frame countdown or when shot with Tithe Laser.  
-* **Condemnation (Air 236K):** Overhead diagonal beam angled downwards, halting aerial momentum to bait anti-airs.
+* **Scanline Beam (236P):** Instant-hit laser pulse fired from his telescopic baton focus. High startup, full-screen horizontal reach.  
+* **Survey Trap (214P):** Anchors a floating geometric sensor drone at a fixed screen coordinate. Detonates after a 120-frame countdown or when triggered by Scanline Beam.  
+* **Vector Drop (Air 236K):** Overhead diagonal beam angled downwards, halting aerial momentum to bait anti-airs.
 
 ## **Full Launch Expansion Roster (8 Additional Fighters)**
 
-* **Ironwall Vance:** Heavy charge-motion enforcer utilizing a deployable hydraulic riot barricade.  
-* **Brother Ouros:** Biopunk martial monk shifting between kinetic-deflection and viper-fist stances.  
-* **Cipher-7:** Sub-spire hacker fighting via tethered cyber-drones and remote input disruption.  
-* **Jaxen Skarr:** Mid-range brawler executing target combos with chained industrial nail-guns.  
-* **The Matron:** High-range neutral specialist wielding electrified cyber-whip lines.  
-* **Echo-11:** Aerial courier relying on wall-leaps, divekicks, and fast positional displacement.  
-* **Executioner Val:** Monastic duelist utilizing stance parries and lethal single-hit draw cuts.  
-* **The Prime Hierarch:** Synod synthetic construct wielding reality-distorting algorithmic field projectors (Final Boss / Unlockable).
+* **Ironwall Vance:** Heavy charge-motion riot enforcer utilizing a deployable ceramic-composite ballistic shield.  
+* **Ouros-3:** Synthetic bio-polymer martial frame shifting between kinetic-deflection and high-speed strike stances.  
+* **Cipher-7:** Sub-level netrunner fighting via tethered micro-drones and remote HUD/input disruption.  
+* **Jaxen Skarr:** Mid-range street brawler executing target combos with chained industrial pneumatic riveters.  
+* **Matron-V:** High-range neutral specialist wielding electrified monofilament whip tethers.  
+* **Echo-11:** Aerial courier frame relying on wall-leaps, divekicks, and fast positional displacement.  
+* **Kuroda Val:** Corporate prototype duelist utilizing stance parries and lethal single-hit draw cuts.  
+* **APEX-0:** Unregulated black-site prototype shell wielding reality-distorting spatial telemetry projectors (Final Boss / Unlockable).
 
 # **6\. Stages & Dynamic Environmental Storytelling**
 
-## **The Tithe Foundry (Flagship Stage)**
+## **DECK 09 // RAINFALL (Flagship Stage)**
 
-An illegal open-air sub-spire blood-circuit arena suspended high up Spire-Nine, built of rain-drenched steel mesh grating and dark wet asphalt reflecting vivid neon puddles under torrential vertical rain (reference: `docs/art/keyframe-tithe-foundry-v1.jpg`). Looming vertical brutalist megastructures vanish into dark rainclouds, crisscrossed by glowing neon corporate billboards, towering translucent holographic Synod "DEBT LEDGER" numeric deficit tickers, neon Kanji/gothic signage, passing spinner/drone headlights, and volumetric searchlights cutting through neon-lit mist.
+An illegal open-air rooftop proving deck suspended high in Spire-Nine, built of rain-drenched dark steel mesh grating reflecting vivid cyan, signal-orange, and acid-volt highlights under torrential vertical rain (reference: `docs/art/keyframe-deck09-rainfall-v1.jpg`). Looming dark brutalist skyscrapers vanish into dense fog, lit by volumetric searchlights from hovering geometric matte-white surveillance drones and massive distant Swiss-grid holographic industrial telemetry monoliths.
 
-* **Round 1:** Torrential downpour across the suspended deck; surveillance drones sweep volumetric searchlights over the wet steel grating while the Synod Debt Ledger tallies live wagers.  
-* **Round 2:** Sub-deck coolant arrays purge high-pressure white nitrogen plumes along the hazard perimeter; holographic corporate liturgy intensifies across the megastructures.  
-* **Final Round:** Emergency perimeter strobes flash crimson/magenta; the towering Synod Debt Ledger hologram switches to catastrophic default alerts as drone searchlights lock onto the combat plane.
+* **Round 1:** Torrential downpour across the suspended deck; surveillance drones sweep volumetric searchlights over the wet steel grating while distant telemetry towers log live combat metrics.  
+* **Round 2:** Sub-deck coolant arrays purge high-pressure white nitrogen plumes along the hazard perimeter; holographic telemetry waveforms intensify across the megastructures.  
+* **Final Round:** Emergency perimeter strobes flash signal-orange and crimson; drone searchlights lock onto the combat plane as the background telemetry monoliths switch to redline warning states.
 
-## **Transit Line Zero**
+## **MAGLEV 00**
 
-The open roof of a high-speed magnetic-levitation freight car racing through the brutalist foundations of the lower slums.
+The open roof of a high-speed magnetic-levitation industrial freight car racing through the brutalist transit tunnels of the lower sector.
 
-* **Round Mechanics:** Passing overhead neon signs and maintenance arches cast rapid, rhythmic shadow sweeps across the characters, accentuating frame movement and spacing.
+* **Round Mechanics:** Passing overhead signal-orange maintenance gantries and hazard arches cast rapid, rhythmic shadow sweeps across the fighters, accentuating frame movement and spacing.
 
-## **Cathedral of Cold Iron**
+## **TEST BAY 04**
 
-An echoing corporate basilica constructed from dark fluted brutalist concrete, matte composite ribs, and brushed titanium relief plates lit by holographic gothic scripture.
+A cavernous, sterile brutalist concrete calibration chamber lined with painted Swiss floor measurement grids, overhead floodlight banks, and suspended matte-white synthetic chassis silhouettes.
 
-* **Round Mechanics:** Rows of cybernetically networked choir monks chant in the background; stray wall bounces fracture composite-clad columns, exposing glowing fiber-optic bundles beneath.
+* **Round Mechanics:** Wall bounces crack matte concrete acoustic panels, exposing glowing fiber-optic routing conduits and triggering automated overhead calibration strobes.
 
 # **7\. Competitive Modes & Feature Scope**
 
@@ -184,5 +185,4 @@ An echoing corporate basilica constructed from dark fluted brutalist concrete, m
 * **Ranked & Casual Ecosystem:** Global ELO ranking ladder, tiered seasonal leagues, and low-latency matchmaking pools.  
 * **Replay Takeover System:** Ability to pause any recorded local or online match and seize character control instantly to test counter-strategies.  
 * **Trials & Tutorials:** Character-specific combo trials grading input speed, along with systemic tutorials teaching footsies, spacing, and frame advantage principles.  
-* **Debt Ledger Story Campaign:** A non-linear arcade narrative following each fighter's struggle to cancel their physical debt against the Conglomerate Synod.
-
+* **Off-Spec Circuit Campaign:** A non-linear arcade narrative following each fighter's run through Spire-Nine's unlicensed proving circuits to break factory firmware locks and claim black-site hardware.

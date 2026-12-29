@@ -1,8 +1,8 @@
-# **PENANCE — Antigravity Parallel Workstreams & Orchestration Playbook**
+# **EXOSHELL — Antigravity Parallel Workstreams & Orchestration Playbook**
 
 # **Executive Summary: Parallel Velocity via Multi-Agent Systems**
 
-This playbook defines the architecture, workspace isolation contracts, and execution cadences required to construct **PENANCE** at maximum velocity using Google Antigravity. By leveraging deterministic simulation, contract-first interfaces, and decoupled workstreams, an autonomous fleet of agents operates in continuous parallel without architectural drift, context fragmentation, or integration deadlock.
+This playbook defines the architecture, workspace isolation contracts, and execution cadences required to construct **EXOSHELL** at maximum velocity using Google Antigravity. By leveraging deterministic simulation, contract-first interfaces, and decoupled workstreams, an autonomous fleet of agents operates in continuous parallel without architectural drift, context fragmentation, or integration deadlock.
 
 # **1\. Core Philosophy: How to Achieve Maximum Parallelism in Antigravity**
 
@@ -18,12 +18,12 @@ Most software teams experience diminishing returns with autonomous agents becaus
 
 | Workstream ID & Name | Owned Directory | Antigravity Pattern | Primary Deliverables | Automated Verification Gate | Parallelism Unlock |
 | :---- | :---- | :---- | :---- | :---- | :---- |
-| **WS1 — Deterministic Combat Core** (`sim-core`) | `/packages/sim-core/` | `/swarm` \+ `/boost` | Fixed-point physics, combat state machine, hit/hurt/pushbox resolver, combo scaling, Overclock/Penance systems. | 100% unit test coverage; strict deterministic replay hash parity over 50,000 synthetic frames. | Zero dependencies on graphics, audio, or networking. Operates completely in isolation. |
+| **WS1 — Deterministic Combat Core** (`sim-core`) | `/packages/sim-core/` | `/swarm` \+ `/boost` | Fixed-point physics, combat state machine, hit/hurt/pushbox resolver, combo scaling, Thermal Core/Override systems. | 100% unit test coverage; strict deterministic replay hash parity over 50,000 synthetic frames. | Zero dependencies on graphics, audio, or networking. Operates completely in isolation. |
 | **WS2 — Rollback Netcode & Replay Engine** | `/packages/netcode/` | `/boost` | GGRS/GGPO rollback adapter, ring-buffered input delay/prediction, desync fuzzer, binary replay serialization. | 10,000-frame forced 7-frame rollback checksum parity test with 0 desync assertions. | Builds entirely against WS1's frozen `GameState` trait and snapshot interface. |
-| **WS3 — Fighter Movesets & Frame-Data Compiler** | `/data/fighters/*` | `/swarm` (1 worker per fighter) | Declarative YAML/JSON move DSL compiler; 4 launch fighters: Vex-09, Sister Null, Kiln-4, Archivist Kane. | Automated frame-data linter: enforces non-negative recovery, cancel loops, hit-stun balance bounds. | All 4 fighters authored concurrently in independent directories by isolated agents. |
+| **WS3 — Fighter Movesets & Frame-Data Compiler** | `/data/fighters/*` | `/swarm` (1 worker per fighter) | Declarative YAML/JSON move DSL compiler; 4 launch fighters: VEX-09, NULL-0, KILN-4, Optic Kane. | Automated frame-data linter: enforces non-negative recovery, cancel loops, hit-stun balance bounds. | All 4 fighters authored concurrently in independent directories by isolated agents. |
 | **WS4 — 2.5D Renderer, Camera & Shaders** | `/client/rendering/` | `Agent Manager` Workspace \+ Vision | Stepped-animation driver, dynamic combat camera, rim-light silhouette shader, hit-sparks, decals, parallax. | Headless screenshot differential testing; fixed 60 FPS GPU frame-budget validation. | Driven entirely by mocked or recorded `FrameSnapshot` streams from Day 1\. |
-| **WS5 — Audio Engine & Hit-Stop Game Feel** | `/client/audio/` | `Agent Manager` Workspace | Event-driven SFX router, hit-stop audio freeze layering, dynamic low-health/Meltdown stem mixer. | 100% exhaustiveness check matching all `SfxTrigger` enum values; zero missing audio handles. | Consumes event-stream interfaces without requiring running combat simulations. |
-| **WS6 — UI, HUD, Frame Meter & Menus** | `/client/ui/` | `/swarm` \+ UI Concepting | Diegetic HUD (Health, 6-Cell Core, 3-Stock Penance), active frame meter, character select, rematch state. | Headless viewport screenshot validation across standard aspect ratios (16:9, 21:9 at 1080p and 4K). | Consumes mock JSON snapshots decoupled from actual combat loop execution. |
+| **WS5 — Audio Engine & Hit-Stop Game Feel** | `/client/audio/` | `Agent Manager` Workspace | Event-driven SFX router, hit-stop audio freeze layering, dynamic low-health/Thermal Lock stem mixer. | 100% exhaustiveness check matching all `SfxTrigger` enum values; zero missing audio handles. | Consumes event-stream interfaces without requiring running combat simulations. |
+| **WS6 — UI, HUD, Frame Meter & Menus** | `/client/ui/` | `/swarm` \+ UI Concepting | Swiss-grid HUD (Health, 6-Cell Thermal Core, 3-Stock Override), active frame meter, character select, rematch state. | Headless viewport screenshot validation across standard aspect ratios (16:9, 21:9 at 1080p and 4K). | Consumes mock JSON snapshots decoupled from actual combat loop execution. |
 | **WS7 — AI Opponents & Balance Telemetry** | `/tools/qa-sim/` | `/run-workflow` (`parallel()` \+ `pipeline()`) | Tiered behavior trees (Rookie to Grandmaster), 1,000-match headless matrix, frame-trap & infinite detector. | Nightly automated win-rate matrix generation; fuzzing detector assertion sweeps. | Executes headless `sim-core` binaries at 500x real-time speed. |
 | **WS8 — Art Pipeline & Asset Swapper** | `/tools/art-pipeline/` | Custom Subagents \+ Blender MCP | Concept generator, Blender glTF rig & socket export CLI, texture/polycount linter, `AssetManifest` swapper. | Zero-warning asset ingestion CLI execution run on every asset commit. | Decouples gameplay logic from visual fidelity; supports hot-swapping L0 primitives to L4 assets. |
 
@@ -59,7 +59,7 @@ All eight workstreams initialize simultaneously across their respective boundari
 
 ## **Wave 2 — Fighter Multiplication & Proxy-to-3D Slice (Weeks 3–6)**
 
-* **WS3 Expansion:** Four independent `/swarm` workers generate movesets for Vex-09, Sister Null, Kiln-4, and Archivist Kane concurrently.  
+* **WS3 Expansion:** Four independent `/swarm` workers generate movesets for VEX-09, NULL-0, KILN-4, and Optic Kane concurrently.  
 * **Asset Promotion (WS8):** Automated conversion of proxy models to L1/L2 stepped skeletal meshes with export-validated bone weights.  
 * **Automated QA (WS7):** Nightly execution of `nightly_balance_sweep.py` simulating 1,000 headless AI matches to identify infinite combos and unscaled damage bugs.  
 * **Sync Gate (Week 6):** Complete **4-Fighter Playable Vertical Slice** featuring combat state, functional HUD, stepped 3D playback, and operational netcode.
@@ -74,7 +74,7 @@ All eight workstreams initialize simultaneously across their respective boundari
 ## **Workspace Rules (`/.agents/rules.md`)**
 
 ```
-# PENANCE Engine Rules
+# EXOSHELL Engine Rules
 
 1. DETERMINISM ENFORCEMENT (/packages/sim-core/):
    - Never introduce 32-bit or 64-bit IEEE-754 floating-point operations.
@@ -112,7 +112,7 @@ You are an elite fighting game balance engineer and systems auditor.
 Verify fighter definition files (*.fighter.yaml) against the following invariants:
 1. Startup + Active + Recovery must strictly equal Total_Frames.
 2. Startup frames cannot be lower than 3 frames for any standard normal.
-3. Invulnerable frames must have explicit resource costs (e.g., Penance/Meter burn).
+3. Invulnerable frames must have explicit resource costs (e.g., Override/Thermal Core burn).
 4. Throw hitboxes must never intersect aerial-only hurtboxes.
 5. Hit-stun scaling must strictly decay by >=12% per combo step to prevent true infinites.
 Flag any violation with exact file, move ID, frame index, and recommended adjustment.
@@ -179,7 +179,7 @@ from antigravity import workflow, parallel, pipeline
 
 @workflow(name="nightly_balance_sweep")
 def nightly_balance_sweep():
-    fighters = ["vex-09", "sister-null", "kiln-4", "archivist-kane"]
+    fighters = ["vex-09", "null-0", "kiln-4", "optic-kane"]
     matchups = [(f1, f2) for f1 in fighters for f2 in fighters]
 
     # Step 1: Execute all 16 character matchups in parallel headless runs

@@ -1,4 +1,4 @@
-# **PENANCE — Technical Architecture & Zero-Conflict Repo Spec**
+# **EXOSHELL — Technical Architecture & Zero-Conflict Repo Spec**
 
 Deterministic 60 FPS Fighting Game Core Architecture for Parallel Swarm Execution
 
@@ -23,17 +23,17 @@ The system enforces a clean operational separation between the frame-accurate si
   * Enables Antigravity agents to execute 10,000-frame headless verification matches, rollback fuzz tests, and combo validation checks in sub-second CLI loops without rendering dependencies.  
 * **Layer B — AAA 2.5D Presentation Engine (`client-engine` — Godot 4.8+ Forward+ Vulkan / D3D12 / Metal):**  
   * Bound to Rust `sim-core` via official `godot-rust` GDExtension, consuming immutable state snapshots delivered across the C-ABI.  
-  * Handles stepped skeletal playback, visual hit-stop displacement, "Edgerunners Meets Blade Runner" anime-cinematic post-processing (chromatic aberration, stepped Overclock afterimages, anamorphic flares, torrential rain), `GPUParticles3D` hit-sparks and white nitrogen coolant bursts, native `Trail3D` neon combat ribbons, `AreaLight3D` holographic lighting, temporally stable wet-asphalt/steel-grate SSR, custom GLSL cel/PBR edge-line shaders, AgX/HDR tonemapping, and audio dispatching.  
+  * Handles stepped skeletal playback, visual hit-stop displacement, "Graphic Redline" (*Marathon* × *Edgerunners* × *Blade Runner*) post-processing (chromatic aberration, stepped Overclock afterimages, volumetric drone searchlights, torrential rain), `GPUParticles3D` hit-sparks, white nitrogen coolant bursts, and synthetic biopolymer sprays, native `Trail3D` hyper-cyan/volt combat ribbons, `AreaLight3D` holographic telemetry lighting, temporally stable wet-steel-grate SSR, custom GLSL graphic-realist cel/PBR edge-line shaders, AgX/HDR tonemapping, and audio dispatching.  
   * Acts strictly as an output sink: input polling is sent to `sim-core`, and visual state is extracted back out.
 
 ## **2.2 Canonical Shipping Engine: Why Godot 4.8+ \+ Rust Replaces UE5**
 
 | Evaluation Pillar | Canonical Architecture & Rationale |
 | :---- | :---- |
-| **Crisp 2.5D Visual Readability** | Fighting games render 2 fighters on a bounded orthographic plane; UE5's Nanite/Lumen/TSR temporal accumulation introduces ghosting on fast stepped animations, whereas Godot 4.8+ Forward+ delivers the locked "Edgerunners Meets Blade Runner" look (`docs/art/keyframe-tithe-foundry-v1.jpg`) via razor-sharp custom GLSL cel/PBR shadow ramps with hand-drawn edge outlines, Fresnel rim-lighting, stepped Overclock afterimages, `AreaLight3D` volumetric/holographic lighting, native `Trail3D` neon smears, upgraded SSR for rain-slicked steel grating and wet asphalt, AgX tonemapping, and desktop HDR without fighting an opaque deferred pipeline. |
+| **Crisp 2.5D Visual Readability** | Fighting games render 2 fighters on a bounded orthographic plane; UE5's Nanite/Lumen/TSR temporal accumulation introduces ghosting on fast stepped animations, whereas Godot 4.8+ Forward+ delivers the locked "Graphic Redline" look (`docs/art/keyframe-deck09-rainfall-v1.jpg`) via razor-sharp custom GLSL cel/PBR shadow ramps with hand-drawn edge outlines, Fresnel rim-lighting, stepped Overclock afterimages, `AreaLight3D` volumetric/holographic lighting, native `Trail3D` neon smears, upgraded SSR for rain-slicked steel grating and wet asphalt, AgX tonemapping, and desktop HDR without fighting an opaque deferred pipeline. |
 | **Antigravity Swarm Velocity** | Plain-text `.tscn` scenes, sub-second headless CLI boots, \~80 MB footprint, and direct `godot-rust` bindings enable 10x faster parallel agent iteration than UE5's binary `.uasset` and heavy C++ editor loops. |
 | **Zero-Licensing Console Path** | Following W4 Games' December 2026 donation of its commercial console porting technology (PS5, Xbox Series X\|S, Switch, Switch 2\) to the Godot Foundation for license-free rollout to authorized developers (with W4 Games available as an optional enterprise partner), native console shipping no longer requires Unreal. |
-| **VFX & Cinematic Supers Trade-Off Mitigation** | Pair `GPUParticles3D` \+ `Trail3D` \+ custom GLSL shaders \+ `AnimationPlayer` camera rigs for Level 3 Execution Rites, keeping all core 3D sculpting and stepped animation in engine-agnostic Blender/ZBrush. |
+| **VFX & Cinematic Supers Trade-Off Mitigation** | Pair `GPUParticles3D` \+ `Trail3D` \+ custom GLSL shaders \+ `AnimationPlayer` camera rigs for Level 3 Flatline supers, keeping all core 3D sculpting and stepped animation in engine-agnostic Blender/ZBrush. |
 
 ## **2.3 Console Readiness & C-ABI Portability**
 
@@ -54,9 +54,9 @@ To guarantee zero merge conflicts during parallel `/swarm` agent execution, dire
 | `/packages/sim-core/` | **WS1: Simulation Engine** | Fixed-point physics, combat state machine, hit/hurt/pushbox collisions, cancel graphs, meter logic. | Strictly isolated to Rust simulation logic. Never imports engine or graphics headers. |
 | `/packages/netcode/` | **WS2: Rollback Transport** | GGRS/GGPO synchronization, synthetic rollback simulation, packet compression, replay logging. | Encapsulated networking transport. Reads only `/contracts/` and `/packages/sim-core/`. |
 | `/data/fighters/<id>/` | **WS3: Fighter Data (Parallel)** | Declarative move scripts, keyframe definitions, combo routes, hitboxes, character frame tests. | Isolated per fighter (`/reaper/`, `/iron_saint/`). Parallel agents touch distinct folders. |
-| `/client/rendering/` | **WS4: Visuals & VFX** | 2.5D camera rigs, grimdark post-processing, hit-sparks, lighting setups, stage backdrops. | Presentation only. Consumes `FrameSnapshot` events; no modification of core game state. |
-| `/client/audio/` | **WS5: Audio Experience** | FMOD/Wwise bindings, dynamic combat music transition tables, hit-stop audio sync, voice lines. | Audio event triggers only. Driven exclusively by the immutable event ring buffer. |
-| `/client/ui/` | **WS6: HUD & UI Shell** | Overclock gauges, Penance resource bars, frame-data overlays, lobby and matchmaking screens. | Reactive UI driven strictly by `FrameSnapshot` fields and input wrapper bindings. |
+| `/client/rendering/` | **WS4: Visuals & VFX** | 2.5D camera rigs, Graphic Redline post-processing, hit-sparks, lighting setups, stage backdrops. | Presentation only. Consumes `FrameSnapshot` events; no modification of core game state. |
+| `/client/audio/` | **WS5: Audio Experience** | FMOD/Wwise bindings, dynamic industrial/IDM combat music transition tables, hit-stop audio sync, voice lines. | Audio event triggers only. Driven exclusively by the immutable event ring buffer. |
+| `/client/ui/` | **WS6: HUD & UI Shell** | Swiss-grid Thermal Core gauges, Override super bars, frame-data overlays, lobby and matchmaking screens. | Reactive UI driven strictly by `FrameSnapshot` fields and input wrapper bindings. |
 | `/tools/qa-sim/` | **WS7: Automated QA** | Headless match orchestrator, fuzzers, frame-data regression linters, desync detection tools. | Read-only access to simulation; outputs test artifacts, logs, and parity reports. |
 | `/tools/art-pipeline/` | **WS8: Art Pipeline** | Blender Python automation scripts, rig topology validation, LOD linters, asset mapping manifests. | Automation scripts and manifest updates only. No runtime application edits. |
 | `/.agents/` | **Antigravity Control** | Agent system prompts, operational rules, swarm topologies, `/run-workflow` pipelines. | Antigravity management plane; defines worker permissions and task graphs. |
@@ -70,7 +70,7 @@ The following schema definitions establish the boundary contracts between the si
 ```
 syntax = "proto3";
 
-package penance.contracts;
+package exoshell.contracts;
 
 message Vec2Fixed {
   int32 x = 1; // Q16.16 Fixed-Point
@@ -99,7 +99,7 @@ message FighterSnapshot {
   uint32 hitstop_remaining = 7;
   int32 hp = 8;
   uint32 overclock_cells = 9;   // Range: 0 - 3
-  uint32 penance_meter = 10;     // Range: 0 - 10000
+  uint32 override_meter = 10;    // Range: 0 - 10000
   uint32 meltdown_timer = 11;    // Frame count
   repeated BoxBounds active_hitboxes = 12;
   repeated BoxBounds active_hurtboxes = 13;
@@ -260,7 +260,7 @@ To maintain a locked 60.0 FPS execution target, total frame processing latency m
 | **`sim-core` \+ Rollback Loop** | CPU (Thread 1\) | **\<= 1.20 ms** | Worst-case 7-frame resimulation. Zero dynamic heap allocation (`malloc`/`Box::new`) in tick. |
 | **Animation & Skeletal Rig** | CPU (Thread 2/Worker) | **\<= 1.50 ms** | Max 2 combatants \+ dynamic cable, hair, and cloth physics. `Skeleton3D` / `SkeletonModifier3D` stepped pose evaluation. |
 | **Scene & Lighting Passes** | GPU | **\<= 9.50 ms** | Target native 1080p/4K (optional FSR 2). Forward+ custom GLSL cel/PBR shaders, `AreaLight3D`, SSR, and Shader Baker precompiled PSOs. |
-| **VFX Particles & Sparks** | GPU | **\<= 2.50 ms** | Volumetric thruster beams, particle sparks, ichor fluid splatters, compute-driven sorting. |
+| **VFX Particles & Sparks** | GPU | **\<= 2.50 ms** | Volumetric thruster beams, particle sparks, synthetic biopolymer coolant sprays, compute-driven sorting. |
 | **Audio, HUD & Buffer Margin** | CPU / GPU Combined | **\<= 1.90 ms** | Dynamic audio mixing, UI composition, Godot `Control`/CanvasItem HUD rendering, and thread sync safety buffer. |
 | **TOTAL UNIFIED FRAME TIME** | **System Baseline** | **\<= 16.60 ms** | **Target: Solid 60.00 FPS.** Strict frame-time variance ceiling of 0.06 ms. |
 
